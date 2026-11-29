@@ -11,6 +11,14 @@ outra abertura.
 - **Feito para rodar em loop (30/10/2026):** sem riser e sem som de abertura. A capa fica parada e muda por 0,5 s e entra com zoom curto (`scripts/finaliza_teacher.sh`). As chamadas (SALVA, SIGA, COMENTA) entram durante a última frase, depois da última resposta, e o vídeo acaba 0,35 s depois da voz, sem tela parada no fim. Assim o fim emenda no começo e a pessoa assiste de novo. Nunca o glitch do canal de opinião.
 - A capa vai SEMPRE fixada no início de todo vídeo, inclusive nos virais de 10 s.
 
+## Design: profissional, minimalista e moderno (pedido do Eliezio em 29/11/2026, regra fixa)
+- **Respiro:** pelo menos 40 px livres entre qualquer texto e qualquer objeto (cartão, ícone, relógio, celular) e entre blocos de texto. Nada encostado, nada sobreposto.
+- **Poucos elementos por vez:** no máximo 3 blocos na tela ao mesmo tempo (ex.: mapa + cena + frase). Se precisar de mais, troca a cena.
+- **Limpo:** sem contorno preto grosso em texto que já está sobre fundo colorido; rótulos pequenos em Montserrat 22–24 px, maiúsculas com espaçamento entre letras (letter-spacing 4) e cor apagada; emoji só quando for o objeto da explicação, não como enfeite em rótulo.
+- **Hierarquia:** uma coisa em destaque por vez (o item falado fica cheio e com sombra colorida; os anteriores ficam a 55%).
+- **Zona da legenda:** o conteúdo da aula termina em y ≈ 1100; daí para baixo é da legenda e do avatar.
+- Referência: `This.tsx` versão 2 (mapa 2×2 com folga, cena de distância com rótulos discretos, frase sem caixa).
+
 ## Roteiro (ElevenLabs, voz do Eliezio, modelo Eleven v4)
 1. Abertura fixa: "Hello! Today: <tema>." e, logo depois, o gancho (uma pergunta ou um erro comum).
 2. Nada de ligar um vídeo ao outro: sem "resposta do último desafio" e sem pergunta para o próximo vídeo.

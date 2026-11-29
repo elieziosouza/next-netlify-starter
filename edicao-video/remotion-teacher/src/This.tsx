@@ -33,10 +33,11 @@ const Celular3D: React.FC<{ s?: number }> = ({ s = 1 }) => {
 const Gancho: React.FC = () => (
   <Cena a={0} b={T.w0 - 0.1}>
     <Pop at={0.05} y={265}><Chip bg={C_AN} size={38}>BÁSICO · A1</Chip></Pop>
-    {WORDS.map((x, i) => <Pop key={x.w} at={T.tit + i * 0.35} y={410 + i * 120} dx={i % 2 ? 220 : -220}><div style={{ font: "400 120px Anton", color: x.c, ...Outline, lineHeight: 1 } as any}>{x.w}</div></Pop>)}
-    <Pop at={T.ask} y={980}><div style={{ display: "flex", gap: 30 }}>
-      <Card w={360}><span style={{ font: "400 76px Anton", color: "#fff" }}>this is</span></Card><Card w={360}><span style={{ font: "400 76px Anton", color: "#fff" }}>these is</span></Card></div></Pop>
-    <Pop at={T.ask + 0.5} y={1120}><span style={{ font: "400 110px Anton", color: YEL, ...Outline } as any}>?</span></Pop>
+    {WORDS.map((x, i) => <Pop key={x.w} at={T.tit + i * 0.35} y={420 + (i % 2) * 150} dx={i < 2 ? -40 : 40}><div style={{ transform: `translateX(${i < 2 ? -210 : 210}px)`, font: "400 108px Anton", color: x.c, letterSpacing: 2, lineHeight: 1 }}>{x.w}</div></Pop>)}
+    <Pop at={T.ask} y={850}><div style={{ width: 120, height: 3, borderRadius: 2, background: "rgba(255,255,255,.35)" }} /></Pop>
+    <Pop at={T.ask} y={1000}><div style={{ display: "flex", alignItems: "center", gap: 56 }}>
+      <span style={{ font: "400 84px Anton", color: "#fff", letterSpacing: 1 }}>this is</span><span style={{ font: "700 40px Montserrat", color: MUTED }}>ou</span><span style={{ font: "400 84px Anton", color: "#fff", letterSpacing: 1 }}>these is</span></div></Pop>
+    <Pop at={T.ask + 0.5} y={1135}><span style={{ font: "400 84px Anton", color: YEL }}>?</span></Pop>
   </Cena>
 );
 
@@ -44,14 +45,14 @@ const Gancho: React.FC = () => (
 const Mapa: React.FC = () => {
   const { t } = useT();
   const cell = (x: typeof WORDS[0], i: number) => { const at = ini(i), on = t >= at, act = t >= at && t < fim(i), k = eo((t - at) / 0.35);
-    return <div key={x.w} style={{ position: "absolute", left: 180 + x.k * 350, top: 66 + x.r * 168, width: 330, height: 150, borderRadius: 22,
-      background: on ? x.c : "rgba(255,255,255,.08)", border: `4px solid ${act ? YEL : on ? "#fff" : "rgba(255,255,255,.2)"}`, display: "grid", placeItems: "center",
-      transform: `scale(${on ? 0.85 + 0.15 * k + (act ? 0.03 : 0) : 1})`, boxShadow: act ? `0 0 34px ${YEL}99` : "0 10px 22px rgba(0,0,0,.35)" }}>
-      {on && <span style={{ font: "400 84px Anton", color: "#fff", ...Outline, opacity: k } as any}>{x.w.toLowerCase()}</span>}</div>; };
-  const lab: React.CSSProperties = { position: "absolute", font: "800 30px Montserrat", color: MUTED, textAlign: "center" };
-  return <div style={{ position: "relative", width: 880, height: 400 }}>
-    <div style={{ ...lab, left: 180, width: 330, top: 10 }}>PERTO 👇</div><div style={{ ...lab, left: 530, width: 330, top: 10 }}>LONGE 👉</div>
-    <div style={{ ...lab, left: 0, width: 170, top: 120 }}>1 COISA</div><div style={{ ...lab, left: 0, width: 170, top: 288 }}>VÁRIAS</div>
+    return <div key={x.w} style={{ position: "absolute", left: 190 + x.k * 360, top: 76 + x.r * 166, width: 320, height: 136, borderRadius: 28,
+      background: on ? x.c : "rgba(255,255,255,.05)", border: `2px solid ${act ? "#fff" : on ? "transparent" : "rgba(255,255,255,.14)"}`, display: "grid", placeItems: "center",
+      opacity: on ? (act ? 1 : 0.55) : 1, transform: `scale(${on ? 0.9 + 0.1 * k : 1})`, boxShadow: act ? `0 18px 40px ${x.c}66` : "none" }}>
+      {on && <span style={{ font: "400 72px Anton", color: "#fff", letterSpacing: 1, opacity: k }}>{x.w.toLowerCase()}</span>}</div>; };
+  const lab: React.CSSProperties = { position: "absolute", font: "700 24px Montserrat", color: MUTED, letterSpacing: 4, textAlign: "center" };
+  return <div style={{ position: "relative", width: 880, height: 390 }}>
+    <div style={{ ...lab, left: 190, width: 320, top: 18 }}>PERTO</div><div style={{ ...lab, left: 550, width: 320, top: 18 }}>LONGE</div>
+    <div style={{ ...lab, left: 0, width: 160, top: 130, textAlign: "right" }}>UMA</div><div style={{ ...lab, left: 0, width: 160, top: 296, textAlign: "right" }}>VÁRIAS</div>
     {WORDS.map(cell)}</div>;
 };
 const Distancia: React.FC<{ i: number }> = ({ i }) => {
@@ -60,18 +61,18 @@ const Distancia: React.FC<{ i: number }> = ({ i }) => {
   const obj = i === 0 ? <Celular3D s={0.9} /> : i === 1 ? <Emoji e="🚗" size={110} /> : i === 2 ? <div style={{ display: "flex", gap: 4 }}><Emoji e="📚" size={110} /><Emoji e="📚" size={110} /></div>
     : <div style={{ display: "flex", gap: 2 }}><Emoji e="👫" size={86} /><Emoji e="👭" size={86} /></div>;
   return <div style={{ position: "relative", width: 900, height: 300 }}>
-    <div style={{ position: "absolute", left: 40, top: 60, textAlign: "center" }}><Emoji e="🧍" size={150} /><div style={{ font: "800 30px Montserrat", color: YEL }}>VOCÊ</div></div>
-    <div style={{ position: "absolute", left: 200, top: 150, width: (longe ? 410 : 110) * lk, borderTop: `6px dashed ${longe ? C_AN : C_A}` }} />
-    <div style={{ position: "absolute", left: 450 + ox - (i === 0 ? 70 : 60), top: i === 0 ? -10 : 90, transform: `scale(${0.6 + 0.4 * eo((t - T["d" + i]) / 0.4)})` }}>{obj}</div>
-    {lk > 0.6 && <div style={{ position: "absolute", left: longe ? 400 : 190, top: 175, font: "800 32px Montserrat", color: "#fff" }}>{longe ? "longe" : "perto"}</div>}
+    <div style={{ position: "absolute", left: 40, top: 60, textAlign: "center" }}><Emoji e="🧍" size={140} /><div style={{ font: "700 22px Montserrat", color: MUTED, letterSpacing: 4, marginTop: 14 }}>VOCÊ</div></div>
+    <div style={{ position: "absolute", left: 220, top: 150, width: (longe ? 390 : 90) * lk, borderTop: `3px dashed rgba(255,255,255,.5)` }} />
+    <div style={{ position: "absolute", left: 450 + ox - (i === 0 ? 70 : 60), top: i === 0 ? 20 : 90, transform: `scale(${0.6 + 0.4 * eo((t - T["d" + i]) / 0.4)})` }}>{obj}</div>
+    {lk > 0.6 && <div style={{ position: "absolute", left: longe ? 220 : 160, width: longe ? 390 : 180, top: 100, textAlign: "center", font: "700 22px Montserrat", color: MUTED, letterSpacing: 4 }}>{longe ? "LONGE" : "PERTO"}</div>}
   </div>;
 };
 const Explica: React.FC = () => {
   const { t } = useT(); const i = t < T.w1 ? 0 : t < T.w2 ? 1 : t < T.w3 ? 2 : 3; const x = WORDS[i];
   return (<Cena a={T.w0} b={T.quiz - 0.1}>
-    <Center y={470}><Mapa /></Center>
-    <Center y={890}><div key={i} style={{ opacity: eo((t - ini(i)) / 0.3), transform: "scale(1.3)" }}><Distancia i={i} /></div></Center>
-    {t >= T["e" + i] && <Pop at={T["e" + i]} y={1090}><Card w={820} border={x.c}><span style={{ font: "400 78px Anton", color: "#fff" }}><Box c={x.c} size={78} tight>{x.ex[0]}</Box> {x.ex[1]}</span></Card></Pop>}
+    <Center y={420}><Mapa /></Center>
+    <Center y={840}><div key={i} style={{ opacity: eo((t - ini(i)) / 0.3), transform: "scale(1.15)" }}><Distancia i={i} /></div></Center>
+    {t >= T["e" + i] && <Pop at={T["e" + i]} y={1065}><div style={{ font: "400 76px Anton", color: "#fff", letterSpacing: 1 }}><span style={{ color: x.c === C_P ? "#cfa8ff" : x.c, marginRight: 22 }}>{x.ex[0]}</span>{x.ex[1]}</div></Pop>}
   </Cena>);
 };
 
@@ -86,9 +87,9 @@ export const ThisAula: React.FC = () => (
 export const ThisCapa: React.FC = () => (
   <CapaBase tm={TM} tt={4.5}>
     <Center y={245}><Chip bg={C_AN} size={40}>BÁSICO · A1</Chip></Center>
-    <Center y={440}><div style={{ font: "400 138px Anton", color: YEL, ...Outline, textAlign: "center", lineHeight: 0.98 } as any}>THIS · THAT<br /><span style={{ color: "#fff" }}>THESE · THOSE</span></div></Center>
-    <Center y={760}><div style={{ display: "grid", gridTemplateColumns: "repeat(2, 300px)", gap: 18 }}>{WORDS.map((x) => <div key={x.w} style={{ height: 120, borderRadius: 22, background: x.c, display: "grid", placeItems: "center", border: "4px solid #fff", font: "400 72px Anton", color: "#fff" }}>{x.w.toLowerCase()}</div>)}</div></Center>
-    <Center y={1020}><Card w={820}><span style={{ font: "400 84px Anton", color: "#fff" }}>this is <span style={{ color: MUTED }}>ou</span> these is?</span></Card></Center>
-    <Center y={1170}><Chip bg={C_THE} size={46}>QUAL USAR? · QUIZ</Chip></Center>
+    <Center y={440}><div style={{ font: "400 124px Anton", color: YEL, textAlign: "center", lineHeight: 1.08, letterSpacing: 2 } as any}>THIS · THAT<br /><span style={{ color: "#fff" }}>THESE · THOSE</span></div></Center>
+    <Center y={790}><div style={{ display: "grid", gridTemplateColumns: "repeat(2, 280px)", gap: 28 }}>{WORDS.map((x) => <div key={x.w} style={{ height: 112, borderRadius: 28, background: x.c, display: "grid", placeItems: "center", font: "400 64px Anton", color: "#fff", letterSpacing: 1, boxShadow: `0 16px 34px ${x.c}55` }}>{x.w.toLowerCase()}</div>)}</div></Center>
+    <Center y={1060}><span style={{ font: "400 76px Anton", color: "#fff", letterSpacing: 1 }}>this is <span style={{ font: "700 38px Montserrat", color: MUTED, margin: "0 18px" }}>ou</span> these is?</span></Center>
+    <Center y={1200}><Chip bg={C_THE} size={40}>QUAL USAR? · QUIZ</Chip></Center>
   </CapaBase>
 );
