@@ -28,6 +28,8 @@ import TCO from "./timings/cores.json";
 import { DiasAula, DiasCapa } from "./Dias";
 import { HorasAula, HorasCapa } from "./Horas";
 import { IrregularesAula, IrregularesCapa } from "./Irregulares";
+import { ThisAula, ThisCapa } from "./This";
+import TTH from "./timings/this.json";
 import TIR from "./timings/irregulares.json";
 import THO from "./timings/horas.json";
 import TDI from "./timings/dias.json";
@@ -88,6 +90,8 @@ const Root: React.FC = () => (
     <Still id="HorasCapa" component={HorasCapa} width={1080} height={1920} />
     <Composition id="Irregulares" component={IrregularesAula} width={1080} height={1920} fps={TIR.fps} durationInFrames={Math.round(TIR.total * TIR.fps)} />
     <Still id="IrregularesCapa" component={IrregularesCapa} width={1080} height={1920} />
+    <Composition id="This" component={ThisAula} width={1080} height={1920} fps={TTH.fps} durationInFrames={Math.round(TTH.total * TTH.fps)} />
+    <Still id="ThisCapa" component={ThisCapa} width={1080} height={1920} />
     <Composition id="Palavras7" component={Palavras7} width={1080} height={1920} fps={30} durationInFrames={210} />
     <Still id="Palavras7Capa" component={Palavras7Capa} width={1080} height={1920} />
     <Composition id="WasWere" component={WasWere} width={1080} height={1920} fps={TWW.fps} durationInFrames={Math.round(TWW.total * TWW.fps)} />
