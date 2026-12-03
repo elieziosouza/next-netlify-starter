@@ -29,6 +29,8 @@ import { DiasAula, DiasCapa } from "./Dias";
 import { HorasAula, HorasCapa } from "./Horas";
 import { IrregularesAula, IrregularesCapa } from "./Irregulares";
 import { ThisAula, ThisCapa } from "./This";
+import { QuizMercado, QuizMercadoCapa } from "./QuizMercado";
+import TQM from "./timings/quizmercado.json";
 import TTH from "./timings/this.json";
 import TIR from "./timings/irregulares.json";
 import THO from "./timings/horas.json";
@@ -92,6 +94,8 @@ const Root: React.FC = () => (
     <Still id="IrregularesCapa" component={IrregularesCapa} width={1080} height={1920} />
     <Composition id="This" component={ThisAula} width={1080} height={1920} fps={TTH.fps} durationInFrames={Math.round(TTH.total * TTH.fps)} />
     <Still id="ThisCapa" component={ThisCapa} width={1080} height={1920} />
+    <Composition id="QuizMercado" component={QuizMercado} width={1080} height={1920} fps={TQM.fps} durationInFrames={Math.round(TQM.total * TQM.fps)} />
+    <Still id="QuizMercadoCapa" component={QuizMercadoCapa} width={1080} height={1920} />
     <Composition id="Palavras7" component={Palavras7} width={1080} height={1920} fps={30} durationInFrames={210} />
     <Still id="Palavras7Capa" component={Palavras7Capa} width={1080} height={1920} />
     <Composition id="WasWere" component={WasWere} width={1080} height={1920} fps={TWW.fps} durationInFrames={Math.round(TWW.total * TWW.fps)} />
