@@ -1,0 +1,179 @@
+/* Curso Preparatório Oficial de Justiça TJSP — identidade visual
+   Azul-marinho, dourado e branco. Impressão A4. */
+
+:root{
+  --navy:#0b1f3a;
+  --navy-2:#13315c;
+  --navy-claro:#e8edf5;
+  --gold:#b8922e;
+  --gold-claro:#f6efd9;
+  --texto:#1d232e;
+  --cinza:#5b6472;
+  --linha:#d5dbe5;
+  --verde:#1f6b45;
+  --vermelho:#9b2c2c;
+}
+
+@page { size: A4; margin: 20mm 18mm 22mm 18mm; }
+
+*{ box-sizing:border-box; }
+html{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+body{
+  font-family:"Inter","Liberation Sans",sans-serif;
+  font-size:10.3pt; line-height:1.55; color:var(--texto); margin:0;
+  hyphens:auto; text-align:justify;
+}
+h1,h2,h3,h4{ font-family:"Caladea","Liberation Serif",serif; color:var(--navy); line-height:1.2; text-align:left; hyphens:none; }
+p{ margin:0 0 7pt; orphans:3; widows:3; }
+ul,ol{ margin:0 0 8pt; padding-left:18pt; }
+li{ margin-bottom:3pt; }
+strong{ color:var(--navy); }
+em{ color:#2b3443; }
+a{ color:var(--navy-2); text-decoration:none; }
+.small{ font-size:8.8pt; color:var(--cinza); }
+.center{ text-align:center; }
+.nobreak{ break-inside:avoid; }
+.pagebreak{ break-before:page; }
+
+/* ---------- Abertura de partes / disciplinas ---------- */
+.parte{
+  break-before:page; break-after:page; background:var(--navy); color:#fff;
+  margin:0; padding:62mm 20mm 0 20mm; height:252mm; border-radius:3pt;
+  border-bottom:6pt solid var(--gold);
+}
+.parte .kicker{ font-family:"Inter"; letter-spacing:4pt; text-transform:uppercase; color:var(--gold); font-size:10pt; font-weight:600; }
+.parte h1{ color:#fff; font-size:34pt; margin:10pt 0 14pt; }
+.parte .filete{ width:70pt; height:3pt; background:var(--gold); margin:0 0 16pt; }
+.parte p{ color:#d9e1ee; font-size:11.5pt; max-width:140mm; text-align:left; }
+
+/* ---------- Títulos ---------- */
+h2.secao{
+  font-size:19pt; margin:0 0 4pt; padding-bottom:6pt; border-bottom:2.5pt solid var(--gold);
+  break-before:page;
+}
+h2.secao.continua{ break-before:auto; margin-top:16pt; }
+h2.secao .num{ color:var(--gold); margin-right:6pt; }
+h3{ font-size:13.5pt; margin:16pt 0 6pt; break-after:avoid; }
+h3 .num{ color:var(--gold); margin-right:4pt; }
+h4{ font-size:11.3pt; margin:12pt 0 4pt; break-after:avoid; color:var(--navy-2); }
+.subtitulo{ color:var(--cinza); font-size:10pt; margin-bottom:14pt; }
+
+/* Cabeçalho de aula */
+.aula-topo{
+  background:var(--navy); color:#fff; border-radius:6pt; padding:14pt 16pt 12pt; margin:0 0 14pt;
+  border-left:7pt solid var(--gold); break-inside:avoid;
+}
+.aula-topo .rot{ color:var(--gold); font-weight:700; letter-spacing:2pt; font-size:8.6pt; text-transform:uppercase; }
+.aula-topo h2{ color:#fff; font-size:21pt; margin:4pt 0 6pt; border:0; break-before:auto; }
+.aula-topo .meta{ font-size:9pt; color:#cfd8e6; }
+.aula-topo .meta b{ color:#fff; }
+
+.etapa{
+  display:flex; align-items:center; gap:8pt; margin:20pt 0 8pt; break-after:avoid;
+  font-family:"Caladea",serif; font-size:14.5pt; color:var(--navy); font-weight:700;
+}
+.etapa .n{
+  background:var(--gold); color:#fff; width:22pt; height:22pt; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center; font-family:"Inter"; font-size:10.5pt; flex:none;
+}
+.etapa::after{ content:""; flex:1; border-bottom:1pt solid var(--linha); }
+
+/* ---------- Quadros ---------- */
+.box{ border-radius:5pt; padding:9pt 12pt 6pt; margin:10pt 0 12pt; break-inside:avoid; }
+.box .t{ font-weight:700; font-size:9.3pt; letter-spacing:1pt; text-transform:uppercase; margin-bottom:4pt; display:block; }
+.box p:last-child, .box ul:last-child{ margin-bottom:3pt; }
+.atencao{ background:var(--gold-claro); border-left:5pt solid var(--gold); }
+.atencao .t{ color:#8a6a14; }
+.atencao .t::before{ content:"⚠  "; }
+.dica{ background:var(--navy-claro); border-left:5pt solid var(--navy-2); }
+.dica .t{ color:var(--navy-2); }
+.dica .t::before{ content:"✎  "; }
+.vunesp{ background:#fbeaea; border-left:5pt solid var(--vermelho); }
+.vunesp .t{ color:var(--vermelho); }
+.vunesp .t::before{ content:"✖  "; }
+.pratica{ background:#e9f4ee; border-left:5pt solid var(--verde); }
+.pratica .t{ color:var(--verde); }
+.pratica .t::before{ content:"⚖  "; }
+.oficial{ background:#fff; border:1.2pt solid var(--gold); }
+.oficial .t{ color:var(--navy); }
+.glossario{ background:#f5f6f8; border:1pt dashed #b9c1cd; }
+.glossario .t{ color:var(--cinza); }
+.glossario dl{ margin:0; }
+.glossario dt{ font-weight:700; color:var(--navy); display:inline; }
+.glossario dd{ display:inline; margin:0; }
+.glossario dd::after{ content:""; display:block; margin-bottom:3pt; }
+
+/* Texto de lei */
+.lei{
+  font-family:"Caladea","Liberation Serif",serif; font-size:10.6pt; line-height:1.5;
+  background:#fbfaf6; border:1pt solid #e6dcc0; border-radius:4pt; padding:9pt 12pt; margin:8pt 0 6pt; break-inside:avoid;
+}
+.lei .fonte{ font-family:"Inter"; font-size:8pt; color:var(--gold); text-transform:uppercase; letter-spacing:1pt; font-weight:700; display:block; margin-bottom:4pt;}
+.lei p{ margin:0 0 3pt; text-align:left; }
+.lei .inc{ padding-left:14pt; }
+.explica{ border-left:2pt solid var(--linha); padding:2pt 0 2pt 10pt; margin:0 0 12pt 4pt; }
+
+/* ---------- Tabelas ---------- */
+table{ width:100%; border-collapse:collapse; margin:8pt 0 12pt; font-size:9.2pt; text-align:left; hyphens:none; }
+thead{ display:table-header-group; }
+tr{ break-inside:avoid; }
+th{ background:var(--navy); color:#fff; font-weight:600; padding:5pt 6pt; border:0.6pt solid var(--navy); vertical-align:bottom; }
+td{ padding:4.5pt 6pt; border:0.6pt solid var(--linha); vertical-align:top; }
+tbody tr:nth-child(even) td{ background:#f6f8fb; }
+td.c, th.c{ text-align:center; }
+td.dest{ background:var(--gold-claro)!important; font-weight:600; }
+table.cron td{ padding:3.4pt 5pt; font-size:8.6pt; }
+table.cron tr.dom td{ background:var(--gold-claro)!important; }
+table.cron tr.rev td{ background:#eef3ea!important; }
+table.cron tr.semana td{ background:var(--navy-2)!important; color:#fff; font-weight:700; font-size:9pt; letter-spacing:.5pt; }
+.tag{ display:inline-block; font-size:7.4pt; font-weight:700; padding:1pt 5pt; border-radius:8pt; color:#fff; letter-spacing:.3pt; white-space:nowrap; }
+.tag.J{ background:var(--navy-2); } .tag.N{ background:#6b5a1e; } .tag.D{ background:var(--gold); } .tag.R{ background:var(--verde); } .tag.A{ background:#4a5568; }
+
+/* ---------- Mapa mental ---------- */
+.mapa{ margin:10pt 0 14pt; break-inside:avoid; text-align:center; }
+.mapa .raiz{ display:inline-block; background:var(--navy); color:#fff; font-weight:700; padding:7pt 16pt; border-radius:18pt; font-family:"Caladea"; font-size:12pt; border:2pt solid var(--gold); }
+.mapa .ramos{ display:flex; gap:7pt; justify-content:center; margin-top:14pt; position:relative; }
+.mapa .ramos::before{ content:""; position:absolute; top:-8pt; left:8%; right:8%; border-top:1.5pt solid var(--gold); }
+.mapa .ramo{ flex:1; background:#fff; border:1.2pt solid var(--navy-2); border-radius:6pt; padding:6pt 7pt; font-size:8.6pt; text-align:left; position:relative; }
+.mapa .ramo::before{ content:""; position:absolute; top:-9pt; left:50%; height:8pt; border-left:1.5pt solid var(--gold); }
+.mapa .ramo b{ display:block; color:var(--navy); font-size:9.2pt; margin-bottom:3pt; text-align:center; border-bottom:1pt solid var(--gold-claro); padding-bottom:2pt;}
+.mapa .ramo ul{ padding-left:11pt; margin:0; }
+.mapa .ramo li{ margin:0 0 1.5pt; }
+
+/* ---------- Questões ---------- */
+.questao{ margin:0 0 12pt; break-inside:avoid; }
+.questao .cab{ font-weight:700; color:var(--navy); font-size:9.6pt; margin-bottom:3pt; }
+.questao .cab .nivel{ font-weight:600; font-size:7.6pt; padding:1pt 6pt; border-radius:8pt; margin-left:6pt; color:#fff; vertical-align:1pt; }
+.nivel.f{ background:var(--verde); } .nivel.m{ background:var(--gold); } .nivel.d{ background:var(--vermelho); }
+.questao .cab .orig{ font-weight:500; color:var(--cinza); font-size:8pt; margin-left:6pt; }
+.questao ol.alt{ list-style:none; padding-left:4pt; margin:4pt 0 0; }
+.questao ol.alt li{ margin:0 0 2.5pt; padding-left:20pt; text-indent:-20pt; }
+.questao ol.alt li span.l{ font-weight:700; color:var(--navy); display:inline-block; width:20pt; text-indent:0; }
+.comentario{ background:#f7f8fa; border-left:3pt solid var(--gold); padding:6pt 10pt; margin:5pt 0 0; font-size:9.4pt; }
+.comentario .res{ font-weight:700; color:var(--verde); }
+.gab-item{ margin:0 0 10pt; break-inside:avoid; font-size:9.5pt; }
+.gab-item .h{ font-weight:700; color:var(--navy); }
+.gab-item .h .ok{ color:#fff; background:var(--verde); padding:0 6pt; border-radius:6pt; margin-left:4pt; }
+.gab-item ul{ margin:2pt 0 0; }
+
+/* ---------- Sumário ---------- */
+.sumario{ font-size:10pt; }
+.sumario .lin{ display:flex; align-items:baseline; margin:0 0 3pt; }
+.sumario .lin .tx{ flex:none; max-width:85%; }
+.sumario .lin .pt{ flex:1; border-bottom:1pt dotted #aab3c2; margin:0 5pt; transform:translateY(-3pt); }
+.sumario .lin .pg{ flex:none; font-weight:700; color:var(--navy); min-width:18pt; text-align:right; }
+.sumario .n1{ font-weight:700; color:var(--navy); margin-top:8pt; }
+.sumario .n2{ padding-left:14pt; }
+
+/* ---------- Revisão ---------- */
+.revisao{ background:var(--navy); color:#fff; border-radius:6pt; padding:12pt 16pt; margin:12pt 0; break-inside:avoid; }
+.revisao .t{ color:var(--gold); font-weight:700; letter-spacing:1.5pt; text-transform:uppercase; font-size:9pt; }
+.revisao li{ color:#eef2f8; }
+.revisao strong{ color:var(--gold); }
+
+.duas{ display:flex; gap:12pt; } .duas > div{ flex:1; }
+.kpis{ display:flex; gap:8pt; margin:8pt 0 14pt; }
+.kpi{ flex:1; border:1.2pt solid var(--gold); border-radius:6pt; padding:8pt; text-align:center; break-inside:avoid; }
+.kpi .v{ font-family:"Caladea"; font-size:20pt; color:var(--navy); font-weight:700; line-height:1.1; }
+.kpi .r{ font-size:8pt; color:var(--cinza); text-transform:uppercase; letter-spacing:.8pt; }
+.fonte-nota{ font-size:8.3pt; color:var(--cinza); border-top:1pt solid var(--linha); padding-top:4pt; margin-top:8pt; }
