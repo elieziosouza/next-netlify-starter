@@ -168,7 +168,7 @@ legis_html = "\n".join(lg)
 
 # ---------- Parte III: cronograma ----------
 total_aulas = 1 + len(todas)
-cron = f'''<div class="parte"><div class="kicker">Parte III</div><h1>Cronograma completo</h1><div class="filete"></div>
+cron = f'''<div class="parte" data-n="03"><div class="kicker">Parte III</div><h1>Cronograma completo</h1><div class="filete"></div>
 <p>De segunda-feira, 07/12/2026, até a véspera da prova, sábado, 13/03/2027. 1h30 por dia, sete dias por semana.</p></div>
 <h2 class="secao" id="s-cron"><span class="num">8</span>Planejamento de estudos</h2>
 <h3>8.1 Visão geral</h3>
@@ -240,7 +240,7 @@ def sumario_html(paginas):
     out.append('</div>')
     return "\n".join(out)
 
-indice_secao = f'''<div class="parte"><div class="kicker">Parte II</div><h1>Índice Geral da Apostila</h1><div class="filete"></div>
+indice_secao = f'''<div class="parte" data-n="02"><div class="kicker">Parte II</div><h1>Índice Geral da Apostila</h1><div class="filete"></div>
 <p>Todos os volumes, todas as aulas e a data em que cada uma será estudada.</p></div>
 <h2 class="secao" id="s-indice"><span class="num">7</span>Volumes, aulas e datas</h2>
 <p class="subtitulo">{total_aulas + 3} aulas ao todo: {total_aulas} aulas de conteúdo, a aula do Estatuto da PcD e 2 aulas de prova discursiva, além de revisões e simulados.</p>
@@ -267,9 +267,9 @@ const {{ chromium }} = require('playwright');
   await p.pdf({{ path:'{pdf_path}', format:'A4', printBackground:true, preferCSSPageSize:true,
     displayHeaderFooter:{str(rodape).lower()},
     headerTemplate:'<div></div>',
-    footerTemplate:`<div style="width:100%;font-family:Inter,sans-serif;font-size:7.5pt;color:#5b6472;padding:0 18mm;display:flex;justify-content:space-between;">
-      <span>Curso Preparatório Oficial de Justiça TJSP · Volume 0 – Guia do Curso</span>
-      <span style="color:#0b1f3a;font-weight:700;"><span class="pageNumber"></span></span></div>` }});
+    footerTemplate:`<div style="width:100%;font-family:Inter,sans-serif;font-size:6.8pt;letter-spacing:1.2pt;text-transform:uppercase;color:#9aa2b1;padding:0 20mm;display:flex;justify-content:space-between;">
+      <span>Oficial de Justiça TJSP &nbsp;·&nbsp; Volume 0</span>
+      <span style="color:#b38b2d;font-weight:600;letter-spacing:0;"><span class="pageNumber"></span></span></div>` }});
   await b.close();
 }})();"""
     open(f"{TMP}/r.js","w").write(js)
@@ -278,7 +278,7 @@ const {{ chromium }} = require('playwright');
 def paginas_de(pdf):
     txt = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, text=True).stdout
     pags = [re.sub(r"\s+", " ", p) for p in txt.split("\f")]
-    sum_idx = next(i for i, p in enumerate(pags) if "Sumário" in p and "Parte I" in p)
+    sum_idx = next(i for i, p in enumerate(pags) if "Sumário" in p)
     achados, inicio = {}, 0
     for _, _, busca in SUM:
         if not busca: continue
