@@ -18,6 +18,29 @@ const WORDS: { pt: string; en: string; e: string; tip?: string }[] = [
 ];
 
 
+/** tema de Natal: fundo vermelho com cabeçalho, estrelinhas piscando, neve caindo e o Papai Noel passando de trenó */
+const Tema: React.FC = () => {
+  const { t } = useT();
+  const r = (i: number, n: number) => { const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); };
+  // o trenó só passa quando a faixa de cima está livre: na abertura e na chamada final (durante as perguntas ali ficam o placar e o número)
+  const livre = t < T.q0 - 0.3 ? t : t > T.cta ? t - T.cta : -1, u = livre < 0 ? 9 : (livre % 9) / 4.2;
+  const sx = 1250 - 1700 * u, sy = 168 + 16 * Math.sin(u * Math.PI * 2);
+  return (<AbsoluteFill style={{ pointerEvents: "none" }}>
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 95% 70% at 50% 40%, #d42335 0%, #a3121f 48%, #5c0710 100%)" }} />
+    <AbsoluteFill style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.04) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.04) 2px, transparent 2px)", backgroundSize: "60px 60px" }} />
+    {Array.from({ length: 26 }, (_, i) => { const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * (0.8 + r(i, 7)) + i)), sz = 14 + r(i, 1) * 22;
+      return <div key={"e" + i} style={{ position: "absolute", left: r(i, 2) * 1060, top: 140 + r(i, 3) * 1300, width: sz, height: sz, opacity: 0.25 + 0.5 * tw, transform: `scale(${0.8 + 0.3 * tw})`,
+        clipPath: "polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%)", background: "#ffe08a" }} />; })}
+    {u < 1 && <div style={{ position: "absolute", left: sx, top: sy, display: "flex", alignItems: "flex-end", gap: 2, opacity: 0.95, filter: "drop-shadow(0 8px 10px rgba(0,0,0,.35))" }}>
+      <span style={{ fontFamily: "Noto Color Emoji", fontSize: 54 }}>🦌</span><span style={{ fontFamily: "Noto Color Emoji", fontSize: 54 }}>🦌</span>
+      <span style={{ fontFamily: "Noto Color Emoji", fontSize: 70, marginLeft: 10 }}>🛷</span><span style={{ fontFamily: "Noto Color Emoji", fontSize: 62, marginLeft: -64, marginBottom: 26 }}>🎅</span>
+      {Array.from({ length: 8 }, (_, k) => <div key={k} style={{ position: "absolute", left: 230 + k * 26, top: 52 + 6 * Math.sin(k + t * 9), width: 8 - k * 0.7, height: 8 - k * 0.7, borderRadius: "50%", background: "#ffe08a", opacity: 0.9 - k * 0.1 }} />)}
+    </div>}
+    <Center y={100}><div style={{ background: "#fff", color: "#a3121f", font: "800 24px Montserrat", padding: "17px 44px", borderRadius: 30 }}>ENGLISH CLASS · Teacher Eliezio</div></Center>
+    <Neve />
+  </AbsoluteFill>);
+};
+
 /** neve caindo devagar atrás de tudo (série de Natal) */
 const Neve: React.FC = () => {
   const { t } = useT();
@@ -55,7 +78,7 @@ const Pergunta: React.FC<{ i: number }> = ({ i }) => {
   const { t } = useT(); const w = WORDS[i]; const a = T["q" + i]; const b = i < 6 ? T["q" + (i + 1)] : T.cta;
   const { start: c0, reveal: rv } = TM.quiz[i]; const k = env(t, a - 0.05, b + 0.15, 0.25, 0.2); if (k <= 0) return null;
   const rvd = t >= rv; const sp = spring({ frame: Math.round((t - rv) * 30), fps: 30, config: { damping: 9 } });
-  const push = 1 + 0.045 * clamp((t - a) / (b - a));                       // câmera se aproxima devagar
+  const push = 1;   // sem aproximação: o zoom lento fazia as letras tremularem (pedido do Eliezio, 04/12/2026)
   const hop = rvd ? Math.max(0, 1 - (t - rv) / 0.45) : 0;                  // pulinho do ícone na resposta
   const ia = t - (a + 0.1), pop = spring({ frame: Math.round(Math.max(0, ia) * 30), fps: 30, config: { damping: 10 } });
   return (<AbsoluteFill style={{ opacity: k }}>
@@ -67,16 +90,16 @@ const Pergunta: React.FC<{ i: number }> = ({ i }) => {
     <div style={{ position: "absolute", left: 540 - 150, top: 530 - 150, width: 300, height: 300, opacity: clamp(ia / 0.15), transform: `translateY(${-30 * hop + 8 * Math.sin(t * 2.6)}px) scale(${(0.3 + 0.7 * pop) * (1 + 0.12 * hop)}) rotate(${5 * Math.sin(t * 2)}deg)` }}>
       <Emoji e={w.e} size={220} style={{ filter: "drop-shadow(0 22px 26px rgba(0,0,0,.45))" }} /></div>
     <div style={{ position: "absolute", left: 540 - 110, top: 668, width: 220, height: 26, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(0,0,0,.4), rgba(0,0,0,0) 70%)", opacity: clamp(ia / 0.3), transform: `scale(${1 - 0.18 * hop})` }} />
-    <Pop at={a + 0.15} y={755}><div style={{ font: "800 40px Montserrat", color: MUTED, letterSpacing: 3 }}>COMO SE FALA EM INGLÊS?</div></Pop>
-    <Pop at={a + 0.2} y={850} dx={240}><div style={{ font: `400 ${w.pt.length > 12 ? 96 : 118}px Anton`, color: "#fff", ...Outline, whiteSpace: "nowrap" } as any}>{w.pt}</div></Pop>
-    <Confete t0={rv} x0={540} y0={1010} />
-    <Onda rv={rv} y={1010} />
+    <Pop at={a + 0.15} y={745}><div style={{ font: "800 40px Montserrat", color: MUTED, letterSpacing: 3 }}>COMO SE FALA EM INGLÊS?</div></Pop>
+    <Pop at={a + 0.2} y={835} dx={240}><div style={{ font: `400 ${w.pt.length > 12 ? 96 : 118}px Anton`, color: "#fff", ...Outline, whiteSpace: "nowrap" } as any}>{w.pt}</div></Pop>
+    <Confete t0={rv} x0={540} y0={1045} />
+    <Onda rv={rv} y={1045} />
     {t >= c0 && t < rv && <Anel c0={c0} />}
-    {rvd && <Center y={1010}><div style={{ transform: `scale(${0.4 + 0.6 * sp})` }}>
+    {rvd && <Center y={1045}><div style={{ transform: `scale(${Math.min(1.04, 0.4 + 0.6 * sp)})` }}>
       <div style={{ background: GREEN, color: "#fff", font: `400 ${w.en.length > 10 ? 84 : 104}px Anton`, padding: "6px 48px", borderRadius: 34, boxShadow: `0 16px 40px rgba(0,0,0,.4), 0 0 60px ${GREEN}88`, whiteSpace: "nowrap", position: "relative", overflow: "hidden" }}>
         {w.en.toUpperCase()} <Emoji e="✅" size={80} style={{ verticalAlign: -6 }} />
         <div style={{ position: "absolute", top: 0, bottom: 0, left: `${-30 + 160 * clamp((t - rv - 0.15) / 0.6)}%`, width: "22%", transform: "skewX(-20deg)", background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0))" }} /></div></div></Center>}
-    {rvd && w.tip && t >= rv + 0.9 && <Pop at={rv + 0.9} y={1140}><Chip bg="rgba(8,20,48,.94)" size={34} style={{ border: `4px solid ${C_THE}` }}>{w.tip}</Chip></Pop>}
+    {rvd && w.tip && t >= rv + 0.9 && <Pop at={rv + 0.9} y={1165}><Chip bg="rgba(8,20,48,.94)" size={34} style={{ border: `4px solid ${C_THE}` }}>{w.tip}</Chip></Pop>}
     </AbsoluteFill>
   </AbsoluteFill>);
 };
@@ -93,7 +116,7 @@ const Placar: React.FC = () => {
 
 export const QuizNatal1: React.FC = () => (
   <Licao tm={TM}>
-    <Neve />
+    <Tema />
     <Abertura />
     {WORDS.map((_, i) => <Pergunta key={i} i={i} />)}
     <Placar />
@@ -103,7 +126,7 @@ export const QuizNatal1: React.FC = () => (
 
 export const QuizNatal1Capa: React.FC = () => (
   <CapaBase tm={TM} tt={TM.quiz[0].start + 0.5}>
-    <Neve />
+    <Tema />
     <Center y={260}><Chip bg={GREEN} size={40}>SÉRIE DE NATAL · 1</Chip></Center>
     <Center y={470}><div style={{ font: "400 140px Anton", color: YEL, ...Outline, textAlign: "center", lineHeight: 1.05 } as any}>COMO SE FALA<br />EM INGLÊS?</div></Center>
     <Center y={760}><div style={{ display: "flex", gap: 26 }}>{[WORDS[0], WORDS[1], WORDS[2], WORDS[6]].map((w) => <Emoji key={w.pt} e={w.e} size={100} />)}</div></Center>
