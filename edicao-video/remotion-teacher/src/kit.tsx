@@ -16,7 +16,9 @@ const FONTS: [string, string, string][] = [["Anton", "Anton-Regular.ttf", "400"]
 export const useFonts = () => {
   const [h] = useState(() => delayRender("fontes"));
   useState(() => {
+    // espera todas as fontes E o document.fonts.ready: sem isso, às vezes um quadro saía com outro peso de fonte e a legenda "tremia" (04/12/2026)
     Promise.all(FONTS.map(([fam, file, w]) => new FontFace(fam, `url(${staticFile("fonts/" + file)})`, { weight: w }).load().then((f) => (document.fonts as any).add(f))))
+      .then(() => (document as any).fonts.ready).then(() => Promise.all(["400 40px Anton", "700 40px Montserrat", "800 40px Montserrat", "900 40px Montserrat"].map((q) => (document as any).fonts.load(q))))
       .then(() => continueRender(h));
     return 0;
   });
@@ -90,7 +92,7 @@ export const Avatar: React.FC<{ tt?: number }> = ({ tt }) => {
   );
 };
 
-// ---------- legenda karaokê: inglês (palavra já falada em amarelo) e português embaixo
+// ---------- legenda karaokê (04/12/2026: português também em 800; com 700 alguns quadros saíam com outra espessura e a legenda "tremia"): inglês (palavra já falada em amarelo) e português embaixo
 const Linha: React.FC<{ words: { w: string; t: number }[]; t: number; size: number; base: string; hl: boolean; weight: number }> = ({ words, t, size, base, hl, weight }) => { const HL = useContext(Ctx).hl; return (
   <div style={{ font: `${weight} ${size}px Montserrat`, color: base, textAlign: "center", maxWidth: 960, lineHeight: 1.38, ...Outline, WebkitTextStroke: `${size * 0.16}px ${INK}` } as any}>
     {words.map((w, i) => {
@@ -108,11 +110,11 @@ export const Legenda: React.FC = () => {
   const pt = (c as any).pt; const kp = pt ? Easing.out(Easing.cubic)(clamp((t - pt.start) / 0.25)) : 0;
   const neutral = c.words[0].w.startsWith("Quiz") || c.words[0].w.startsWith("Next");
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1300, transform: "translateY(-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
-      <div style={{ opacity: k, transform: `scale(${0.92 + 0.08 * k})`, filter: `blur(${(1 - k) * 8}px)` }}>
-        <Linha words={c.words} t={t} size={c.lang === "en" ? 54 : 48} weight={c.lang === "en" ? 800 : 700} base={c.lang === "en" ? "#fff" : PT} hl={c.lang === "en" && !neutral} />
+    <div key={c.start} style={{ position: "absolute", left: 0, right: 0, top: 1300, transform: "translateY(-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
+      <div style={{ opacity: k, transform: k < 1 ? `scale(${0.92 + 0.08 * k})` : "none", filter: k < 1 ? `blur(${(1 - k) * 8}px)` : "none" }}>
+        <Linha words={c.words} t={t} size={c.lang === "en" ? 54 : 48} weight={800} base={c.lang === "en" ? "#fff" : PT} hl={c.lang === "en" && !neutral} />
       </div>
-      {pt && t >= pt.start - 0.05 && <div style={{ opacity: kp, filter: `blur(${(1 - kp) * 8}px)` }}><Linha words={pt.words} t={t} size={40} weight={700} base={PT} hl={false} /></div>}
+      {pt && t >= pt.start - 0.05 && <div style={{ opacity: kp, filter: kp < 1 ? `blur(${(1 - kp) * 8}px)` : "none" }}><Linha words={pt.words} t={t} size={40} weight={800} base={PT} hl={false} /></div>}
     </div>
   );
 };
