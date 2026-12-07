@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caderno de Cifras</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* VOICE: palco, noite, leitura de longe
+   IDEA: o caderno de cifras do músico — índice por bloco, uma página por música
+   PICTURE: a própria cifra, grande, acordes em dourado
+   COLOUR and TYPE: preto quente + dourado do cartaz; Playfair nos títulos, JetBrains Mono na cifra
+   LAYOUT: índice em lista; música com barra fixa no topo e navegação fixa embaixo */
+:root{color-scheme:light dark;--bg:light-dark(#faf7f0,#0f0e0c);--card:light-dark(#fff,#1a1815);--ln:light-dark(#e6dfd0,#2c2924);--ink:light-dark(#1a1712,#f5efe4);--cz:light-dark(#6b6355,#a39a8a);--ouro:light-dark(#9a6b12,#e2bd6a);--btn:light-dark(#f1ebdf,#24211c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 110px}
+h1{font:700 clamp(32px,6vw,46px)/1.05 "Playfair Display",Georgia,serif;margin:8px 0 6px;text-wrap:balance}
+.sub{color:var(--cz);margin:0 0 16px}
+button,a.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--ln);background:var(--btn);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+button.pri{background:var(--ouro);color:var(--bg);border-color:var(--ouro)}
+button:disabled{opacity:.4;cursor:default}
+input,textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+.busca{width:100%;margin-bottom:8px}
+.bh{display:flex;justify-content:space-between;color:var(--ouro);font:700 20px "Playfair Display",Georgia,serif;margin:22px 0 4px;border-bottom:1px solid var(--ln);padding-bottom:4px}
+.bh small{font:13px Inter;color:var(--cz)}
+.idx a{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--ln);color:inherit;text-decoration:none;border-radius:8px}
+.idx a:hover{background:var(--card)}
+.n{color:var(--ouro);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.st{font-size:13px;color:var(--cz);white-space:nowrap}
+.st.ok{color:var(--ouro);font-weight:700}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);padding:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ttl{font:700 clamp(24px,4.5vw,34px)/1.1 "Playfair Display",Georgia,serif;margin:4px 0}
+.tom{font-weight:700;color:var(--ouro);min-width:56px;text-align:center;font-size:20px}
+.grp{display:flex;align-items:center;gap:4px;border:1px solid var(--ln);border-radius:12px;padding:2px}
+.grp button{border:none;background:none;min-width:44px;justify-content:center}
+.lbl{font-size:13px;color:var(--cz)}
+pre.cifra{font:var(--fs,19px)/1.45 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;margin:18px 0;overflow-x:auto}
+pre.cifra .c{color:var(--ouro);font-weight:700}
+.vazio{background:var(--card);border:1px dashed var(--ln);border-radius:14px;padding:20px;margin-top:18px}
+.vazio ol{padding-left:20px;margin:8px 0}
+.ed{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-top:16px}
+.ed textarea{width:100%;height:46vh;font:15px/1.4 "JetBrains Mono",monospace;margin:10px 0}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--ln);padding:8px max(16px,env(safe-area-inset-left))}
+.nav .in{max-width:860px;margin:0 auto;display:flex;gap:8px;justify-content:space-between;align-items:center}
+.nav .in button{flex:1;justify-content:center}
+.nav .mid{flex:0 0 auto}
+.aviso{font-size:13px;color:var(--cz);margin-top:10px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:600px){.hide-s{display:none}pre.cifra{margin:12px 0}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><h1>Caderno de Cifras</h1><p class="sub">Carregando…</p></div>
+<div class="nav" id="nav" hidden><div class="in">
+  <button id="bAnt">◀ <span class="hide-s">Anterior</span></button>
+  <button class="mid" id="bIdx">☰ Índice</button>
+  <button class="mid" id="bRolar">▶ Rolar</button>
+  <button id="bProx"><span class="hide-s">Próxima</span> ▶</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const BLOCOS=[
+ ["Bloco 1",[["Batucada dos nossos tantãs","F"],["Conselho","F"],["Sonho meu","F"],["Domingo","F"],["Ponta de dor","F"],["Minta pra mim","F"],["Lucidez","F"],["Fim da tristeza","F"]]],
+ ["Bloco 2",[["Coisa de pele","C"],["Eu e você sempre","E"],["Te amo princesa","F"],["Santa Luzia","F"],["Farol das estrelas","F"],["Deixa acontecer","F"]]],
+ ["Partido Alto",[["Vejo a lua","F"],["Maria da Cruz","F"],["Camarão que dorme","F"],["Deixa a vida me levar","F"],["Coisinha do pai","Dm"],["Samba de arerê","F"],["Eu piso na folha seca","D"]]],
+ ["Bloco 3",[["24 Horas",""],["Revivendo a janela",""],["Derê",""],["Temporal",""],["Sentinela / Eu era feliz",""],["Amizade","Bb"]]],
+ ["Reta Final",[["Cheia de manias",""],["É tarde demais",""],["Cigana",""],["Sozinho",""],["Essa tal liberdade",""],["Depois do prazer",""],["Mineirinho",""],["Que se chama amor",""]]],
+];
+const slug=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const MUS=[];BLOCOS.forEach(([b,ms])=>ms.forEach(([t,k])=>MUS.push({b,t,k,id:slug(t)})));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------- teoria: transposição ----------
+const SUS=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],BEM=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+const PC={C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11,Cb:11,"E#":5,Fb:4,"B#":0};
+const TOMS=["C","C#","Db","D","Eb","E","F","F#","G","Ab","A","Bb","B","Cm","C#m","Dm","Ebm","Em","Fm","F#m","Gm","G#m","Am","Bbm","Bm"];
+function tomInfo(t){const m=/^([A-G][#b]?)(m?)$/.exec(t||"");return m?{pc:PC[m[1]],m:!!m[2]}:null}
+const usaBemol=(pc,m)=>m?[2,7,0,5,10,3].includes(pc):[5,10,3,8,1,6].includes(pc);
+function nomeTom(pc,m){return (usaBemol(pc,m)?BEM:SUS)[((pc%12)+12)%12]+(m?"m":"")}
+const ACORDE=/^\(?([A-G][#b]?)((?:m|maj|min|dim|aug|sus|add|M|º|°|ø|\+|-|\d|\(|\)|#|b|\/(?![A-G]))*)(?:\/([A-G][#b]?))?\)?[.,]?$/;
+const ROT=/^\[[^\]]{1,20}\]:?$|^[\[(]?[A-Za-zÀ-ú0-9 ]{1,14}[\])]?:$|^\|+$|^x\d+$|^\(x\d+\)$|^[-–|%~]+$/i;
+function linhaDeAcordes(l){const toks=l.trim().split(/\s+/).filter(Boolean);if(!toks.length)return false;let ac=0;for(const t of toks){if(ACORDE.test(t))ac++;else if(!ROT.test(t))return false}return ac>0}
+function transpTok(tok,d,flat){return tok.replace(/([A-G][#b]?)(?=[^A-Za-z]|m|$|[a-z0-9º°ø+\-()#\/])/g,(n,_,i)=>{const pc=PC[n];if(pc==null)return n;return (flat?BEM:SUS)[((pc+d)%12+12)%12]})}
+function transpLinha(l,d,flat){if(!d)return l;let out="";const re=/\S+/g;let m;while((m=re.exec(l))){let tok=m[0];if(ACORDE.test(tok))tok=transpTok(tok,d,flat);const col=m.index;out+=out.length<col?" ".repeat(col-out.length):(out.length?" ":"");out+=tok}return out}
+function renderCifra(txt,d,flat){return txt.replace(/\r/g,"").split("\n").map(l=>linhaDeAcordes(l)?`<span class="c">${esc(transpLinha(l,d,flat))}</span>`:esc(l)).join("\n")}
+function primeiroAcorde(txt){for(const l of txt.split("\n"))if(linhaDeAcordes(l)){for(const t of l.trim().split(/\s+/)){const m=ACORDE.exec(t);if(m)return m[1]+(/^m(?!aj)/.test(m[2])?"m":"")}}return""}
+
+// ---------- estado ----------
+const LS="caderno-cifras-v1";
+let local={};try{local=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
+let cifras={...local}; // id -> {texto,tom}
+let pref={fs:19,vel:25,desl:{}};try{Object.assign(pref,JSON.parse(localStorage.getItem(LS+"-pref")||"{}"))}catch(e){}
+const salvaPref=()=>{try{localStorage.setItem(LS+"-pref",JSON.stringify(pref))}catch(e){}};
+let db=null,podeGravar=true,conectado=false,editando=false,filtro="";
+const app=document.getElementById("app"),nav=document.getElementById("nav");
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)}
+
+// ---------- telas ----------
+function idxAtual(){const h=location.hash.slice(1);return h.startsWith("m-")?MUS.findIndex(m=>m.id===h.slice(2)):-1}
+function telaIndice(){
+  parar();nav.hidden=true;
+  const feitas=MUS.filter(m=>cifras[m.id]?.texto).length;
+  let html=`<h1>Caderno de Cifras</h1><p class="sub">Pagode &amp; Samba · ${MUS.length} músicas · ${feitas} com cifra${conectado?" · salvo na nuvem":""}</p>
+  <input class="busca" id="busca" type="search" placeholder="Buscar música…" value="${esc(filtro)}" aria-label="Buscar música">`;
+  let i=0;const f=slug(filtro);
+  for(const [b,ms] of BLOCOS){
+    const itens=ms.map(()=>{const k=i++;return k}).filter(k=>!f||MUS[k].id.includes(f));
+    if(!itens.length)continue;
+    html+=`<div class="bh">${b}<small>${itens.length} músicas</small></div><div class="idx">`+itens.map(k=>{const m=MUS[k],c=cifras[m.id];
+      return `<a href="#m-${m.id}"><span class="n">${String(k+1).padStart(2,"0")}</span><span>${esc(m.t)}</span><span class="st ${c?.texto?"ok":""}">${c?.texto?"cifra ✓ · "+esc(tomExibido(k)):"sem cifra"}</span></a>`}).join("")+`</div>`}
+  html+=`<p class="aviso">Pedal de virar página ou teclado: ← → trocam de música, ↑ ↓ rolam a cifra.</p>`;
+  app.innerHTML=html;
+  const bs=document.getElementById("busca");bs.oninput=()=>{filtro=bs.value;const p=bs.selectionStart;telaIndice();const n=document.getElementById("busca");n.focus();n.setSelectionRange(p,p)};
+}
+function tomBase(k){const m=MUS[k],c=cifras[m.id];return c?.tom||(c?.texto&&primeiroAcorde(c.texto))||m.k||""}
+function tomExibido(k){const b=tomInfo(tomBase(k));if(!b)return "?";return nomeTom(b.pc+(pref.desl[MUS[k].id]||0),b.m)}
+function telaMusica(k){
+  nav.hidden=false;const m=MUS[k],c=cifras[m.id];const d=pref.desl[m.id]||0;const b=tomInfo(tomBase(k));
+  document.getElementById("bAnt").disabled=k===0;document.getElementById("bProx").disabled=k===MUS.length-1;
+  const flat=b?usaBemol(b.pc+d,b.m):false;
+  let html=`<div class="top"><div class="lbl">${String(k+1).padStart(2,"0")} de ${MUS.length} · ${m.b}</div>
+   <div class="ttl">${esc(m.t)}</div>
+   <div class="row">
+     <div class="grp" aria-label="Tom"><button id="tMenos" aria-label="Descer meio tom">−½</button><span class="tom">${b?esc(tomExibido(k)):"–"}</span><button id="tMais" aria-label="Subir meio tom">+½</button></div>
+     <div class="grp" aria-label="Tamanho da letra"><button id="fMenos" aria-label="Diminuir letra">A−</button><button id="fMais" aria-label="Aumentar letra">A+</button></div>
+     <div class="grp" aria-label="Velocidade da rolagem"><button id="vMenos" aria-label="Rolar mais devagar">🐢</button><span class="lbl" id="vel">${pref.vel}</span><button id="vMais" aria-label="Rolar mais rápido">🐇</button></div>
+     ${podeGravar?`<button id="bEd">✎ ${c?.texto?"Editar":"Colar cifra"}</button>`:""}
+   </div>
+   ${b?`<div class="lbl">${d?`Tom original da cifra: ${esc(nomeTom(b.pc,b.m))} · ${d>0?"+":""}${d} semitom(ns)`:`Tom da cifra: ${esc(nomeTom(b.pc,b.m))}`}${m.k&&m.k!==nomeTom(b.pc+d,b.m)?` · no repertório: ${esc(m.k)}`:""}</div>`:""}
+  </div>`;
+  if(editando){
+    const opts=["",...TOMS].map(t=>`<option ${t===(c?.tom||"")?"selected":""} value="${t}">${t||"detectar sozinho"}</option>`).join("");
+    html+=`<div class="ed"><b>Cole a cifra de “${esc(m.t)}”</b>
+     <p class="lbl">Copie do site de cifras do jeito que está (acordes na linha de cima, letra embaixo) e cole aqui.</p>
+     <div class="row"><a class="btn" href="https://www.google.com/search?q=${encodeURIComponent("cifra club "+m.t)}" target="_blank" rel="noopener">🔎 Buscar cifra</a>
+     <label class="lbl">Tom em que a cifra colada está: <select id="edTom">${opts}</select></label></div>
+     <textarea id="edTxt" spellcheck="false" placeholder="Cole aqui…">${esc(c?.texto||"")}</textarea>
+     <div class="row"><button class="pri" id="edSalvar">Salvar</button><button id="edCancelar">Cancelar</button>${c?.texto?`<button id="edApagar">Apagar cifra</button>`:""}</div></div>`;
+  }else if(c?.texto){
+    html+=`<pre class="cifra" style="--fs:${pref.fs}px">${renderCifra(c.texto,d,flat)}</pre>`;
+  }else{
+    html+=`<div class="vazio"><b>Essa música ainda não tem cifra.</b><ol>
+      <li>Toque em <b>Buscar cifra</b> e abra a música no site de cifras.</li>
+      <li>Copie a cifra inteira (acordes e letra).</li>
+      <li>Volte aqui, toque em <b>Colar cifra</b> e salve.</li></ol>
+      <div class="row"><a class="btn" href="https://www.google.com/search?q=${encodeURIComponent("cifra club "+m.t)}" target="_blank" rel="noopener">🔎 Buscar cifra</a>${podeGravar?`<button class="pri" id="bEd2">Colar cifra</button>`:""}</div></div>`;
+  }
+  app.innerHTML=html;
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  on("tMais",()=>{pref.desl[m.id]=d+1;salvaPref();telaMusica(k)});
+  on("tMenos",()=>{pref.desl[m.id]=d-1;salvaPref();telaMusica(k)});
+  on("fMais",()=>{pref.fs=Math.min(40,pref.fs+2);salvaPref();telaMusica(k)});
+  on("fMenos",()=>{pref.fs=Math.max(12,pref.fs-2);salvaPref();telaMusica(k)});
+  on("vMais",()=>{pref.vel=Math.min(120,pref.vel+5);salvaPref();document.getElementById("vel").textContent=pref.vel});
+  on("vMenos",()=>{pref.vel=Math.max(5,pref.vel-5);salvaPref();document.getElementById("vel").textContent=pref.vel});
+  const abrir=()=>{editando=true;parar();telaMusica(k)};on("bEd",abrir);on("bEd2",abrir);
+  on("edCancelar",()=>{editando=false;telaMusica(k)});
+  on("edSalvar",()=>salvar(k,document.getElementById("edTxt").value,document.getElementById("edTom").value));
+  on("edApagar",()=>{if(document.getElementById("edApagar").dataset.ok){salvar(k,"","")}else{const e=document.getElementById("edApagar");e.dataset.ok=1;e.textContent="Toque de novo para apagar"}});
+}
+async function salvar(k,texto,tom){
+  const m=MUS[k];const novo={texto:texto.replace(/\r/g,"").replace(/\s+$/,""),tom};
+  if(!novo.texto){delete cifras[m.id]}else cifras[m.id]=novo;
+  try{localStorage.setItem(LS,JSON.stringify(cifras))}catch(e){}
+  editando=false;telaMusica(k);
+  if(db){try{const ref=db.doc("cifras/"+m.id);if(novo.texto)await ref.set({...novo,titulo:m.t});else await ref.delete();toast("Salvo")}
+    catch(e){if(e?.code==="invalid_argument"){podeGravar=false}toast("Salvo só neste aparelho")}}
+  else toast("Salvo neste aparelho");
+}
+function rota(){editando=false;const k=idxAtual();if(k<0)telaIndice();else{telaMusica(k);window.scrollTo(0,0)}}
+const ir=k=>{if(k>=0&&k<MUS.length)location.hash="m-"+MUS[k].id};
+
+// ---------- rolagem automática ----------
+let rolando=false,ult=0,acc=0,trava=null;
+function passo(t){if(!rolando)return;const dt=ult?(t-ult)/1000:0;ult=t;acc+=pref.vel*dt;const px=Math.floor(acc);if(px){acc-=px;window.scrollBy(0,px)}
+  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2){parar();return}requestAnimationFrame(passo)}
+async function rolar(){rolando=true;ult=0;acc=0;document.getElementById("bRolar").textContent="❚❚ Pausar";requestAnimationFrame(passo);
+  try{trava=await navigator.wakeLock?.request("screen")}catch(e){}}
+function parar(){rolando=false;const b=document.getElementById("bRolar");if(b)b.textContent="▶ Rolar";try{trava?.release()}catch(e){}trava=null}
+document.getElementById("bRolar").onclick=()=>rolando?parar():rolar();
+document.getElementById("bAnt").onclick=()=>ir(idxAtual()-1);
+document.getElementById("bProx").onclick=()=>ir(idxAtual()+1);
+document.getElementById("bIdx").onclick=()=>{location.hash=""};
+addEventListener("keydown",e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=idxAtual();if(k<0)return;
+  if(e.key==="ArrowRight"){ir(k+1);e.preventDefault()}else if(e.key==="ArrowLeft"){ir(k-1);e.preventDefault()}
+  else if(e.key==="ArrowDown"||e.key==="PageDown"){window.scrollBy({top:innerHeight*.7});e.preventDefault()}
+  else if(e.key==="ArrowUp"||e.key==="PageUp"){window.scrollBy({top:-innerHeight*.7});e.preventDefault()}
+  else if(e.key===" "){rolando?parar():rolar();e.preventDefault()}});
+let tx=0,ty=0;addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener("touchend",e=>{if(editando||idxAtual()<0)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>90&&Math.abs(dx)>Math.abs(dy)*2)ir(idxAtual()+(dx<0?1:-1))},{passive:true});
+addEventListener("hashchange",()=>{parar();rota()});
+rota();
+
+// ---------- nuvem (db) ----------
+(async()=>{
+  try{
+    db=window.claude?.use?await window.claude.use("db"):null;
+    if(!db)return;
+    const user=await window.claude.use("user");
+    try{const w=await user?.can?.("data.write");if(w===false)podeGravar=false}catch(e){}
+    db.collection("cifras").onSnapshot(snap=>{
+      if(!snap.metadata.fromCache)conectado=true;
+      const nuvem={};snap.docs.forEach(d=>{const v=d.data();if(v&&typeof v.texto==="string")nuvem[d.id]={texto:v.texto,tom:typeof v.tom==="string"?v.tom:""}});
+      // envia para a nuvem o que só existe neste aparelho
+      if(podeGravar&&!snap.metadata.fromCache)for(const id in local)if(!nuvem[id]&&local[id]?.texto){const m=MUS.find(x=>x.id===id);db.doc("cifras/"+id).set({...local[id],titulo:m?m.t:id}).catch(()=>{});nuvem[id]=local[id]}
+      local={};cifras=nuvem;try{localStorage.setItem(LS,JSON.stringify(cifras))}catch(e){}
+      if(!editando)rota();
+    },()=>{});
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
