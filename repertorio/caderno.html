@@ -11,8 +11,7 @@
    PICTURE: a própria cifra, grande, acordes em dourado
    COLOUR and TYPE: preto quente + dourado do cartaz; Playfair nos títulos, JetBrains Mono na cifra
    LAYOUT: índice em lista; música com barra fixa no topo e navegação fixa embaixo */
-:root{color-scheme:light dark;--bg:light-dark(#faf7f0,#0f0e0c);--card:light-dark(#fff,#1a1815);--ln:light-dark(#e6dfd0,#2c2924);--ink:light-dark(#1a1712,#f5efe4);--cz:light-dark(#6b6355,#a39a8a);--ouro:light-dark(#9a6b12,#e2bd6a);--btn:light-dark(#f1ebdf,#24211c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme]{color-scheme:dark;--bg:#0f0e0c;--card:#1a1815;--ln:#2c2924;--ink:#ffffff;--cz:#a39a8a;--ouro:#e2bd6a;--btn:#24211c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:860px;margin:0 auto;padding:20px 16px 110px}
