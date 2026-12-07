@@ -98,7 +98,8 @@ function tomInfo(t){const m=/^([A-G][#b]?)(m?)$/.exec(t||"");return m?{pc:PC[m[1
 const usaBemol=(pc,m)=>m?[2,7,0,5,10,3].includes(pc):[5,10,3,8,1,6].includes(pc);
 function nomeTom(pc,m){return (usaBemol(pc,m)?BEM:SUS)[((pc%12)+12)%12]+(m?"m":"")}
 const ACORDE=/^\(?([A-G][#b]?)((?:m|maj|min|dim|aug|sus|add|M|º|°|ø|\+|-|\d|\(|\)|#|b|\/(?![A-G]))*)(?:\/([A-G][#b]?))?\)?[.,]?$/;
-const ROT=/^\[[^\]]{1,20}\]:?$|^[\[(]?[A-Za-zÀ-ú0-9 ]{1,14}[\])]?:$|^\|+$|^x\d+$|^\(x\d+\)$|^[-–|%~]+$/i;
+const ROT=/^\[[^\]]{1,20}\]:?$|^[\[(]?[A-Za-zÀ-ú0-9 ]{1,14}[\])]?:$|^\|+$|^x\d+$|^\(x\d+\)$|^[-–|%~()]+$/i;
+const limpaTxt=t=>String(t||"").replace(/\r/g,"").replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g,"").replace(/[\u00A0\u2007\u202F\t]/g," ");
 function linhaDeAcordes(l){const toks=l.trim().split(/\s+/).filter(Boolean);if(!toks.length)return false;let ac=0;for(const t of toks){if(ACORDE.test(t))ac++;else if(!ROT.test(t))return false}return ac>0}
 function transpTok(tok,d,flat){return tok.replace(/([A-G][#b]?)(?=[^A-Za-z]|m|$|[a-z0-9º°ø+\-()#\/])/g,(n,_,i)=>{const pc=PC[n];if(pc==null)return n;return (flat?BEM:SUS)[((pc+d)%12+12)%12]})}
 function transpLinha(l,d,flat){if(!d)return l;let out="";const re=/\S+/g;let m;while((m=re.exec(l))){let tok=m[0];if(ACORDE.test(tok))tok=transpTok(tok,d,flat);const col=m.index;out+=out.length<col?" ".repeat(col-out.length):(out.length?" ":"");out+=tok}return out}
@@ -121,7 +122,7 @@ function transpTab(linhas,d){
   return out.map((o,k)=>cab[k]+o);
 }
 function renderCifra(txt,d,flat){
-  const L=txt.replace(/\r/g,"").split("\n");let html="";
+  const L=limpaTxt(txt).split("\n");let html="";
   for(let i=0;i<L.length;i++){
     if(TABL.test(L[i])){let j=i;while(j<L.length&&TABL.test(L[j]))j++;
       if(j-i>=3){const bloco=transpTab(L.slice(i,j).map(x=>x.replace(/\s+$/,"")),d);
@@ -131,7 +132,7 @@ function renderCifra(txt,d,flat){
   }
   return html.replace(/\n$/,"");
 }
-function primeiroAcorde(txt){for(const l of txt.split("\n"))if(linhaDeAcordes(l)){for(const t of l.trim().split(/\s+/)){const m=ACORDE.exec(t);if(m)return m[1]+(/^m(?!aj)/.test(m[2])?"m":"")}}return""}
+function primeiroAcorde(txt){for(const l of limpaTxt(txt).split("\n"))if(linhaDeAcordes(l)){for(const t of l.trim().split(/\s+/)){const m=ACORDE.exec(t);if(m)return m[1]+(/^m(?!aj)/.test(m[2])?"m":"")}}return""}
 
 // ===== gerador de acordes (violão / cavaco) =====
 const AC_PC={C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11,Cb:11,"E#":5,Fb:4,"B#":0};
@@ -315,7 +316,7 @@ function telaMusica(k){
   on("edApagar",()=>{if(document.getElementById("edApagar").dataset.ok){salvar(k,"","")}else{const e=document.getElementById("edApagar");e.dataset.ok=1;e.textContent="Toque de novo para apagar"}});
 }
 function limpaAc(t){let a=t.replace(/[.,]+$/,"");while(a.startsWith("(")&&(a.split("(").length>a.split(")").length))a=a.slice(1);while(a.endsWith(")")&&(a.split(")").length>a.split("(").length))a=a.slice(0,-1);return a}
-function acordesDaCifra(txt,d,flat){const vist=[];for(const l of txt.replace(/\r/g,"").split("\n"))if(linhaDeAcordes(l))for(const t of transpLinha(l,d,flat).trim().split(/\s+/)){if(!ACORDE.test(t))continue;const a=limpaAc(t);if(a&&!vist.includes(a))vist.push(a)}return vist}
+function acordesDaCifra(txt,d,flat){const vist=[];for(const l of limpaTxt(txt).split("\n"))if(linhaDeAcordes(l))for(const t of transpLinha(l,d,flat).trim().split(/\s+/)){if(!ACORDE.test(t))continue;const a=limpaAc(t);if(a&&!vist.includes(a))vist.push(a)}return vist}
 const instAtual=()=>pref.inst==="cavaco"?"cavaco":"violao";
 const segInst=()=>`<div class="grp seg" role="group" aria-label="Instrumento">${[["violao","Violão"],["cavaco","Cavaco"]].map(([v,n])=>`<button data-inst="${v}" aria-pressed="${instAtual()===v}">${n}</button>`).join("")}</div>`;
 function diagBotao(a){const ins=instAtual();const fs=formas(a,ins);const n=fs.length;const i=n?(pref.alt[ins+"|"+a]||0)%n:0;
@@ -332,7 +333,7 @@ function abrePop(a){const pop=document.getElementById("pop");if(!a){pop.hidden=t
   pop.querySelector("[data-ac]").onclick=()=>{const ins=instAtual(),key=ins+"|"+a,n=formas(a,ins).length||1;pref.alt[key]=((pref.alt[key]||0)+1)%n;salvaPref();abrePop(a)};
   document.getElementById("popX").onclick=()=>abrePop(null)}
 async function salvar(k,texto,tom){
-  const m=MUS[k];const novo={texto:texto.replace(/\r/g,"").replace(/\s+$/,""),tom};
+  const m=MUS[k];const novo={texto:limpaTxt(texto).replace(/\s+$/,""),tom};
   if(!novo.texto){delete cifras[m.id]}else cifras[m.id]=novo;
   try{localStorage.setItem(LS,JSON.stringify(cifras))}catch(e){}
   editando=false;telaMusica(k);
