@@ -69,6 +69,7 @@ const blocos = [
     ["Minta pra mim","Jorge Aragão","Em"],
     ["Lucidez","","E"],
     ["Fim da tristeza","Arlindo Cruz","D"],
+    ["Sempre acesa","Galocantô",""],
   ]},
   {col:1, nome:"Bloco 2", obs:"romântico", musicas:[
     ["Coisa de pele","Jorge Aragão","F"],
@@ -78,7 +79,7 @@ const blocos = [
     ["Farol das estrelas","Soweto","F"],
     ["Deixa acontecer","Revelação","F"],
   ]},
-  {col:1, nome:"Partido Alto", obs:"", musicas:[
+  {col:2, nome:"Partido Alto", obs:"", musicas:[
     ["Vejo a lua","Exaltasamba","F"],
     ["Maria da Cruz","Exaltasamba","F"],
     ["Camarão que dorme","","F"],
@@ -118,7 +119,7 @@ for(const b of blocos){
 }
 const leg=document.createElement("p");leg.className="legenda";
 leg.innerHTML="Tom em dourado.<br>Espaço vazio = tom ainda não definido.";
-document.getElementById("c2").appendChild(leg);
+document.getElementById("c1").appendChild(leg);
 document.getElementById("resumo").textContent=`${n} MÚSICAS  ·  ${blocos.length} BLOCOS`;
 </script>
 </body>
