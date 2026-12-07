@@ -53,6 +53,10 @@ pre.cifra .c{color:var(--ouro);font-weight:700}
 .toast.on{opacity:1}
 .tab{display:block;white-space:pre;overflow-x:auto;font-size:.82em;line-height:1.35;background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px 12px 12px;margin:6px 0}
 .tab b{color:var(--ouro)}.tabl{display:block;font:600 12px Inter,sans-serif;color:var(--cz);margin-bottom:4px;white-space:normal}
+.ac{cursor:pointer;border-radius:4px}.ac:hover{background:color-mix(in srgb,var(--ouro) 18%,transparent)}
+.pop{position:fixed;left:0;right:0;bottom:66px;z-index:7;display:flex;justify-content:center;padding:0 12px}
+.popin{display:flex;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--ouro);border-radius:14px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:420px}
+.popin .lbl{margin:6px 0}
 .acbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .acs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
 .acs button{padding:4px 2px 2px;min-height:0;border-radius:10px;background:var(--card);flex-direction:column;gap:0}
@@ -72,6 +76,7 @@ pre.cifra .c{color:var(--ouro);font-weight:700}
   <button class="mid" id="bRolar">▶ Rolar</button>
   <button id="bProx"><span class="hide-s">Próxima</span> ▶</button>
 </div></div>
+<div class="pop" id="pop" hidden></div>
 <div class="toast" id="toast"></div>
 <script>
 {
@@ -123,7 +128,7 @@ function renderCifra(txt,d,flat){
       if(j-i>=3){const bloco=transpTab(L.slice(i,j).map(x=>x.replace(/\s+$/,"")),d);
         html+=`<span class="tab"><span class="tabl">Tablatura${d?` · ${d>0?"+":""}${(((d%12)+12)%12>6?(((d%12)+12)%12)-12:((d%12)+12)%12)} casa(s)`:""}</span>${bloco.map(b=>esc(b).replace(/(\d+)/g,'<b>$1</b>')).join("\n")}</span>`;
         i=j-1;continue}}
-    const l=L[i];html+=(linhaDeAcordes(l)?`<span class="c">${esc(transpLinha(l,d,flat))}</span>`:esc(l))+"\n";
+    const l=L[i];html+=(linhaDeAcordes(l)?`<span class="c">${transpLinha(l,d,flat).split(/(\s+)/).map(t=>ACORDE.test(t)?`<span class="ac" data-pop="${esc(limpaAc(t))}">${esc(t)}</span>`:esc(t)).join("")}</span>`:esc(l))+"\n";
   }
   return html.replace(/\n$/,"");
 }
@@ -235,7 +240,7 @@ function svgAcorde(nome,forma,instr){
 const LS="caderno-cifras-v1";
 let local={};try{local=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
 let cifras={...local}; // id -> {texto,tom}
-let pref={fs:19,vel:25,desl:{},inst:"violao",alt:{}};try{Object.assign(pref,JSON.parse(localStorage.getItem(LS+"-pref")||"{}"))}catch(e){}
+let pref={fs:19,vel:25,desl:{},inst:"violao",alt:{},verAc:false};try{Object.assign(pref,JSON.parse(localStorage.getItem(LS+"-pref")||"{}"))}catch(e){}
 const salvaPref=()=>{try{localStorage.setItem(LS+"-pref",JSON.stringify(pref))}catch(e){}};
 let db=null,podeGravar=true,conectado=false,editando=false,filtro="";
 const app=document.getElementById("app"),nav=document.getElementById("nav");
@@ -244,6 +249,7 @@ function toast(t){const e=document.getElementById("toast");e.textContent=t;e.cla
 // ---------- telas ----------
 function idxAtual(){const h=location.hash.slice(1);return h.startsWith("m-")?MUS.findIndex(m=>m.id===h.slice(2)):-1}
 function telaIndice(){
+  abrePop(null);
   parar();nav.hidden=true;
   const feitas=MUS.filter(m=>cifras[m.id]?.texto).length;
   let html=`<h1>Caderno de Cifras</h1><p class="sub">Pagode &amp; Samba · ${MUS.length} músicas · ${feitas} com cifra${conectado?" · salvo na nuvem":""}</p>
@@ -261,6 +267,7 @@ function telaIndice(){
 function tomBase(k){const m=MUS[k],c=cifras[m.id];return c?.tom||(c?.texto&&primeiroAcorde(c.texto))||m.k||""}
 function tomExibido(k){const b=tomInfo(tomBase(k));if(!b)return "?";return nomeTom(b.pc+(pref.desl[MUS[k].id]||0),b.m)}
 function telaMusica(k){
+  abrePop(null);
   nav.hidden=false;const m=MUS[k],c=cifras[m.id];const d=pref.desl[m.id]||0;const b=tomInfo(tomBase(k));
   document.getElementById("bAnt").disabled=k===0;document.getElementById("bProx").disabled=k===MUS.length-1;
   const flat=b?usaBemol(b.pc+d,b.m):false;
@@ -300,22 +307,31 @@ function telaMusica(k){
   on("vMais",()=>{pref.vel=Math.min(120,pref.vel+5);salvaPref();document.getElementById("vel").textContent=pref.vel});
   on("vMenos",()=>{pref.vel=Math.max(5,pref.vel-5);salvaPref();document.getElementById("vel").textContent=pref.vel});
   app.querySelectorAll("[data-inst]").forEach(b=>b.onclick=()=>{pref.inst=b.dataset.inst;salvaPref();telaMusica(k)});
+  on("bVerAc",()=>{pref.verAc=!pref.verAc;salvaPref();telaMusica(k)});
+  app.querySelectorAll("[data-pop]").forEach(e=>e.onclick=()=>abrePop(e.dataset.pop));
   app.querySelectorAll("[data-ac]").forEach(b=>b.onclick=()=>{const key=pref.inst+"|"+b.dataset.ac;const n=+b.dataset.n;pref.alt[key]=((pref.alt[key]||0)+1)%n;salvaPref();telaMusica(k)});
   const abrir=()=>{editando=true;parar();telaMusica(k)};on("bEd",abrir);on("bEd2",abrir);
   on("edCancelar",()=>{editando=false;telaMusica(k)});
   on("edSalvar",()=>salvar(k,document.getElementById("edTxt").value,document.getElementById("edTom").value));
   on("edApagar",()=>{if(document.getElementById("edApagar").dataset.ok){salvar(k,"","")}else{const e=document.getElementById("edApagar");e.dataset.ok=1;e.textContent="Toque de novo para apagar"}});
 }
-function acordesDaCifra(txt,d,flat){const vist=[];for(const l of txt.replace(/\r/g,"").split("\n"))if(linhaDeAcordes(l))for(const t of transpLinha(l,d,flat).trim().split(/\s+/)){if(!ACORDE.test(t))continue;let a=t.replace(/[.,]+$/,"");while(a.startsWith("(")&&(a.split("(").length>a.split(")").length))a=a.slice(1);while(a.endsWith(")")&&(a.split(")").length>a.split("(").length))a=a.slice(0,-1);if(a&&!vist.includes(a))vist.push(a)}return vist}
+function limpaAc(t){let a=t.replace(/[.,]+$/,"");while(a.startsWith("(")&&(a.split("(").length>a.split(")").length))a=a.slice(1);while(a.endsWith(")")&&(a.split(")").length>a.split("(").length))a=a.slice(0,-1);return a}
+function acordesDaCifra(txt,d,flat){const vist=[];for(const l of txt.replace(/\r/g,"").split("\n"))if(linhaDeAcordes(l))for(const t of transpLinha(l,d,flat).trim().split(/\s+/)){if(!ACORDE.test(t))continue;const a=limpaAc(t);if(a&&!vist.includes(a))vist.push(a)}return vist}
+const instAtual=()=>pref.inst==="cavaco"?"cavaco":"violao";
+const segInst=()=>`<div class="grp seg" role="group" aria-label="Instrumento">${[["violao","Violão"],["cavaco","Cavaco"]].map(([v,n])=>`<button data-inst="${v}" aria-pressed="${instAtual()===v}">${n}</button>`).join("")}</div>`;
+function diagBotao(a){const ins=instAtual();const fs=formas(a,ins);const n=fs.length;const i=n?(pref.alt[ins+"|"+a]||0)%n:0;
+  return `<button data-ac="${esc(a)}" data-n="${Math.max(n,1)}" title="Toque para ver outra posição">${svgAcorde(esc(a),fs[i],ins)}${n>1?`<small>${i+1}/${n}</small>`:""}</button>`}
 function blocoAcordes(txt,d,flat){
-  const seg=`<div class="grp seg" role="group" aria-label="Instrumento">${[["violao","Violão"],["cavaco","Cavaco"],["off","Ocultar"]].map(([v,n])=>`<button data-inst="${v}" aria-pressed="${pref.inst===v}">${n}</button>`).join("")}</div>`;
-  let h=`<div class="acbar"><span class="lbl">Acordes:</span>${seg}</div>`;
-  if(pref.inst==="off")return h;
-  const lista=acordesDaCifra(txt,d,flat);if(!lista.length)return h;
-  h+=`<div class="acs">`+lista.map(a=>{const fs=formas(a,pref.inst);const n=fs.length;const i=n?(pref.alt[pref.inst+"|"+a]||0)%n:0;
-    return `<button data-ac="${esc(a)}" data-n="${Math.max(n,1)}" title="Toque para ver outra posição">${svgAcorde(esc(a),fs[i],pref.inst)}${n>1?`<small>${i+1}/${n}</small>`:""}</button>`}).join("")+`</div>`;
-  return h+`<p class="lbl">Toque num acorde para ver outra posição.</p>`;
+  const lista=acordesDaCifra(txt,d,flat);if(!lista.length)return "";
+  let h=`<div class="acbar"><button id="bVerAc" aria-expanded="${pref.verAc}">🎸 ${pref.verAc?"Esconder acordes":`Ver acordes (${lista.length})`}</button>${pref.verAc?segInst():""}</div>`;
+  if(!pref.verAc)return h+`<p class="lbl">Dica: toque no nome de um acorde na cifra para ver o desenho.</p>`;
+  return h+`<div class="acs">`+lista.map(diagBotao).join("")+`</div><p class="lbl">Toque num desenho para ver outra posição.</p>`;
 }
+function abrePop(a){const pop=document.getElementById("pop");if(!a){pop.hidden=true;pop.dataset.ac="";return}
+  pop.dataset.ac=a;pop.hidden=false;pop.innerHTML=`<div class="popin"><div class="acs">${diagBotao(a)}</div><div>${segInst()}<p class="lbl">Toque no desenho para outra posição.</p><button id="popX" aria-label="Fechar">Fechar ✕</button></div></div>`;
+  pop.querySelectorAll("[data-inst]").forEach(b=>b.onclick=()=>{pref.inst=b.dataset.inst;salvaPref();abrePop(a);const k=idxAtual();if(k>=0&&pref.verAc)telaMusica(k)});
+  pop.querySelector("[data-ac]").onclick=()=>{const ins=instAtual(),key=ins+"|"+a,n=formas(a,ins).length||1;pref.alt[key]=((pref.alt[key]||0)+1)%n;salvaPref();abrePop(a)};
+  document.getElementById("popX").onclick=()=>abrePop(null)}
 async function salvar(k,texto,tom){
   const m=MUS[k];const novo={texto:texto.replace(/\r/g,"").replace(/\s+$/,""),tom};
   if(!novo.texto){delete cifras[m.id]}else cifras[m.id]=novo;
