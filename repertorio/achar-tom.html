@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Achar o tom — Repertório</title>
+<style>
+:root{--ouro:#d9b25f;--ouro2:#f3d98f;--bg:#0f0e0c;--card:#1a1815;--linha:#2c2924;--tx:#f5efe4;--cz:#a39a8a;--ok:#7fc48a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif;font-size:16px}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-family:Georgia,serif;color:var(--ouro2);font-size:28px;margin:4px 0}
+h2{font-family:Georgia,serif;color:var(--ouro2);font-size:20px;margin:0 0 8px}
+p{color:var(--cz);line-height:1.5;margin:6px 0}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:14px;padding:16px;margin-top:16px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--linha);background:#24211c;color:var(--tx);padding:10px 14px}
+button.ouro{background:linear-gradient(180deg,#f3d98f,#c99a45);color:#16130f;border:none;font-weight:700}
+button:active{transform:scale(.97)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.big{font-size:44px;font-weight:800;color:var(--ouro2);min-width:110px;text-align:center}
+.meta{color:var(--cz);font-size:14px}
+ol{list-style:none;padding:0;margin:0}
+li{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--linha);cursor:pointer;border-radius:8px}
+li:hover{background:#211e1a}li.sel{background:#2a251c;outline:1px solid var(--ouro)}
+.num{color:var(--ouro);font-weight:700;font-size:14px}
+.pill{font-weight:700;font-size:14px;padding:3px 10px;border-radius:14px;background:#2a2720;color:var(--cz)}
+.pill.ok{background:var(--ok);color:#0d1a10}
+.bh{color:var(--ouro);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:14px 0 4px}
+.sticky{position:sticky;top:0;z-index:5}
+textarea{width:100%;height:160px;background:#0c0b0a;color:var(--tx);border:1px solid var(--linha);border-radius:10px;padding:10px;font-size:14px}
+.tag{display:inline-block;font-size:13px;color:var(--cz);border:1px solid var(--linha);border-radius:8px;padding:2px 8px}
+</style>
+</head>
+<body><div class="wrap">
+<h1>Achar o tom de cada música</h1>
+<p>Como usar: escolha a música, toque <b>Ouvir o tom</b> e cante o refrão (a parte mais aguda) e a parte mais grave da música. Se apertar a garganta no agudo, desça meio tom. Se ficar sem voz no grave, suba. Quando ficar confortável, toque <b>Esse é o meu tom</b>.</p>
+
+<div class="card sticky" id="painel">
+  <div class="meta" id="pNome">Toque numa música da lista</div>
+  <div class="row" style="margin-top:8px">
+    <button id="menos">− ½ tom</button>
+    <div><div class="big" id="pTom">–</div></div>
+    <button id="mais">+ ½ tom</button>
+    <div class="meta" id="pDif"></div>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="ouro" id="tocar">▶ Ouvir o tom</button>
+    <button id="nota">Só a nota base</button>
+    <button id="salvar">✓ Esse é o meu tom</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Repertório</h2>
+  <p class="meta">Verde = tom já escolhido por você. Quem está sem tom começa em C, e você ajusta a partir dali.</p>
+  <div id="lista"></div>
+</div>
+
+<div class="card">
+  <h2>Descobrir sua extensão (opcional)</h2>
+  <p>Vale fazer uma vez. Vá tocando as notas e cantando junto. Marque a nota mais grave e a mais aguda que você canta <b>sem forçar</b>. No palco, a nota mais aguda de uma música deve ficar 1 ou 2 notas abaixo do seu limite, porque no show a voz cansa.</p>
+  <div class="row">
+    <button id="eDesce">◀ Mais grave</button>
+    <div class="big" id="eNota" style="font-size:32px"></div>
+    <button id="eSobe">Mais aguda ▶</button>
+    <button class="ouro" id="eTocar">▶ Tocar</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button id="eMin">Marcar mais grave</button>
+    <button id="eMax">Marcar mais aguda</button>
+    <span class="tag" id="eRes">Extensão: –</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Mandar os tons</h2>
+  <p>Toque em copiar e cole na conversa comigo. Eu atualizo o cartaz do repertório.</p>
+  <div class="row"><button class="ouro" id="copiar">Copiar lista de tons</button><button id="limpar">Apagar escolhas</button></div>
+  <textarea id="saida" readonly style="margin-top:10px"></textarea>
+</div>
+</div>
+<script>
+const blocos=[
+ ["Bloco 1",[["Batucada dos nossos tantãs","F"],["Conselho","F"],["Sonho meu","F"],["Domingo","F"],["Ponta de dor","F"],["Minta pra mim","F"],["Lucidez","F"],["Fim da tristeza","F"]]],
+ ["Bloco 2",[["Coisa de pele","C"],["Eu e você sempre","E"],["Te amo princesa","F"],["Santa Luzia","F"],["Farol das estrelas","F"],["Deixa acontecer","F"]]],
+ ["Partido Alto",[["Vejo a lua","F"],["Maria da Cruz","F"],["Camarão que dorme","F"],["Deixa a vida me levar","F"],["Coisinha do pai","Dm"],["Samba de arerê","F"],["Eu piso na folha seca","D"]]],
+ ["Bloco 3",[["24 Horas",""],["Revivendo a janela",""],["Derê",""],["Temporal",""],["Sentinela / Eu era feliz",""],["Amizade","Bb"]]],
+ ["Reta Final",[["Cheia de manias",""],["É tarde demais",""],["Cigana",""],["Sozinho",""],["Essa tal liberdade",""],["Depois do prazer",""],["Mineirinho",""],["Que se chama amor",""]]],
+];
+const NOMES=["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+const SOLF=["Dó","Dó#","Ré","Mi♭","Mi","Fá","Fá#","Sol","Lá♭","Lá","Si♭","Si"];
+const ALT={"Db":1,"D#":3,"Gb":6,"G#":8,"A#":10};
+function parse(t){if(!t)return{pc:0,m:false};const m=t.endsWith("m");const r=m?t.slice(0,-1):t;let pc=NOMES.indexOf(r);if(pc<0)pc=ALT[r]??0;return{pc,m}}
+const nomeTom=(pc,m)=>NOMES[pc]+(m?"m":"");
+const KEY="repertorio-tons-v1";
+let salvos=JSON.parse(localStorage.getItem(KEY)||"{}");
+const musicas=[];blocos.forEach(([b,ms])=>ms.forEach(([t,k])=>musicas.push({b,t,k})));
+let sel=-1,desloc=0;
+
+function render(){
+  const L=document.getElementById("lista");L.innerHTML="";let i=0;
+  for(const [b,ms] of blocos){
+    const h=document.createElement("div");h.className="bh";h.textContent=b;L.appendChild(h);
+    const ol=document.createElement("ol");
+    ms.forEach(()=>{const idx=i++;const m=musicas[idx];const s=salvos[m.t];
+      const li=document.createElement("li");if(idx===sel)li.className="sel";
+      li.innerHTML=`<span class="num">${String(idx+1).padStart(2,"0")}</span><span>${m.t}<br><span class="meta">tom atual: ${m.k||"sem tom"}</span></span><span class="pill ${s?"ok":""}">${s||m.k||"?"}</span>`;
+      li.onclick=()=>escolher(idx);ol.appendChild(li)});
+    L.appendChild(ol)}
+  saida()}
+function atual(){const m=musicas[sel];const base=parse(salvos[m.t]||m.k);return{pc:((base.pc+desloc)%12+12)%12,m:base.m}}
+function painel(){if(sel<0)return;const m=musicas[sel];const a=atual();const orig=parse(m.k);
+  document.getElementById("pNome").textContent=`${String(sel+1).padStart(2,"0")} · ${m.t}`;
+  document.getElementById("pTom").textContent=nomeTom(a.pc,a.m);
+  let d="";if(m.k){let s=((a.pc-orig.pc)%12+12)%12;if(s>6)s-=12;d=s===0?"igual ao tom atual":`${s>0?"+":""}${s} semitom(ns) em relação a ${m.k}`}
+  d+=` · nota base: ${SOLF[a.pc]}`;document.getElementById("pDif").textContent=d}
+function escolher(i){sel=i;desloc=0;render();painel();tocar()}
+document.getElementById("mais").onclick=()=>{if(sel<0)return;desloc++;painel();tocar()};
+document.getElementById("menos").onclick=()=>{if(sel<0)return;desloc--;painel();tocar()};
+document.getElementById("salvar").onclick=()=>{if(sel<0)return;const a=atual();salvos[musicas[sel].t]=nomeTom(a.pc,a.m);desloc=0;localStorage.setItem(KEY,JSON.stringify(salvos));render();painel()};
+
+// ---------- som ----------
+let ctx;function ac(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();return ctx}
+const freq=n=>440*Math.pow(2,(n-69)/12);
+function nota(n,t0,dur,vol=.18){const c=ac();const g=c.createGain();g.connect(c.destination);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.02);g.gain.exponentialRampToValueAtTime(vol*.35,t0+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  for(const [tipo,mult,v] of [["triangle",1,1],["sine",2,.3]]){const o=c.createOscillator();o.type=tipo;o.frequency.value=freq(n)*mult;const gg=c.createGain();gg.gain.value=v;o.connect(gg);gg.connect(g);o.start(t0);o.stop(t0+dur+.05)}}
+function acorde(raiz,menor,t0,dur){const terca=menor?3:4;nota(raiz-12,t0,dur,.16);[0,terca,7].forEach((iv,k)=>nota(raiz+iv,t0+k*.03,dur,.11))}
+function tocar(){if(sel<0)return;const c=ac();const a=atual();const r=48+a.pc;let t=c.currentTime+.05;
+  // cadência I – IV – V – I (no tom menor: i – iv – V – i)
+  [[0,a.m],[5,a.m],[7,false],[0,a.m]].forEach(([iv,mn],k)=>acorde(r+iv,mn,t+k*.9,1.1));
+  nota(r+12,t+3.7,1.6,.16)}
+document.getElementById("tocar").onclick=tocar;
+document.getElementById("nota").onclick=()=>{if(sel<0)return;const a=atual();const c=ac();nota(48+a.pc,c.currentTime+.05,2,.2);nota(60+a.pc,c.currentTime+.05,2,.12)};
+
+// ---------- extensão ----------
+let en=55,emin=null,emax=null;
+const nomeNota=n=>SOLF[n%12]+(Math.floor(n/12)-1);
+const ePint=()=>{document.getElementById("eNota").textContent=nomeNota(en);document.getElementById("eRes").textContent=`Extensão: ${emin!=null?nomeNota(emin):"–"} até ${emax!=null?nomeNota(emax):"–"}`};
+const eToca=()=>{const c=ac();nota(en,c.currentTime+.05,1.4,.22)};
+document.getElementById("eSobe").onclick=()=>{en=Math.min(84,en+1);ePint();eToca()};
+document.getElementById("eDesce").onclick=()=>{en=Math.max(36,en-1);ePint();eToca()};
+document.getElementById("eTocar").onclick=eToca;
+document.getElementById("eMin").onclick=()=>{emin=en;localStorage.setItem(KEY+"-ext",JSON.stringify([emin,emax]));ePint();saida()};
+document.getElementById("eMax").onclick=()=>{emax=en;localStorage.setItem(KEY+"-ext",JSON.stringify([emin,emax]));ePint();saida()};
+try{[emin,emax]=JSON.parse(localStorage.getItem(KEY+"-ext")||"[null,null]")}catch(e){}
+
+function saida(){const linhas=musicas.map((m,i)=>{const s=salvos[m.t];return `${i+1}. ${m.t}: ${s?(m.k&&s!==m.k?`${m.k} → ${s}`:s):(m.k?m.k+" (sem mudança)":"sem tom")}`});
+  if(emin!=null||emax!=null)linhas.unshift(`Minha extensão: ${emin!=null?nomeNota(emin):"?"} até ${emax!=null?nomeNota(emax):"?"}`,"");
+  document.getElementById("saida").value=linhas.join("\n")}
+document.getElementById("copiar").onclick=async()=>{saida();const t=document.getElementById("saida");try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand("copy")}document.getElementById("copiar").textContent="Copiado ✓"};
+document.getElementById("limpar").onclick=()=>{if(confirm("Apagar todos os tons escolhidos?")){salvos={};localStorage.removeItem(KEY);render();painel()}};
+ePint();render();
+</script>
+</body></html>
