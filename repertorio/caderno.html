@@ -60,6 +60,7 @@ pre.cifra .c{color:var(--ouro);font-weight:700}
 .w{display:inline-flex;white-space:nowrap;align-items:flex-end}
 .sg{display:inline-flex;flex-direction:column;vertical-align:bottom;white-space:pre}
 .sg .c{min-height:1.45em}
+a.btn.yt{background:#c4302b;border-color:#c4302b;color:#fff}.ytp{font-size:12px}
 .acbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .acs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
 .acs button{padding:4px 2px 2px;min-height:0;border-radius:10px;background:var(--card);flex-direction:column;gap:0}
@@ -90,6 +91,7 @@ const BLOCOS=[
  ["Bloco 3",[["24 Horas",""],["Revivendo a janela",""],["Derê",""],["Temporal",""],["Sentinela / Eu era feliz",""],["Amizade","Bb"]]],
  ["Reta Final",[["Cheia de manias",""],["É tarde demais",""],["Cigana",""],["Sozinho",""],["Essa tal liberdade",""],["Depois do prazer",""],["Mineirinho",""],["Que se chama amor",""]]],
 ];
+const ARTISTA={"Batucada dos nossos tantãs": "Fundo de Quintal", "Conselho": "Almir Guineto", "Domingo": "Só Pra Contrariar", "Ponta de dor": "Jorge Aragão", "Minta pra mim": "Jorge Aragão", "Fim da tristeza": "Arlindo Cruz", "Sempre acesa": "Galocantô", "Coisa de pele": "Jorge Aragão", "Eu e você sempre": "Jorge Aragão", "Te amo princesa": "Negritude Jr.", "Santa Luzia": "Soweto", "Farol das estrelas": "Soweto", "Deixa acontecer": "Revelação", "Vejo a lua": "Exaltasamba", "Maria da Cruz": "Exaltasamba", "Deixa a vida me levar": "Zeca Pagodinho", "Revivendo a janela": "Jorge Aragão", "Amizade": "Fundo de Quintal", "Cheia de manias": "Raça Negra", "É tarde demais": "Raça Negra", "Cigana": "Raça Negra", "Sozinho": "Raça Negra", "Essa tal liberdade": "Só Pra Contrariar", "Depois do prazer": "Só Pra Contrariar", "Mineirinho": "Só Pra Contrariar", "Que se chama amor": "Só Pra Contrariar"};
 const slug=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const MUS=[];BLOCOS.forEach(([b,ms])=>ms.forEach(([t,k])=>MUS.push({b,t,k,id:slug(t)})));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -291,6 +293,8 @@ function telaIndice(){
   const bo=document.getElementById("bOff");if(bo)bo.onclick=baixarOffline;
   const bs=document.getElementById("busca");bs.oninput=()=>{filtro=bs.value;const p=bs.selectionStart;telaIndice();const n=document.getElementById("busca");n.focus();n.setSelectionRange(p,p)};
 }
+const ytOk=u=>/^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//.test(u||"");
+function linkYT(m){const v=cifras[m.id]?.video;return ytOk(v)?v:"https://www.youtube.com/results?search_query="+encodeURIComponent(m.t+" "+(ARTISTA[m.t]||"")+" samba")}
 function tomBase(k){const m=MUS[k],c=cifras[m.id];return c?.tom||(c?.texto&&primeiroAcorde(c.texto))||m.k||""}
 const deslDe=id=>{if(!podeGravar&&id in pref.desl)return pref.desl[id];const c=cifras[id];if(c&&typeof c.desl==="number")return c.desl;return pref.desl[id]||0};
 let deslTimer={};
@@ -306,7 +310,8 @@ function telaMusica(k){
   document.getElementById("bAnt").disabled=k===0;document.getElementById("bProx").disabled=k===MUS.length-1;
   const flat=b?usaBemol(b.pc+d,b.m):false;
   let html=`<div class="top"><div class="lbl">${String(k+1).padStart(2,"0")} de ${MUS.length} · ${m.b}</div>
-   <div class="ttl">${esc(m.t)}</div>
+   <div class="ttl">${esc(m.t)}</div>${ARTISTA[m.t]?`<div class="lbl">${esc(ARTISTA[m.t])}</div>`:""}
+   <div class="row" style="margin:6px 0"><a class="btn yt" href="${esc(linkYT(m))}" target="_blank" rel="noopener"><span class="ytp">▶</span> ${ytOk(c?.video)?"Ouvir no YouTube":"Procurar no YouTube"}</a></div>
    <div class="row">
      <div class="grp" aria-label="Tom"><button id="tMenos" aria-label="Descer meio tom">−½</button><span class="tom">${b?esc(tomExibido(k)):"–"}</span><button id="tMais" aria-label="Subir meio tom">+½</button></div>
      <div class="grp" aria-label="Tamanho da letra"><button id="fMenos" aria-label="Diminuir letra">A−</button><button id="fMais" aria-label="Aumentar letra">A+</button></div>
@@ -321,6 +326,7 @@ function telaMusica(k){
      <p class="lbl">Copie do site de cifras do jeito que está (acordes na linha de cima, letra embaixo) e cole aqui.</p>
      <div class="row"><a class="btn" href="https://www.google.com/search?q=${encodeURIComponent("cifra club "+m.t)}" target="_blank" rel="noopener">🔎 Buscar cifra</a>
      <label class="lbl">Tom em que a cifra colada está: <select id="edTom">${opts}</select></label></div>
+     <label class="lbl" style="display:block;margin-top:10px">Link do YouTube (opcional, para o botão abrir direto no vídeo):<input id="edYT" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" value="${esc(c?.video||"")}" style="width:100%;margin-top:4px"></label>
      <textarea id="edTxt" spellcheck="false" placeholder="Cole aqui…">${esc(c?.texto||"")}</textarea>
      <div class="row"><button class="pri" id="edSalvar">Salvar</button><button id="edCancelar">Cancelar</button>${c?.texto?`<button id="edApagar">Apagar cifra</button>`:""}</div></div>`;
   }else if(c?.texto){
@@ -346,7 +352,7 @@ function telaMusica(k){
   app.querySelectorAll("[data-ac]").forEach(b=>b.onclick=()=>{const key=pref.inst+"|"+b.dataset.ac;const n=+b.dataset.n;pref.alt[key]=((pref.alt[key]||0)+1)%n;salvaPref();telaMusica(k)});
   const abrir=()=>{editando=true;parar();telaMusica(k)};on("bEd",abrir);on("bEd2",abrir);
   on("edCancelar",()=>{editando=false;telaMusica(k)});
-  on("edSalvar",()=>salvar(k,document.getElementById("edTxt").value,document.getElementById("edTom").value));
+  on("edSalvar",()=>{const v=document.getElementById("edYT").value.trim();if(v&&!ytOk(v)){toast("Esse link não é do YouTube");return}salvar(k,document.getElementById("edTxt").value,document.getElementById("edTom").value,v)});
   on("edApagar",()=>{if(document.getElementById("edApagar").dataset.ok){salvar(k,"","")}else{const e=document.getElementById("edApagar");e.dataset.ok=1;e.textContent="Toque de novo para apagar"}});
 }
 function limpaAc(t){let a=t.replace(/[.,]+$/,"");while(a.startsWith("(")&&(a.split("(").length>a.split(")").length))a=a.slice(1);while(a.endsWith(")")&&(a.split(")").length>a.split("(").length))a=a.slice(0,-1);return a}
@@ -381,8 +387,9 @@ async function baixarOffline(){
     toast("Arquivo salvo");
   }catch(e){toast("Download cancelado")}
 }
-async function salvar(k,texto,tom){
-  const m=MUS[k];const novo={texto:limpaTxt(texto).replace(/\s+$/,""),tom,desl:0};delete pref.desl[m.id];salvaPref();
+async function salvar(k,texto,tom,video=""){
+  const m=MUS[k];const txt=limpaTxt(texto).replace(/\s+$/,"");const mesmo=cifras[m.id]?.texto===txt&&(cifras[m.id]?.tom||"")===tom;
+  const novo={texto:txt,tom,desl:mesmo?deslDe(m.id):0,video};if(!mesmo){delete pref.desl[m.id];salvaPref()}
   if(!novo.texto){delete cifras[m.id]}else cifras[m.id]=novo;
   try{localStorage.setItem(LS,JSON.stringify(cifras))}catch(e){}
   editando=false;telaMusica(k);
@@ -426,7 +433,7 @@ rota();
     try{const w=await user?.can?.("data.write");if(w===false)podeGravar=false}catch(e){}
     db.collection("cifras").onSnapshot(snap=>{
       if(!snap.metadata.fromCache)conectado=true;
-      const nuvem={};snap.docs.forEach(d=>{const v=d.data();if(v&&typeof v.texto==="string")nuvem[d.id]={texto:v.texto,tom:typeof v.tom==="string"?v.tom:"",desl:typeof v.desl==="number"?v.desl:undefined}});
+      const nuvem={};snap.docs.forEach(d=>{const v=d.data();if(v&&typeof v.texto==="string")nuvem[d.id]={texto:v.texto,tom:typeof v.tom==="string"?v.tom:"",desl:typeof v.desl==="number"?v.desl:undefined,video:ytOk(v.video)?v.video:""}});
       // envia para a nuvem o que só existe neste aparelho
       if(podeGravar&&!snap.metadata.fromCache)for(const id in local)if(!nuvem[id]&&local[id]?.texto){const m=MUS.find(x=>x.id===id);db.doc("cifras/"+id).set({...local[id],titulo:m?m.t:id}).catch(()=>{});nuvem[id]=local[id]}
       if(podeGravar&&!snap.metadata.fromCache)for(const id in nuvem)if(nuvem[id].desl===undefined&&pref.desl[id]){const v=pref.desl[id];nuvem[id].desl=v;db.doc("cifras/"+id).update({desl:v}).then(()=>{delete pref.desl[id];salvaPref()}).catch(()=>{})}
