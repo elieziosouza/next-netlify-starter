@@ -292,10 +292,17 @@ function telaIndice(){
   const bs=document.getElementById("busca");bs.oninput=()=>{filtro=bs.value;const p=bs.selectionStart;telaIndice();const n=document.getElementById("busca");n.focus();n.setSelectionRange(p,p)};
 }
 function tomBase(k){const m=MUS[k],c=cifras[m.id];return c?.tom||(c?.texto&&primeiroAcorde(c.texto))||m.k||""}
-function tomExibido(k){const b=tomInfo(tomBase(k));if(!b)return "?";return nomeTom(b.pc+(pref.desl[MUS[k].id]||0),b.m)}
+const deslDe=id=>{if(!podeGravar&&id in pref.desl)return pref.desl[id];const c=cifras[id];if(c&&typeof c.desl==="number")return c.desl;return pref.desl[id]||0};
+let deslTimer={};
+function mudaDesl(k,nd){const id=MUS[k].id,c=cifras[id];
+  if(db&&podeGravar&&c?.texto){c.desl=nd;try{localStorage.setItem(LS,JSON.stringify(cifras))}catch(e){}
+    clearTimeout(deslTimer[id]);deslTimer[id]=setTimeout(()=>db.doc("cifras/"+id).update({desl:nd}).catch(()=>toast("Tom salvo só neste aparelho")),700)}
+  else{pref.desl[id]=nd;salvaPref()}
+  telaMusica(k)}
+function tomExibido(k){const b=tomInfo(tomBase(k));if(!b)return "?";return nomeTom(b.pc+deslDe(MUS[k].id),b.m)}
 function telaMusica(k){
   abrePop(null);
-  nav.hidden=false;const m=MUS[k],c=cifras[m.id];const d=pref.desl[m.id]||0;const b=tomInfo(tomBase(k));
+  nav.hidden=false;const m=MUS[k],c=cifras[m.id];const d=deslDe(m.id);const b=tomInfo(tomBase(k));
   document.getElementById("bAnt").disabled=k===0;document.getElementById("bProx").disabled=k===MUS.length-1;
   const flat=b?usaBemol(b.pc+d,b.m):false;
   let html=`<div class="top"><div class="lbl">${String(k+1).padStart(2,"0")} de ${MUS.length} · ${m.b}</div>
@@ -306,7 +313,7 @@ function telaMusica(k){
      <div class="grp" aria-label="Velocidade da rolagem"><button id="vMenos" aria-label="Rolar mais devagar">🐢</button><span class="lbl" id="vel">${pref.vel}</span><button id="vMais" aria-label="Rolar mais rápido">🐇</button></div>
      ${podeGravar?`<button id="bEd">✎ ${c?.texto?"Editar":"Colar cifra"}</button>`:""}
    </div>
-   ${b?`<div class="lbl">${d?`Tom original da cifra: ${esc(nomeTom(b.pc,b.m))} · ${d>0?"+":""}${d} semitom(ns)`:`Tom da cifra: ${esc(nomeTom(b.pc,b.m))}`}${m.k&&m.k!==nomeTom(b.pc+d,b.m)?` · no repertório: ${esc(m.k)}`:""}</div>`:""}
+   ${b?`<div class="lbl">${d?`Tom original da cifra: ${esc(nomeTom(b.pc,b.m))} · ${d>0?"+":""}${d} semitom(ns) <button id="tZero" style="min-height:32px;padding:2px 10px;font-size:13px">↺ voltar ao tom da cifra</button>`:`Tom da cifra: ${esc(nomeTom(b.pc,b.m))}`}${m.k&&m.k!==nomeTom(b.pc+d,b.m)?` · no repertório: ${esc(m.k)}`:""}</div>`:""}
   </div>`;
   if(editando){
     const opts=["",...TOMS].map(t=>`<option ${t===(c?.tom||"")?"selected":""} value="${t}">${t||"detectar sozinho"}</option>`).join("");
@@ -327,8 +334,8 @@ function telaMusica(k){
   }
   app.innerHTML=html;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
-  on("tMais",()=>{pref.desl[m.id]=d+1;salvaPref();telaMusica(k)});
-  on("tMenos",()=>{pref.desl[m.id]=d-1;salvaPref();telaMusica(k)});
+  on("tMais",()=>mudaDesl(k,d+1));on("tZero",()=>mudaDesl(k,0));
+  on("tMenos",()=>mudaDesl(k,d-1));
   on("fMais",()=>{pref.fs=Math.min(40,pref.fs+2);salvaPref();telaMusica(k)});
   on("fMenos",()=>{pref.fs=Math.max(12,pref.fs-2);salvaPref();telaMusica(k)});
   on("vMais",()=>{pref.vel=Math.min(120,pref.vel+5);salvaPref();document.getElementById("vel").textContent=pref.vel});
@@ -375,7 +382,7 @@ async function baixarOffline(){
   }catch(e){toast("Download cancelado")}
 }
 async function salvar(k,texto,tom){
-  const m=MUS[k];const novo={texto:limpaTxt(texto).replace(/\s+$/,""),tom};
+  const m=MUS[k];const novo={texto:limpaTxt(texto).replace(/\s+$/,""),tom,desl:0};delete pref.desl[m.id];salvaPref();
   if(!novo.texto){delete cifras[m.id]}else cifras[m.id]=novo;
   try{localStorage.setItem(LS,JSON.stringify(cifras))}catch(e){}
   editando=false;telaMusica(k);
@@ -419,9 +426,10 @@ rota();
     try{const w=await user?.can?.("data.write");if(w===false)podeGravar=false}catch(e){}
     db.collection("cifras").onSnapshot(snap=>{
       if(!snap.metadata.fromCache)conectado=true;
-      const nuvem={};snap.docs.forEach(d=>{const v=d.data();if(v&&typeof v.texto==="string")nuvem[d.id]={texto:v.texto,tom:typeof v.tom==="string"?v.tom:""}});
+      const nuvem={};snap.docs.forEach(d=>{const v=d.data();if(v&&typeof v.texto==="string")nuvem[d.id]={texto:v.texto,tom:typeof v.tom==="string"?v.tom:"",desl:typeof v.desl==="number"?v.desl:undefined}});
       // envia para a nuvem o que só existe neste aparelho
       if(podeGravar&&!snap.metadata.fromCache)for(const id in local)if(!nuvem[id]&&local[id]?.texto){const m=MUS.find(x=>x.id===id);db.doc("cifras/"+id).set({...local[id],titulo:m?m.t:id}).catch(()=>{});nuvem[id]=local[id]}
+      if(podeGravar&&!snap.metadata.fromCache)for(const id in nuvem)if(nuvem[id].desl===undefined&&pref.desl[id]){const v=pref.desl[id];nuvem[id].desl=v;db.doc("cifras/"+id).update({desl:v}).then(()=>{delete pref.desl[id];salvaPref()}).catch(()=>{})}
       local={};cifras=nuvem;try{localStorage.setItem(LS,JSON.stringify(cifras))}catch(e){}
       if(!editando)rota();
     },()=>{});
