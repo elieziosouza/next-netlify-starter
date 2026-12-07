@@ -51,6 +51,13 @@ pre.cifra .c{color:var(--ouro);font-weight:700}
 .aviso{font-size:13px;color:var(--cz);margin-top:10px}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+.acbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.acs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.acs button{padding:4px 2px 2px;min-height:0;border-radius:10px;background:var(--card);flex-direction:column;gap:0}
+.acs small{font-size:11px;color:var(--cz);font-weight:400}
+.dn{font:700 13px Inter,sans-serif;fill:var(--ouro)}.dl{font:11px Inter,sans-serif;fill:var(--cz)}
+.dg{stroke:var(--cz);stroke-width:1}.dd{fill:var(--ink)}.do{fill:none;stroke:var(--ink);stroke-width:1.3}
+.seg button[aria-pressed=true]{background:var(--ouro);color:var(--bg);border-color:var(--ouro)}
 @media(max-width:600px){.hide-s{display:none}pre.cifra{margin:12px 0}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
@@ -92,11 +99,113 @@ function transpLinha(l,d,flat){if(!d)return l;let out="";const re=/\S+/g;let m;w
 function renderCifra(txt,d,flat){return txt.replace(/\r/g,"").split("\n").map(l=>linhaDeAcordes(l)?`<span class="c">${esc(transpLinha(l,d,flat))}</span>`:esc(l)).join("\n")}
 function primeiroAcorde(txt){for(const l of txt.split("\n"))if(linhaDeAcordes(l)){for(const t of l.trim().split(/\s+/)){const m=ACORDE.exec(t);if(m)return m[1]+(/^m(?!aj)/.test(m[2])?"m":"")}}return""}
 
+// ===== gerador de acordes (violão / cavaco) =====
+const AC_PC={C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11,Cb:11,"E#":5,Fb:4,"B#":0};
+function parseAcorde(tok){
+  tok=tok.replace(/[.,]+$/,"").replace(/^\((?=[A-G])/,"");
+  const m=/^([A-G][#b]?)(.*?)(?:\/([A-G][#b]?))?$/.exec(tok);if(!m)return null;
+  const root=AC_PC[m[1]];let q=m[2]||"";const bass=m[3]!=null?AC_PC[m[3]]:root;
+  q=q.replace(/[()]/g," ").replace(/\s+/g," ").trim();
+  const has=re=>re.test(q);
+  const req=new Set([0]),opt=new Set();
+  let minor=/^m(?!aj)/.test(q)||/^min/.test(q);
+  const dim=has(/º|°|dim/),half=has(/ø/)||(minor&&has(/b5|-5/)&&has(/7/));
+  const aug=has(/\+|aug|#5/)&&!has(/\+9|\+11/);
+  if(has(/sus2/))req.add(2);else if(has(/sus|(^|[^1])4/)&&!has(/add4/))req.add(5);
+  else req.add(minor||dim||half?3:4);
+  if(dim||half||has(/b5|-5/))req.add(6);else if(aug)req.add(8);else opt.add(7);
+  const maj7=has(/maj|7M|M7|7\+/);
+  if(maj7)req.add(11);
+  else if(dim&&has(/7/))req.add(9);
+  else if(half||has(/7/))req.add(10);
+  else if(has(/(^|[^#b+\-1])(9|11|13)/)&&!has(/add|6/))req.add(10);
+  if(has(/(^|[^1\/])6/))req.add(9);
+  if(has(/b9|-9/))req.add(1);else if(has(/#9|\+9/))req.add(3);else if(has(/9/))req.add(2);
+  if(has(/#11|\+11/))req.add(6);else if(has(/11/))req.add(5);
+  if(has(/b13|-13/))req.add(8);else if(has(/13/))req.add(9);
+  return {root,bass,req:[...req].map(i=>(i+root)%12),opt:[...opt].map(i=>(i+root)%12)};
+}
+const INSTR={
+  violao:{nome:"Violão",cordas:[40,45,50,55,59,64],min:4,baixo:true,span:3},
+  cavaco:{nome:"Cavaco",cordas:[62,67,71,74],min:4,baixo:false,span:3},
+};
+function buscar(ch,ins,req){
+  const N=ins.cordas.length,pcs=new Set([...req,...ch.opt,...ch.req]);if(ins.baixo)pcs.add(ch.bass);
+  const cand=ins.cordas.map(o=>{const c=[-1];for(let f=0;f<=12;f++)if(pcs.has((o+f)%12))c.push(f);return c});
+  const res=[];const cur=new Array(N);
+  (function rec(s,lo,hi){
+    if(s===N){avaliar();return}
+    for(const f of cand[s]){let l=lo,h=hi;if(f>0){l=Math.min(l,f);h=Math.max(h,f);if(h-l>ins.span)continue}cur[s]=f;rec(s+1,l,h)}
+  })(0,99,0);
+  function avaliar(){
+    const f=cur.slice();const soa=f.map((x,i)=>x>=0?i:-1).filter(i=>i>=0);
+    if(soa.length<ins.min)return;
+    // cordas mudas: só no começo (graves) e no máximo a última aguda
+    let i=0;while(f[i]<0)i++;let j=N-1;if(f[j]<0)j--;let mudasDentro=0;for(let k=i;k<=j;k++)if(f[k]<0)mudasDentro++;
+    if(mudasDentro>1||(mudasDentro&&N<6))return;if(N-1-j>1)return;if(i>2)return;
+    const notas=f.map((x,k)=>x>=0?(ins.cordas[k]+x)%12:null);
+    for(const r of req)if(!notas.includes(r))return;
+    if(ins.baixo&&notas[i]!==ch.bass)return;
+    const fr=f.filter(x=>x>0);const mn=fr.length?Math.min(...fr):0;
+    let dedos=fr.length,pestana=null;
+    const noMin=f.map((x,k)=>x===mn&&mn>0?k:-1).filter(k=>k>=0);
+    if(noMin.length>=2){const a=noMin[0],b=noMin[noMin.length-1];let ok=true;for(let k=a;k<=b;k++)if(f[k]>=0&&f[k]<mn)ok=false;
+      if(ok){pestana={fret:mn,de:a,ate:b};dedos=1+fr.filter(x=>x!==mn).length}}
+    // pestana parcial (3+ cordas vizinhas na mesma casa) conta como um dedo
+    for(let k=0;k<N-2;k++){const v=f[k];if(v>0&&v!==mn&&f[k+1]===v&&f[k+2]===v){let e=k;while(e+1<N&&f[e+1]===v)e++;dedos-=(e-k);break}}
+    if(dedos>4)return;
+    const mx=fr.length?Math.max(...fr):0;
+    let pen=mudasDentro*3;
+    if((mx>=5||(mx===4&&N===6))&&f.some(x=>x===0))pen+=1.2*(mx-3);
+    if(mx>=4){const a=f.findIndex(x=>x>0),b=N-1-[...f].reverse().findIndex(x=>x>0);for(let k=a;k<=b;k++)if(f[k]===0)pen+=0.8}
+    const temQuinta=ch.opt.every(o=>notas.includes(o));
+    const abertas=f.filter(x=>x===0).length;
+    let sc=pen+mn*1.3+dedos*0.9-soa.length*1.1+(temQuinta?0:1.2)+(f[N-1]<0?1.5:0);
+    if(!ins.baixo&&notas.includes(ch.root))sc-=1;
+    res.push({f,pestana,sc});
+  }
+  res.sort((a,b)=>a.sc-b.sc);
+  const out=[],vist=new Set();for(const r of res){const k=r.f.join(",");if(!vist.has(k)){vist.add(k);out.push(r)}if(out.length>=6)break}
+  return out;
+}
+const AC_CACHE={};
+function formas(tok,instr){
+  const key=instr+"|"+tok;if(AC_CACHE[key])return AC_CACHE[key];
+  const ch=parseAcorde(tok);let r=[];
+  if(ch){const ins=INSTR[instr];let req=ch.req.slice();
+    // no cavaco (4 cordas), se faltar corda, abre mão da fundamental
+    if(!ins.baixo&&req.length>4)req=req.filter(x=>x!==ch.root);
+    r=buscar(ch,ins,req);
+    // sem forma: vai largando as extensões, da mais aguda para a mais grave
+    const ext=req.filter(x=>![ch.root,(ch.root+3)%12,(ch.root+4)%12,(ch.root+5)%12,(ch.root+2)%12].includes(x));
+    while(!r.length&&ext.length){const tir=ext.pop();req=req.filter(x=>x!==tir);r=buscar(ch,ins,req)}
+    if(!r.length&&ins.baixo){r=buscar({...ch,bass:ch.root},ins,req)}
+  }
+  return AC_CACHE[key]=r;
+}
+function svgAcorde(nome,forma,instr){
+  const N=INSTR[instr].cordas.length,W=N===6?96:76,H=118,x0=18,y0=30,gx=(W-x0*2)/(N-1),gy=17,nf=5;
+  if(!forma)return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${nome}: sem forma"><text x="${W/2}" y="14" text-anchor="middle" class="dn">${nome}</text><text x="${W/2}" y="70" text-anchor="middle" class="dl">?</text></svg>`;
+  const f=forma.f,fr=f.filter(x=>x>0),mx=fr.length?Math.max(...fr):0,mn=fr.length?Math.min(...fr):0;
+  const ini=mx<=nf?1:mn;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${nome} no ${INSTR[instr].nome}: ${f.map(x=>x<0?"x":x).join(" ")}">`;
+  s+=`<text x="${W/2}" y="13" text-anchor="middle" class="dn">${nome}</text>`;
+  for(let i=0;i<N;i++)s+=`<line x1="${x0+i*gx}" y1="${y0}" x2="${x0+i*gx}" y2="${y0+gy*nf}" class="dg"/>`;
+  for(let j=0;j<=nf;j++)s+=`<line x1="${x0}" y1="${y0+j*gy}" x2="${W-x0}" y2="${y0+j*gy}" class="dg" ${j===0&&ini===1?'stroke-width="3.5"':""}/>`;
+  if(ini>1)s+=`<text x="${x0-7}" y="${y0+gy*.68}" text-anchor="end" class="dl">${ini}ª</text>`;
+  if(forma.pestana){const p=forma.pestana,y=y0+(p.fret-ini+.5)*gy;s+=`<rect x="${x0+p.de*gx-6}" y="${y-6}" width="${(p.ate-p.de)*gx+12}" height="12" rx="6" class="dd"/>`}
+  f.forEach((x,i)=>{const cx=x0+i*gx;
+    if(x<0)s+=`<text x="${cx}" y="${y0-5}" text-anchor="middle" class="dl">×</text>`;
+    else if(x===0)s+=`<circle cx="${cx}" cy="${y0-9}" r="3.6" class="do"/>`;
+    else if(!(forma.pestana&&x===forma.pestana.fret&&i>=forma.pestana.de&&i<=forma.pestana.ate))s+=`<circle cx="${cx}" cy="${y0+(x-ini+.5)*gy}" r="6" class="dd"/>`});
+  return s+`</svg>`;
+}
+
 // ---------- estado ----------
 const LS="caderno-cifras-v1";
 let local={};try{local=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
 let cifras={...local}; // id -> {texto,tom}
-let pref={fs:19,vel:25,desl:{}};try{Object.assign(pref,JSON.parse(localStorage.getItem(LS+"-pref")||"{}"))}catch(e){}
+let pref={fs:19,vel:25,desl:{},inst:"violao",alt:{}};try{Object.assign(pref,JSON.parse(localStorage.getItem(LS+"-pref")||"{}"))}catch(e){}
 const salvaPref=()=>{try{localStorage.setItem(LS+"-pref",JSON.stringify(pref))}catch(e){}};
 let db=null,podeGravar=true,conectado=false,editando=false,filtro="";
 const app=document.getElementById("app"),nav=document.getElementById("nav");
@@ -144,7 +253,7 @@ function telaMusica(k){
      <textarea id="edTxt" spellcheck="false" placeholder="Cole aqui…">${esc(c?.texto||"")}</textarea>
      <div class="row"><button class="pri" id="edSalvar">Salvar</button><button id="edCancelar">Cancelar</button>${c?.texto?`<button id="edApagar">Apagar cifra</button>`:""}</div></div>`;
   }else if(c?.texto){
-    html+=`<pre class="cifra" style="--fs:${pref.fs}px">${renderCifra(c.texto,d,flat)}</pre>`;
+    html+=blocoAcordes(c.texto,d,flat)+`<pre class="cifra" style="--fs:${pref.fs}px">${renderCifra(c.texto,d,flat)}</pre>`;
   }else{
     html+=`<div class="vazio"><b>Essa música ainda não tem cifra.</b><ol>
       <li>Toque em <b>Buscar cifra</b> e abra a música no site de cifras.</li>
@@ -160,10 +269,22 @@ function telaMusica(k){
   on("fMenos",()=>{pref.fs=Math.max(12,pref.fs-2);salvaPref();telaMusica(k)});
   on("vMais",()=>{pref.vel=Math.min(120,pref.vel+5);salvaPref();document.getElementById("vel").textContent=pref.vel});
   on("vMenos",()=>{pref.vel=Math.max(5,pref.vel-5);salvaPref();document.getElementById("vel").textContent=pref.vel});
+  app.querySelectorAll("[data-inst]").forEach(b=>b.onclick=()=>{pref.inst=b.dataset.inst;salvaPref();telaMusica(k)});
+  app.querySelectorAll("[data-ac]").forEach(b=>b.onclick=()=>{const key=pref.inst+"|"+b.dataset.ac;const n=+b.dataset.n;pref.alt[key]=((pref.alt[key]||0)+1)%n;salvaPref();telaMusica(k)});
   const abrir=()=>{editando=true;parar();telaMusica(k)};on("bEd",abrir);on("bEd2",abrir);
   on("edCancelar",()=>{editando=false;telaMusica(k)});
   on("edSalvar",()=>salvar(k,document.getElementById("edTxt").value,document.getElementById("edTom").value));
   on("edApagar",()=>{if(document.getElementById("edApagar").dataset.ok){salvar(k,"","")}else{const e=document.getElementById("edApagar");e.dataset.ok=1;e.textContent="Toque de novo para apagar"}});
+}
+function acordesDaCifra(txt,d,flat){const vist=[];for(const l of txt.replace(/\r/g,"").split("\n"))if(linhaDeAcordes(l))for(const t of transpLinha(l,d,flat).trim().split(/\s+/)){if(!ACORDE.test(t))continue;let a=t.replace(/[.,]+$/,"");while(a.startsWith("(")&&(a.split("(").length>a.split(")").length))a=a.slice(1);while(a.endsWith(")")&&(a.split(")").length>a.split("(").length))a=a.slice(0,-1);if(a&&!vist.includes(a))vist.push(a)}return vist}
+function blocoAcordes(txt,d,flat){
+  const seg=`<div class="grp seg" role="group" aria-label="Instrumento">${[["violao","Violão"],["cavaco","Cavaco"],["off","Ocultar"]].map(([v,n])=>`<button data-inst="${v}" aria-pressed="${pref.inst===v}">${n}</button>`).join("")}</div>`;
+  let h=`<div class="acbar"><span class="lbl">Acordes:</span>${seg}</div>`;
+  if(pref.inst==="off")return h;
+  const lista=acordesDaCifra(txt,d,flat);if(!lista.length)return h;
+  h+=`<div class="acs">`+lista.map(a=>{const fs=formas(a,pref.inst);const n=fs.length;const i=n?(pref.alt[pref.inst+"|"+a]||0)%n:0;
+    return `<button data-ac="${esc(a)}" data-n="${Math.max(n,1)}" title="Toque para ver outra posição">${svgAcorde(esc(a),fs[i],pref.inst)}${n>1?`<small>${i+1}/${n}</small>`:""}</button>`}).join("")+`</div>`;
+  return h+`<p class="lbl">Toque num acorde para ver outra posição.</p>`;
 }
 async function salvar(k,texto,tom){
   const m=MUS[k];const novo={texto:texto.replace(/\r/g,"").replace(/\s+$/,""),tom};
