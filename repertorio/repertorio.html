@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Repertório — Pagode & Samba</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  /* =====================================================
+     PARA ADICIONAR MÚSICAS: edite só a lista "blocos" no
+     <script> lá embaixo. A numeração é automática.
+     ===================================================== */
+  :root{--ouro:#d9b25f;--ouro2:#f3d98f;--fundo:#0c0b0a;--texto:#f5efe4;--cinza:#a39a8a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#000}
+  .poster{width:1080px;height:1920px;position:relative;overflow:hidden;
+    background:
+      radial-gradient(900px 600px at 85% -5%, rgba(217,178,95,.18), transparent 60%),
+      radial-gradient(700px 700px at -10% 105%, rgba(217,178,95,.12), transparent 60%),
+      var(--fundo);
+    color:var(--texto);font-family:Inter,sans-serif;padding:62px 64px 72px;display:flex;flex-direction:column}
+  .poster::before{content:"";position:absolute;inset:26px;border:1.5px solid rgba(217,178,95,.45);border-radius:6px;pointer-events:none}
+  .poster::after{content:"";position:absolute;inset:34px;border:1px solid rgba(217,178,95,.18);border-radius:4px;pointer-events:none}
+  header{text-align:center;margin-bottom:26px}
+  .kicker{font-size:22px;letter-spacing:.5em;color:var(--ouro);font-weight:600;padding-left:.5em}
+  h1{font-family:"Playfair Display",serif;font-weight:800;font-size:100px;line-height:1.2;letter-spacing:.04em;margin-top:6px}
+  .script{font-family:"Great Vibes",cursive;font-size:96px;color:var(--ouro2);line-height:1;margin-top:-14px;
+    background:linear-gradient(180deg,#f8e3a3,#c99a45);-webkit-background-clip:text;color:transparent}
+  .resumo{margin-top:12px;font-size:21px;color:var(--cinza);letter-spacing:.08em}
+  .cols{flex:1;display:grid;grid-template-columns:1fr 1fr;column-gap:48px;position:relative}
+  .cols::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:1px;background:linear-gradient(transparent,rgba(217,178,95,.35),transparent)}
+  .col{display:flex;flex-direction:column;gap:26px}
+  .bloco h2{display:flex;align-items:baseline;gap:12px;font-family:"Playfair Display",serif;font-size:34px;font-weight:700;color:var(--ouro2);
+    border-bottom:1px solid rgba(217,178,95,.35);padding-bottom:8px;margin-bottom:6px}
+  .bloco h2 small{font-family:Inter;font-size:17px;font-weight:500;color:var(--cinza);letter-spacing:.06em;margin-left:auto}
+  .bloco h2 em{font-style:italic;font-weight:600;font-size:22px;color:var(--cinza)}
+  ol{list-style:none}
+  li{display:grid;grid-template-columns:44px 1fr auto;align-items:center;column-gap:10px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
+  li:last-child{border-bottom:none}
+  .n{font-weight:700;font-size:22px;color:var(--ouro);font-variant-numeric:tabular-nums}
+  .t{font-size:25px;font-weight:600;line-height:1.15}
+  .a{display:block;font-size:17px;font-weight:400;color:var(--cinza);margin-top:2px}
+  .tom{min-width:52px;text-align:center;font-size:20px;font-weight:700;color:#141210;background:linear-gradient(180deg,#f3d98f,#c99a45);
+    border-radius:20px;padding:4px 10px}
+  .tom.vazio{background:none;border:1px dashed rgba(217,178,95,.4);color:transparent}
+  .legenda{font-size:17px;color:var(--cinza);margin-top:auto;padding-top:12px;line-height:1.5}
+  footer{text-align:center;margin-top:18px;font-size:20px;letter-spacing:.6em;color:var(--ouro);padding-left:.6em}
+</style>
+</head>
+<body>
+<div class="poster">
+  <header>
+    <div class="kicker">ROTEIRO DO SHOW</div>
+    <h1>REPERTÓRIO</h1>
+    <div class="script">Pagode &amp; Samba</div>
+    <div class="resumo" id="resumo"></div>
+  </header>
+  <div class="cols"><div class="col" id="c1"></div><div class="col" id="c2"></div></div>
+  <footer>SAMBA É VIDA</footer>
+</div>
+<script>
+// [título, artista (ou ""), tom (ou "")]
+const blocos = [
+  {col:1, nome:"Bloco 1", obs:"abertura", musicas:[
+    ["Batucada dos nossos tantãs","Fundo de Quintal","F"],
+    ["Conselho","Deixa de lado esse baixo-astral","F"],
+    ["Sonho meu","","F"],
+    ["Domingo","Só Pra Contrariar","F"],
+    ["Ponta de dor","Jorge Aragão","F"],
+    ["Minta pra mim","Jorge Aragão","F"],
+    ["Lucidez","","F"],
+    ["Fim da tristeza","","F"],
+  ]},
+  {col:1, nome:"Bloco 2", obs:"romântico", musicas:[
+    ["Coisa de pele","Jorge Aragão","C"],
+    ["Eu e você sempre","Jorge Aragão","E"],
+    ["Te amo princesa","Negritude Jr.","F"],
+    ["Santa Luzia","Soweto","F"],
+    ["Farol das estrelas","Soweto","F"],
+    ["Deixa acontecer","Revelação","F"],
+  ]},
+  {col:1, nome:"Partido Alto", obs:"", musicas:[
+    ["Vejo a lua","Exaltasamba","F"],
+    ["Maria da Cruz","Exaltasamba","F"],
+    ["Camarão que dorme","","F"],
+    ["Deixa a vida me levar","Zeca Pagodinho","F"],
+    ["Coisinha do pai","","Dm"],
+    ["Samba de arerê","","F"],
+    ["Eu piso na folha seca","","D"],
+  ]},
+  {col:2, nome:"Bloco 3", obs:"", musicas:[
+    ["24 Horas","",""],
+    ["Revivendo a janela","Jorge Aragão",""],
+    ["Derê","",""],
+    ["Temporal","",""],
+    ["Sentinela / Eu era feliz","pot-pourri",""],
+    ["Amizade","Fundo de Quintal","B♭"],
+  ]},
+  {col:2, nome:"Reta Final", obs:"Raça Negra & SPC", musicas:[
+    ["Cheia de manias","Raça Negra",""],
+    ["É tarde demais","Raça Negra",""],
+    ["Cigana","Raça Negra",""],
+    ["Sozinho","Raça Negra",""],
+    ["Essa tal liberdade","Só Pra Contrariar",""],
+    ["Depois do prazer","Só Pra Contrariar",""],
+    ["Mineirinho","Só Pra Contrariar",""],
+    ["Que se chama amor","Só Pra Contrariar",""],
+  ]},
+];
+let n=0;
+for(const b of blocos){
+  const ini=n+1;
+  const lis=b.musicas.map(([t,a,tom])=>{n++;return `<li><span class="n">${String(n).padStart(2,"0")}</span>
+    <span class="t">${t}${a?`<span class="a">${a}</span>`:""}</span>
+    <span class="tom ${tom?"":"vazio"}">${tom||"–"}</span></li>`}).join("");
+  const sec=document.createElement("section");sec.className="bloco";
+  sec.innerHTML=`<h2>${b.nome}${b.obs?` <em>${b.obs}</em>`:""}<small>${ini}–${n}</small></h2><ol>${lis}</ol>`;
+  document.getElementById("c"+b.col).appendChild(sec);
+}
+const leg=document.createElement("p");leg.className="legenda";
+leg.innerHTML="Tom em dourado.<br>Espaço vazio = tom ainda não definido.";
+document.getElementById("c2").appendChild(leg);
+document.getElementById("resumo").textContent=`${n} MÚSICAS  ·  ${blocos.length} BLOCOS`;
+</script>
+</body>
+</html>
