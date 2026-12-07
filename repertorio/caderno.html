@@ -56,6 +56,10 @@ pre.cifra .c{color:var(--ouro);font-weight:700}
 .pop{position:fixed;left:0;right:0;bottom:66px;z-index:7;display:flex;justify-content:center;padding:0 12px}
 .popin{display:flex;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--ouro);border-radius:14px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:420px}
 .popin .lbl{margin:6px 0}
+.par{display:block;white-space:normal;margin:2px 0}
+.w{display:inline-flex;white-space:nowrap;align-items:flex-end}
+.sg{display:inline-flex;flex-direction:column;vertical-align:bottom;white-space:pre}
+.sg .c{min-height:1.45em}
 .acbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .acs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
 .acs button{padding:4px 2px 2px;min-height:0;border-radius:10px;background:var(--card);flex-direction:column;gap:0}
@@ -121,6 +125,24 @@ function transpTab(linhas,d){
   }
   return out.map((o,k)=>cab[k]+o);
 }
+function par(cl,ly,d,flat){
+  const acs=[];const re=/\S+/g;let m;while((m=re.exec(cl)))acs.push({col:m.index,t:m[0]});
+  const segs=[];const ini=acs.length?acs[0].col:0;
+  const palavras=txt=>{const out=[];const r=/\S*\s*/g;let w;while((w=r.exec(txt))&&w[0]){out.push(w[0])}return out};
+  if(ini>0)palavras(ly.slice(0,ini)).forEach(w=>segs.push({t:w}));
+  acs.forEach((a,k)=>{const fim=k+1<acs.length?acs[k+1].col:Math.max(ly.length,a.col);let txt=ly.slice(a.col,fim);
+    const ws=palavras(txt);const tok=ACORDE.test(a.t)?transpTok(a.t,d,flat):a.t;
+    // o acorde fica preso ao pedaço de letra logo abaixo dele (até o fim da primeira palavra)
+    let primeiro=ws.shift()||"";
+    segs.push({c:tok,t:primeiro});ws.forEach(w=>segs.push({t:w}))});
+  const seg=g=>g.c!=null
+    ?`<span class="sg" style="min-width:${g.c.length+1}ch"><span class="c">${ACORDE.test(g.c)?`<span class="ac" data-pop="${esc(limpaAc(g.c))}">${esc(g.c)}</span>`:esc(g.c)}</span><span class="sl">${esc(g.t)||" "}</span></span>`
+    :`<span class="sg"><span class="c"> </span><span class="sl">${esc(g.t)}</span></span>`;
+  // pedaços da mesma palavra ficam juntos: a linha só quebra entre palavras
+  let html="",grupo="";segs.forEach(g=>{grupo+=seg(g);if(/\s$/.test(g.t)||g.t===""){html+=`<span class="w">${grupo}</span>`;grupo=""}});
+  if(grupo)html+=`<span class="w">${grupo}</span>`;
+  return `<span class="par">${html}</span>`;
+}
 function renderCifra(txt,d,flat){
   const L=limpaTxt(txt).split("\n");let html="";
   for(let i=0;i<L.length;i++){
@@ -128,7 +150,9 @@ function renderCifra(txt,d,flat){
       if(j-i>=3){const bloco=transpTab(L.slice(i,j).map(x=>x.replace(/\s+$/,"")),d);
         html+=`<span class="tab"><span class="tabl">Tablatura${d?` · ${d>0?"+":""}${(((d%12)+12)%12>6?(((d%12)+12)%12)-12:((d%12)+12)%12)} casa(s)`:""}</span>${bloco.map(b=>esc(b).replace(/(\d+)/g,'<b>$1</b>')).join("\n")}</span>`;
         i=j-1;continue}}
-    const l=L[i];html+=(linhaDeAcordes(l)?`<span class="c">${transpLinha(l,d,flat).split(/(\s+)/).map(t=>ACORDE.test(t)?`<span class="ac" data-pop="${esc(limpaAc(t))}">${esc(t)}</span>`:esc(t)).join("")}</span>`:esc(l))+"\n";
+    const l=L[i];
+    if(linhaDeAcordes(l)&&i+1<L.length&&L[i+1].trim()&&!linhaDeAcordes(L[i+1])&&!TABL.test(L[i+1])&&!/^\s*\[[^\]]*\]\s*$/.test(L[i+1])){html+=par(l,L[i+1],d,flat)+"\n";i++;continue}
+    html+=(linhaDeAcordes(l)?`<span class="c">${transpLinha(l,d,flat).split(/(\s+)/).map(t=>ACORDE.test(t)?`<span class="ac" data-pop="${esc(limpaAc(t))}">${esc(t)}</span>`:esc(t)).join("")}</span>`:esc(l))+"\n";
   }
   return html.replace(/\n$/,"");
 }
