@@ -51,6 +51,8 @@ pre.cifra .c{color:var(--ouro);font-weight:700}
 .aviso{font-size:13px;color:var(--cz);margin-top:10px}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+.tab{display:block;white-space:pre;overflow-x:auto;font-size:.82em;line-height:1.35;background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px 12px 12px;margin:6px 0}
+.tab b{color:var(--ouro)}.tabl{display:block;font:600 12px Inter,sans-serif;color:var(--cz);margin-bottom:4px;white-space:normal}
 .acbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .acs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
 .acs button{padding:4px 2px 2px;min-height:0;border-radius:10px;background:var(--card);flex-direction:column;gap:0}
@@ -96,7 +98,35 @@ const ROT=/^\[[^\]]{1,20}\]:?$|^[\[(]?[A-Za-zÀ-ú0-9 ]{1,14}[\])]?:$|^\|+$|^x\d
 function linhaDeAcordes(l){const toks=l.trim().split(/\s+/).filter(Boolean);if(!toks.length)return false;let ac=0;for(const t of toks){if(ACORDE.test(t))ac++;else if(!ROT.test(t))return false}return ac>0}
 function transpTok(tok,d,flat){return tok.replace(/([A-G][#b]?)(?=[^A-Za-z]|m|$|[a-z0-9º°ø+\-()#\/])/g,(n,_,i)=>{const pc=PC[n];if(pc==null)return n;return (flat?BEM:SUS)[((pc+d)%12+12)%12]})}
 function transpLinha(l,d,flat){if(!d)return l;let out="";const re=/\S+/g;let m;while((m=re.exec(l))){let tok=m[0];if(ACORDE.test(tok))tok=transpTok(tok,d,flat);const col=m.index;out+=out.length<col?" ".repeat(col-out.length):(out.length?" ":"");out+=tok}return out}
-function renderCifra(txt,d,flat){return txt.replace(/\r/g,"").split("\n").map(l=>linhaDeAcordes(l)?`<span class="c">${esc(transpLinha(l,d,flat))}</span>`:esc(l)).join("\n")}
+const TABL=/^\s*[A-Ga-g][#b]?\s*\|.*-{2,}/;
+function transpTab(linhas,d){
+  d=((d%12)+12)%12;if(d>6)d-=12;if(!d)return linhas;
+  const cab=linhas.map(l=>{const i=l.indexOf("|");return l.slice(0,i+1)}),corpo=linhas.map((l,k)=>l.slice(cab[k].length));
+  const out=corpo.map(()=>"");let col=0;const max=Math.max(...corpo.map(c=>c.length));
+  const dig=(c,i)=>/\d/.test(c[i]||"");
+  while(col<max){
+    if(corpo.some(c=>dig(c,col)&&!dig(c,col-1))){
+      const toks=corpo.map(c=>{if(!dig(c,col))return null;let e=col;while(dig(c,e))e++;return c.slice(col,e)});
+      const vel=Math.max(...toks.map(t=>t?t.length:1));
+      const novos=toks.map(t=>{if(t==null)return null;let n=+t+d;while(n<0)n+=12;return String(n)});
+      const larg=Math.max(vel,...novos.map(t=>t?t.length:0));
+      corpo.forEach((c,k)=>{let p=novos[k]!=null?novos[k]:c.slice(col,col+vel);const fill=(c[col+vel]==null||c[col+vel]===" ")?" ":"-";while(p.length<larg)p+=fill;out[k]+=p});
+      col+=vel;
+    }else{corpo.forEach((c,k)=>out[k]+=c[col]??"");col++}
+  }
+  return out.map((o,k)=>cab[k]+o);
+}
+function renderCifra(txt,d,flat){
+  const L=txt.replace(/\r/g,"").split("\n");let html="";
+  for(let i=0;i<L.length;i++){
+    if(TABL.test(L[i])){let j=i;while(j<L.length&&TABL.test(L[j]))j++;
+      if(j-i>=3){const bloco=transpTab(L.slice(i,j).map(x=>x.replace(/\s+$/,"")),d);
+        html+=`<span class="tab"><span class="tabl">Tablatura${d?` · ${d>0?"+":""}${(((d%12)+12)%12>6?(((d%12)+12)%12)-12:((d%12)+12)%12)} casa(s)`:""}</span>${bloco.map(b=>esc(b).replace(/(\d+)/g,'<b>$1</b>')).join("\n")}</span>`;
+        i=j-1;continue}}
+    const l=L[i];html+=(linhaDeAcordes(l)?`<span class="c">${esc(transpLinha(l,d,flat))}</span>`:esc(l))+"\n";
+  }
+  return html.replace(/\n$/,"");
+}
 function primeiroAcorde(txt){for(const l of txt.split("\n"))if(linhaDeAcordes(l)){for(const t of l.trim().split(/\s+/)){const m=ACORDE.exec(t);if(m)return m[1]+(/^m(?!aj)/.test(m[2])?"m":"")}}return""}
 
 // ===== gerador de acordes (violão / cavaco) =====
