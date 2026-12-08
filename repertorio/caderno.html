@@ -54,7 +54,11 @@ pre.cifra .c{color:var(--ouro);font-weight:700}
 .tab b{color:var(--ouro)}.tabl{display:block;font:600 12px Inter,sans-serif;color:var(--cz);margin-bottom:4px;white-space:normal}
 .ac{cursor:pointer;border-radius:4px}.ac:hover{background:color-mix(in srgb,var(--ouro) 18%,transparent)}
 .pop{position:fixed;left:0;right:0;bottom:100px;z-index:7;display:flex;justify-content:center;padding:0 12px}
-.popin{display:flex;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--ouro);border-radius:14px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:420px}
+.popin{background:var(--bg);border:1px solid var(--ouro);border-radius:14px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45);max-width:520px;width:100%;max-height:calc(100vh - 130px);overflow-y:auto}
+.pop[hidden]{display:none}
+.poptop{display:flex;gap:14px;align-items:center}
+.harm{border-top:1px solid var(--ln);margin-top:8px;padding-top:8px;font-size:14px;line-height:1.45}
+.harm p{margin:4px 0}.harm b{color:var(--ouro)}.harm .gr{display:inline-block;background:var(--ouro);color:var(--bg);font-weight:700;border-radius:6px;padding:0 7px;margin-right:6px}
 .popin .lbl{margin:6px 0}
 .par{display:block;white-space:normal;margin:2px 0}
 .w{display:inline-flex;white-space:nowrap;align-items:flex-end}
@@ -366,6 +370,7 @@ function telaMusica(k){
   nav.hidden=false;const m=MUS[k],c=cifras[m.id];const d=deslDe(m.id);const b=tomInfo(tomBase(k));
   document.getElementById("bAnt").disabled=k===0;document.getElementById("bProx").disabled=k===MUS.length-1;
   const dv=d-(pref.capo||0),flat=b?usaBemol(b.pc+dv,b.m):false,du=durDe(m.id);
+  ctxH=c?.texto?{txt:c.texto,d:dv,flat,key:b?{pc:((b.pc+dv)%12+12)%12,m:b.m}:null}:null;
   let html=`<div class="top"><div class="lbl">${String(k+1).padStart(2,"0")} de ${MUS.length} · ${m.b}</div>
    <div class="ttl">${esc(m.t)}</div>${ARTISTA[m.t]?`<div class="lbl">${esc(ARTISTA[m.t])}</div>`:""}
    <div class="row" style="margin:6px 0"><a class="btn yt" href="${esc(linkYT(m))}" target="_blank" rel="noopener"><span class="ytp">▶</span> ${ytOk(c?.video)?"Ouvir no YouTube":"Procurar no YouTube"}</a>
@@ -434,8 +439,63 @@ function blocoAcordes(txt,d,flat,soa){
   if(!pref.verAc)return h+`<p class="lbl">Dica: toque no nome de um acorde na cifra para ver o desenho.</p>`;
   return h+`<div class="acs">`+lista.map(diagBotao).join("")+`</div><p class="lbl">Toque num desenho para ver outra posição.</p>`;
 }
+// ---------- contexto harmônico ----------
+let ctxH=null;
+const GR=["I","bII","II","bIII","III","IV","#IV","V","bVI","VI","bVII","VII"];
+const MAI={0:"M",2:"m",4:"m",5:"M",7:"M",9:"m",11:"ø"},MEN={0:"m",2:"ø",3:"M",5:"m",7:"M",8:"M",10:"M",11:"°"};
+function qualAc(ch){const r=new Set(ch.req.map(x=>((x-ch.root)%12+12)%12));const m3=r.has(3)&&!r.has(4);
+  let t=m3?(r.has(6)?(r.has(10)?"ø":"°"):"m"):r.has(4)?(r.has(8)&&!r.has(7)&&!ch.opt.length?"+":"M"):"sus";
+  return {t,s7:r.has(10)?"7":r.has(11)?"7M":""}}
+function romano(iv,q){let g=GR[iv];if(["m","°","ø"].includes(q.t))g=g.replace(/[IV]+/,x=>x.toLowerCase());
+  return g+(q.t==="ø"?"ø":q.t==="°"?"°":q.t==="+"?"+":q.t==="sus"?"sus":"")+(q.t==="M"||q.t==="m"?q.s7:"")}
+function seqCifra(){if(!ctxH)return [];const out=[];for(const l of limpaTxt(ctxH.txt).split("\n"))if(linhaDeAcordes(l))for(const t of transpLinha(l,ctxH.d,ctxH.flat).trim().split(/\s+/))if(ACORDE.test(t)){const a=limpaAc(t);if(a)out.push(a)}return out}
+function harmonia(a){
+  const ch=parseAcorde(a);if(!ch)return "";const q=qualAc(ch),K=ctxH&&ctxH.key;
+  const fl=K?usaBemol(K.pc,K.m):/b/.test(a),nt=pc=>(fl?BEM:SUS)[((pc%12)+12)%12];
+  const nmD=(pc,tab,K)=>{const iv=((pc-K.pc)%12+12)%12,t=tab[iv];return nt(pc)+(t==="m"?"m":t==="ø"?"m7(b5)":t==="°"?"º":"")};
+  const ints=[...new Set([...ch.req,...ch.opt])].map(x=>((x-ch.root)%12+12)%12).sort((x,y)=>x-y);
+  // soletra pelas letras (terça = 3 letras acima etc.), evitando bb, ## e Cb/Fb/E#/B#
+  const LET="CDEFGAB",NAT=[0,2,4,5,7,9,11],rl=(/^\(?([A-G])/.exec(a)||[])[1],
+    PASSO={0:0,1:1,2:1,3:2,4:2,5:3,6:q.t==="°"||q.t==="ø"||/b5|-5/.test(a)?4:3,7:4,8:q.t==="+"?4:5,9:q.t==="°"?6:5,10:6,11:6};
+  const sol=i=>{const pc=((ch.root+i)%12+12)%12;if(!rl)return nt(pc);const li=(LET.indexOf(rl)+PASSO[i])%7,dif=((pc-NAT[li])%12+18)%12-6;
+    const n=LET[li]+(dif===1?"#":dif===-1?"b":dif===0?"":"?");return /\?|^Cb$|^Fb$|^E#$|^B#$/.test(n)?nt(pc):n};
+  let h=`<div class="harm"><p><b>Notas:</b> ${ints.map(sol).join(" – ")}${ch.bass!==ch.root?` · baixo em ${nt(ch.bass)}`:""}</p>`;
+  // o que vem antes e depois nesta música
+  const sq=seqCifra(),ant={},dep={};let n=0;sq.forEach((x,i)=>{if(x!==a)return;n++;if(i>0&&sq[i-1]!==a)ant[sq[i-1]]=(ant[sq[i-1]]||0)+1;if(i+1<sq.length&&sq[i+1]!==a)dep[sq[i+1]]=(dep[sq[i+1]]||0)+1});
+  const top=o=>Object.entries(o).sort((x,y)=>y[1]-x[1]).slice(0,3).map(e=>esc(e[0])).join(", ");
+  const vaiPara=pc=>Object.keys(dep).some(x=>parseAcorde(x)?.root===pc);
+  if(K){
+    const tab=K.m?MEN:MAI,iv=((ch.root-K.pc)%12+12)%12,dia=tab[iv],tom=nt(K.pc)+(K.m?"m":""),I=esc(tom);
+    const dom=q.t==="M"&&q.s7==="7",domOK=K.m?[7,10]:[7];
+    let gr=romano(iv,q),txt="";
+    const alvoV=(ch.root+5)%12,ivV=((alvoV-K.pc)%12+12)%12,alvoS=(ch.root+11)%12,ivS=((alvoS-K.pc)%12+12)%12;
+    const diaOK=dia&&(dia===q.t||(dia==="ø"&&q.t==="°")||(dia==="°"&&q.t==="ø")||(K.m&&iv===7&&q.t==="m"));
+    const FM={0:`Tônica: o acorde de casa, dá a sensação de repouso.`,2:`Subdominante (II grau): costuma preparar o ${esc(nt(K.pc+7))}7, no caminho II – V – I.`,
+      4:`Tônica (III grau): faz as vezes do ${I}, com outra cor; é comum seguir para o ${esc(nmD(K.pc+9,tab,K))}.`,5:`Subdominante: afasta da tônica e dá sensação de movimento.`,
+      7:`Dominante: cria tensão e pede a volta para o ${I}.`,9:`Relativo menor do ${I}: soa como repouso, mas mais melancólico.`,
+      11:`Meio-diminuto do VII grau: muito usado no samba como II do ${esc(nmD(K.pc+9,tab,K))}, junto com o ${esc(nt(K.pc+4))}7.`};
+    const Fm={0:`Tônica menor: o acorde de casa.`,2:`Subdominante (II meio-diminuto): prepara o ${esc(nt(K.pc+7))}7, no II – V – I menor.`,3:`Relativo maior do ${I}: dá uma abertura, cara de tom maior.`,
+      5:`Subdominante menor: afasta da tônica com aquele ar saudoso.`,7:q.t==="m"?`Dominante menor: tem menos força que o ${esc(nt(K.pc+7))}7 para voltar ao ${I}.`:`Dominante: cria tensão e pede a volta para o ${I}.`,
+      8:`VI grau maior: subdominante com cor triste, comum antes do V7.`,10:`VII grau maior: costuma levar ao ${esc(nt(K.pc+3))} ou voltar ao ${I}.`,11:`Diminuto do VII grau: funciona como dominante e leva ao ${I}.`};
+    if(q.t==="sus"){txt=`Acorde suspenso (sem a terça): segura a tensão e costuma resolver no mesmo acorde com terça${iv===7?`, ou direto no ${I}`:""}.`}
+    else if(diaOK&&!(dom&&!domOK.includes(iv))){txt=(K.m?Fm:FM)[iv]||"";if(dom&&K.m&&iv===10)txt=`Dominante do ${esc(nt(K.pc+3))} (relativo maior), dentro do tom.`}
+    else if((dom||q.t==="M")&&tab[ivV]&&ivV!==(K.m?-1:0)||dom&&tab[ivV]){const alvo=esc(nmD(alvoV,tab,K));gr=(dom?"V7":"V")+"/"+romano(ivV,{t:tab[ivV],s7:""}).replace(/[ø°]$/,"");
+      txt=`Dominante secundária: é o V do ${alvo}, criado para preparar a chegada nele${vaiPara(alvoV)?` — e nesta música ele vai mesmo para o ${alvo}`:""}.`}
+    else if(dom&&!K.m&&iv===5){txt=`IV com sétima: subdominante com sotaque de blues, bem comum no samba; costuma voltar ao ${I} ou passar pelo ${esc(nt(K.pc+5))}m.`}
+    else if(dom&&!K.m&&iv===10){txt=`Dominante emprestado (o “VII bemol com sétima”): resolve no ${I} por um caminho mais suave que o ${esc(nt(K.pc+7))}7${vaiPara(K.pc)?" — como acontece aqui":""}.`}
+    else if(dom&&tab[ivS]){const alvo=esc(nmD(alvoS,tab,K));gr="SubV/"+GR[ivS];txt=`Dominante substituto: chega no ${alvo} descendo meio tom pelo baixo.`}
+    else if(q.t==="°"){const alvo=nt(ch.root+1);txt=`Diminuto de passagem: liga dois acordes pelo baixo e costuma subir meio tom, para um acorde em ${esc(alvo)}${vaiPara((ch.root+1)%12)?" (é o que acontece aqui)":""}.`}
+    else if(q.t==="ø"){txt=`Meio-diminuto: é o II de um II – V menor; prepara o ${esc(nt(ch.root+5))}7, que leva ao ${esc(nt(ch.root+10))}m.`}
+    else if(!K.m&&iv===5&&q.t==="m")txt=`Subdominante menor (emprestado do tom de ${I}m): dá aquele ar saudoso e costuma voltar para o ${I}.`;
+    else if(!K.m&&[3,8,10].includes(iv)&&q.t==="M")txt=`Acorde emprestado do tom de ${I}m: muda a cor por um momento, muito usado em finais e passagens.`;
+    else if(K.m&&iv===0&&q.t==="M")txt=`Tônica maior dentro do tom menor: ilumina o final ou vira dominante do ${esc(nt(K.pc+5))}m.`;
+    else txt=`Acorde de fora do tom: cromatismo de passagem. Vale ouvir a gravação para sentir a intenção.`;
+    h+=`<p><b>No tom de ${I}${pref.capo?" (forma, com capo)":""}:</b> <span class="gr">${esc(gr)}</span>${txt}</p>`;
+  }
+  if(n)h+=`<p><b>Nesta música:</b> aparece ${n} vez(es)${Object.keys(ant).length?` · vem de ${top(ant)}`:""}${Object.keys(dep).length?` · vai para ${top(dep)}`:""}.</p>`;
+  return h+`</div>`}
 function abrePop(a){const pop=document.getElementById("pop");if(!a){pop.hidden=true;pop.dataset.ac="";return}
-  pop.dataset.ac=a;pop.hidden=false;pop.innerHTML=`<div class="popin"><div class="acs">${diagBotao(a)}</div><div>${segInst()}<p class="lbl">Toque no desenho para outra posição.</p><button id="popX" aria-label="Fechar">Fechar ✕</button></div></div>`;
+  pop.dataset.ac=a;pop.hidden=false;pop.innerHTML=`<div class="popin" role="dialog" aria-label="Acorde ${esc(a)}"><div class="poptop"><div class="acs">${diagBotao(a)}</div><div>${segInst()}<p class="lbl">Toque no desenho para outra posição.</p><button id="popX" aria-label="Fechar">Fechar ✕</button></div></div>${harmonia(a)}</div>`;
   pop.querySelectorAll("[data-inst]").forEach(b=>b.onclick=()=>{pref.inst=b.dataset.inst;salvaPref();abrePop(a);const k=idxAtual();if(k>=0&&pref.verAc)telaMusica(k)});
   pop.querySelector("[data-ac]").onclick=()=>{const ins=instAtual(),key=ins+"|"+a,n=formas(a,ins).length||1;pref.alt[key]=((pref.alt[key]||0)+1)%n;salvaPref();abrePop(a)};
   document.getElementById("popX").onclick=()=>abrePop(null)}
