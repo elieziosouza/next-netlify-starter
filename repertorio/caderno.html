@@ -56,6 +56,10 @@ pre.cifra .c{color:var(--ouro);font-weight:700}
 .pop{position:fixed;left:0;right:0;bottom:100px;z-index:7;display:flex;justify-content:center;padding:0 12px}
 .popin{background:var(--bg);border:1px solid var(--ouro);border-radius:14px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45);max-width:520px;width:100%;max-height:calc(100vh - 130px);overflow-y:auto}
 .pop[hidden]{display:none}
+.esc{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:15px}
+.esc h3{margin:0 0 4px;font:700 19px "Playfair Display",Georgia,serif;color:var(--ouro)}.esc p{margin:4px 0}
+.bwrap{overflow-x:auto;margin:6px 0}.braco{display:block}.bd{fill:var(--ink)}.br{fill:var(--ouro)}.bo{fill:var(--bg);stroke:var(--cz);stroke-width:1.3}.bt{font:700 9px Inter,sans-serif;fill:var(--bg)}
+.leg{font-size:12px;color:var(--cz)}.leg i{font-style:normal;color:var(--ouro)}.leg u{text-decoration:none;color:var(--ink)}
 .poptop{display:flex;gap:14px;align-items:center}
 .harm{border-top:1px solid var(--ln);margin-top:8px;padding-top:8px;font-size:14px;line-height:1.45}
 .harm p{margin:4px 0}.harm b{color:var(--ouro)}.harm .gr{display:inline-block;background:var(--ouro);color:var(--bg);font-weight:700;border-radius:6px;padding:0 7px;margin-right:6px}
@@ -411,6 +415,7 @@ function telaMusica(k){
   on("vMenos",()=>{pref.vel=Math.max(5,pref.vel-5);salvaPref();document.getElementById("vel").textContent=pref.vel});
   app.querySelectorAll("[data-inst]").forEach(b=>b.onclick=()=>{pref.inst=b.dataset.inst;salvaPref();telaMusica(k)});
   on("bVerAc",()=>{pref.verAc=!pref.verAc;salvaPref();telaMusica(k)});
+  on("bEsc",()=>{pref.verEsc=!pref.verEsc;salvaPref();telaMusica(k)});
   on("bSimp",()=>{pref.simp=!pref.simp;salvaPref();telaMusica(k)});
   const sc=document.getElementById("sCapo");if(sc)sc.onchange=()=>{pref.capo=+sc.value;salvaPref();telaMusica(k)};
   const di=document.getElementById("dur");if(di)di.onchange=()=>{const v=lerDur(di.value);if(v===null){toast("Use minutos:segundos, ex.: 3:40");di.value=du?fmtDur(du):"";return}if(v!==du)mudaDur(k,v)};
@@ -434,11 +439,62 @@ function blocoAcordes(txt,d,flat,soa){
   let h=`<div class="acbar"><button id="bVerAc" aria-expanded="${pref.verAc}">🎸 ${pref.verAc?"Esconder acordes":`Ver acordes (${lista.length})`}</button>
    <button id="bSimp" class="tg" aria-pressed="${!!pref.simp}">${pref.simp?"✓ Cifra simplificada":"Simplificar cifra"}</button>
    <label class="lbl">Capotraste <select id="sCapo">${[0,1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===capo?"selected":""}>${n?n+"ª casa":"sem capo"}</option>`).join("")}</select></label>
-   ${pref.verAc?segInst():""}</div>`;
+   <button id="bEsc" class="tg" aria-pressed="${!!pref.verEsc}">🎼 Escala para solar</button>
+   ${pref.verAc||pref.verEsc?segInst():""}</div>`;
+  if(pref.verEsc)h+=blocoEscala();
   if(capo)h+=`<p class="capo">Capotraste na ${capo}ª casa: a cifra mostra o desenho dos acordes${soa?`; a música soa em ${esc(soa)}`:""}.</p>`;
   if(!pref.verAc)return h+`<p class="lbl">Dica: toque no nome de um acorde na cifra para ver o desenho.</p>`;
   return h+`<div class="acs">`+lista.map(diagBotao).join("")+`</div><p class="lbl">Toque num desenho para ver outra posição.</p>`;
 }
+// ---------- escalas para solar ----------
+const ESC={jon:["jônio (escala maior)",[0,2,4,5,7,9,11]],dor:["dórico",[0,2,3,5,7,9,10]],fri:["frígio",[0,1,3,5,7,8,10]],lid:["lídio",[0,2,4,6,7,9,11]],
+  mix:["mixolídio",[0,2,4,5,7,9,10]],eol:["eólio (menor natural)",[0,2,3,5,7,8,10]],loc:["lócrio",[0,1,3,5,6,8,10]],
+  mb:["mixolídio b9 b13 (5º modo da menor harmônica)",[0,1,4,5,7,8,10]],lb7:["lídio b7",[0,2,4,6,7,9,10]],
+  dim:["diminuta (tom e semitom)",[0,2,3,5,6,8,9,11]],ti:["tons inteiros",[0,2,4,6,8,10]]};
+const PMA=[0,2,4,7,9],PME=[0,3,5,7,10];
+const notaK=(pc,K)=>((K?usaBemol(K.pc,K.m):false)?BEM:SUS)[((pc%12)+12)%12];
+// escreve escala de 7 notas com uma letra para cada nota (D E F# G…), sem bb/##
+function soletra(nomeRaiz,pcRaiz,ints,K){const LET="CDEFGAB",NAT=[0,2,4,5,7,9,11];
+  if(ints.length!==7||!/^[A-G]/.test(nomeRaiz))return ints.map(i=>notaK(pcRaiz+i,K));
+  const l0=LET.indexOf(nomeRaiz[0]);const out=ints.map((i,g)=>{const pc=((pcRaiz+i)%12+12)%12,li=(l0+g)%7,d=((pc-NAT[li])%12+18)%12-6;
+    return Math.abs(d)>1||(d!==0&&/[CF]/.test(LET[li])&&d<0)||(d>0&&/[EB]/.test(LET[li]))?null:LET[li]+(d>0?"#":d<0?"b":"")});
+  return out.includes(null)?ints.map(i=>notaK(pcRaiz+i,K)):out}
+function escalaPara(ch,q,K){const r=ch.root;let k;
+  const ivOf=x=>((x-(K?K.pc:0))%12+12)%12,iv=ivOf(r),ivA=ivOf(r+5),dom=q.t==="M"&&q.s7==="7";
+  if(q.t==="°")k="dim";else if(q.t==="+")k="ti";else if(q.t==="ø")k="loc";else if(q.t==="sus")k="mix";
+  else if(!K)k=q.t==="m"?"dor":q.s7==="7"?"mix":"jon";
+  else if(K.m){const T=MEN;
+    if(q.t==="m")k={0:"eol",5:"dor",7:"fri"}[iv]||"dor";
+    else if(dom||(!T[iv]&&T[ivA]))k=(T[ivA]==="m"||T[ivA]==="ø"||T[ivA]==="°")?"mb":iv===10?"mix":T[ivA]?"mix":"lb7";
+    else k={0:"jon",3:"jon",8:"lid",10:"mix",7:"mix"}[iv]||"lid"}
+  else{const T=MAI;
+    if(q.t==="m")k={2:"dor",4:"fri",9:"eol",5:"dor"}[iv]||"dor";
+    else if(dom&&iv===5)k="mix";else if(dom&&iv===10)k="lb7";else if(iv===7)k="mix";
+    else if(dom||(!T[iv]&&T[ivA]))k=T[ivA]?(T[ivA]==="m"||T[ivA]==="ø"?"mb":"mix"):"lb7";
+    else k={0:"jon",5:"lid"}[iv]||"lid"}
+  return {k,nome:ESC[k][0],ints:ESC[k][1]}}
+function braco(raiz,ints,cheias,ins,K,rot,nomes){const NM={};if(nomes)ints.forEach((i,g)=>NM[i]=nomes[g]);
+  const C=INSTR[ins].cordas,N=C.length,F=12,x0=34,dx=27,y0=14,dy=18,W=x0+dx*F+10,H=y0+dy*(N-1)+26;
+  let s=`<svg class="braco" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(rot)} no braço do ${INSTR[ins].nome}">`;
+  for(let i=0;i<N;i++)s+=`<line x1="${x0}" y1="${y0+i*dy}" x2="${x0+dx*F}" y2="${y0+i*dy}" class="dg"/>`;
+  for(let f=0;f<=F;f++)s+=`<line x1="${x0+f*dx}" y1="${y0}" x2="${x0+f*dx}" y2="${y0+dy*(N-1)}" class="dg" ${f===0?'stroke-width="3.5"':""}/>`;
+  [3,5,7,9,12].forEach(f=>s+=`<text x="${x0+(f-.5)*dx}" y="${H-5}" text-anchor="middle" class="dl">${f}</text>`);
+  for(let i=0;i<N;i++){const corda=C[N-1-i],y=y0+i*dy;
+    for(let f=0;f<=F;f++){const pc=(corda+f)%12,iv=((pc-raiz)%12+12)%12;if(!ints.includes(iv))continue;
+      const x=f?x0+(f-.5)*dx:x0-13,cls=iv===0?"br":cheias.includes(iv)?"bd":"bo";
+      s+=`<circle cx="${x}" cy="${y}" r="7.2" class="${cls}"/>`;if(cls!=="bo")s+=`<text x="${x}" y="${y+3.2}" text-anchor="middle" class="bt">${esc(NM[iv]||notaK(pc,K))}</text>`}}
+  return `<div class="bwrap">${s}</svg></div>`}
+function blocoEscala(){
+  const K=ctxH&&ctxH.key,ins=instAtual();if(!K)return `<div class="esc"><p>Defina o tom da cifra (em Editar) para ver a escala.</p></div>`;
+  const t=notaK(K.pc,K),rel=K.m?notaK(K.pc+3,K):notaK(K.pc+9,K),capo=pref.capo?` (posições contadas a partir do capotraste)`:"";
+  const ints=K.m?ESC.eol[1]:ESC.jon[1],pent=K.m?PME:PMA;
+  return `<div class="esc"><h3>Escala para solar: ${esc(t)} ${K.m?"menor":"maior"}</h3>
+    <p><b>Tipo:</b> ${K.m?"escala menor natural (eólio)":"escala maior (jônio)"} — ${soletra(t,K.pc,ints,K).map(esc).join(" ")}</p>
+    <p><b>Caminho mais seguro:</b> pentatônica ${K.m?"menor":"maior"} de ${esc(t)}${K.m?"":` (mesmas notas da pentatônica menor de ${esc(rel)}m)`}: ${pent.map(i=>esc(notaK(K.pc+i,K))).join(" ")}.
+      ${K.m?`No ${esc(notaK(K.pc+7,K))}7 troque o ${esc(notaK(K.pc+10,K))} por ${esc(SUS[(K.pc+11)%12])} (menor harmônica) para a frase pedir a volta ao ${esc(t)}m.`:`Para o sotaque de samba, passe pelo ${esc(notaK(K.pc+3,K))} indo para o ${esc(notaK(K.pc+4,K))} (a “blue note” do choro e do pagode).`}</p>
+    ${braco(K.pc,ints,pent,ins,K,"Escala de "+t,soletra(t,K.pc,ints,K))}
+    <p class="leg"><i>●</i> dourado = ${esc(t)} (onde a frase descansa) · <u>●</u> branco = pentatônica · ○ = notas que completam a escala${capo}.</p>
+    <p class="leg">Nos acordes de fora do tom, toque no nome do acorde para ver a escala daquele trecho.</p></div>`}
 // ---------- contexto harmônico ----------
 let ctxH=null;
 const GR=["I","bII","II","bIII","III","IV","#IV","V","bVI","VI","bVII","VII"];
@@ -492,13 +548,19 @@ function harmonia(a){
     else txt=`Acorde de fora do tom: cromatismo de passagem. Vale ouvir a gravação para sentir a intenção.`;
     h+=`<p><b>No tom de ${I}${pref.capo?" (forma, com capo)":""}:</b> <span class="gr">${esc(gr)}</span>${txt}</p>`;
   }
+  {const S=escalaPara(ch,q,K),rz=(/^\(?([A-G][#b]?)/.exec(a)||[])[1]||notaK(ch.root,K),arp=[...new Set(ch.req.concat(ch.opt).map(x=>((x-ch.root)%12+12)%12))];
+   const simples=S.k==="mb"?`as notas do próprio ${esc(rz)}7 e a pentatônica menor de ${esc(notaK(ch.root+5,K))}`:q.t==="m"?`pentatônica menor de ${esc(rz)}`:q.t==="M"?`pentatônica maior de ${esc(rz)}${q.s7==="7"?" (com a blue note)":""}`:`as notas do próprio acorde (arpejo)`;
+   h+=`<p><b>Para solar:</b> ${esc(rz)} ${esc(S.nome)} — ${soletra(rz,ch.root,S.ints,K).map(esc).join(" ")}. Mais simples: ${simples}.
+     <button id="bBraco" class="tg" aria-pressed="${!!pref.verBraco}" style="min-height:32px;padding:2px 10px;font-size:13px">${pref.verBraco?"Esconder braço":"Ver no braço"}</button></p>`;
+   if(pref.verBraco)h+=braco(ch.root,S.ints,arp,instAtual(),K,esc(rz)+" "+S.nome,soletra(rz,ch.root,S.ints,K))+`<p class="leg"><i>●</i> dourado = ${esc(rz)} · <u>●</u> branco = notas do acorde (alvos seguros) · ○ = resto da escala</p>`}
   if(n)h+=`<p><b>Nesta música:</b> aparece ${n} vez(es)${Object.keys(ant).length?` · vem de ${top(ant)}`:""}${Object.keys(dep).length?` · vai para ${top(dep)}`:""}.</p>`;
   return h+`</div>`}
 function abrePop(a){const pop=document.getElementById("pop");if(!a){pop.hidden=true;pop.dataset.ac="";return}
   pop.dataset.ac=a;pop.hidden=false;pop.innerHTML=`<div class="popin" role="dialog" aria-label="Acorde ${esc(a)}"><div class="poptop"><div class="acs">${diagBotao(a)}</div><div>${segInst()}<p class="lbl">Toque no desenho para outra posição.</p><button id="popX" aria-label="Fechar">Fechar ✕</button></div></div>${harmonia(a)}</div>`;
-  pop.querySelectorAll("[data-inst]").forEach(b=>b.onclick=()=>{pref.inst=b.dataset.inst;salvaPref();abrePop(a);const k=idxAtual();if(k>=0&&pref.verAc)telaMusica(k)});
+  pop.querySelectorAll("[data-inst]").forEach(b=>b.onclick=()=>{pref.inst=b.dataset.inst;salvaPref();abrePop(a);const k=idxAtual();if(k>=0&&(pref.verAc||pref.verEsc))telaMusica(k)});
   pop.querySelector("[data-ac]").onclick=()=>{const ins=instAtual(),key=ins+"|"+a,n=formas(a,ins).length||1;pref.alt[key]=((pref.alt[key]||0)+1)%n;salvaPref();abrePop(a)};
-  document.getElementById("popX").onclick=()=>abrePop(null)}
+  document.getElementById("popX").onclick=()=>abrePop(null);
+  const bb=document.getElementById("bBraco");if(bb)bb.onclick=()=>{pref.verBraco=!pref.verBraco;salvaPref();abrePop(a)}}
 async function baixarOffline(){
   const b=document.getElementById("bOff");
   try{
