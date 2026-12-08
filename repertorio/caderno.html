@@ -569,6 +569,9 @@ function passo(t){if(!rolando)return;const dt=ult?(t-ult)/1000:0;ult=t;acc+=pref
 async function rolar(){rolando=true;ult=0;acc=0;document.getElementById("bRolar").textContent="❚❚ Pausar";requestAnimationFrame(passo);
   try{trava=await navigator.wakeLock?.request("screen")}catch(e){}}
 function parar(){rolando=false;const b=document.getElementById("bRolar");if(b)b.textContent="▶ Rolar";try{trava?.release()}catch(e){}trava=null}
+// fecha a janela do acorde tocando fora dela ou com Esc
+document.addEventListener("click",e=>{const pop=document.getElementById("pop");if(pop.hidden||!document.contains(e.target))return;if(e.target.closest("#pop .popin,[data-pop]"))return;abrePop(null)});
+addEventListener("keydown",e=>{if(e.key==="Escape")abrePop(null)});
 document.getElementById("bRolar").onclick=()=>rolando?parar():rolar();
 document.getElementById("bAnt").onclick=()=>ir(idxAtual()-1);
 document.getElementById("bProx").onclick=()=>ir(idxAtual()+1);
