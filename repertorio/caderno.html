@@ -14,7 +14,7 @@
 :root,:root[data-theme]{color-scheme:dark;--bg:#0f0e0c;--card:#1a1815;--ln:#2c2924;--ink:#ffffff;--cz:#a39a8a;--ouro:#e2bd6a;--btn:#24211c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:860px;margin:0 auto;padding:20px 16px 110px}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 140px}
 h1{font:700 clamp(32px,6vw,46px)/1.05 "Playfair Display",Georgia,serif;margin:8px 0 6px;text-wrap:balance}
 .sub{color:var(--cz);margin:0 0 16px}
 button,a.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--ln);background:var(--btn);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
@@ -48,12 +48,12 @@ pre.cifra .c{color:var(--ouro);font-weight:700}
 .nav .in button{flex:1;justify-content:center}
 .nav .mid{flex:0 0 auto}
 .aviso{font-size:13px;color:var(--cz);margin-top:10px}
-.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .tab{display:block;white-space:pre;overflow-x:auto;font-size:.82em;line-height:1.35;background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px 12px 12px;margin:6px 0}
 .tab b{color:var(--ouro)}.tabl{display:block;font:600 12px Inter,sans-serif;color:var(--cz);margin-bottom:4px;white-space:normal}
 .ac{cursor:pointer;border-radius:4px}.ac:hover{background:color-mix(in srgb,var(--ouro) 18%,transparent)}
-.pop{position:fixed;left:0;right:0;bottom:66px;z-index:7;display:flex;justify-content:center;padding:0 12px}
+.pop{position:fixed;left:0;right:0;bottom:100px;z-index:7;display:flex;justify-content:center;padding:0 12px}
 .popin{display:flex;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--ouro);border-radius:14px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:420px}
 .popin .lbl{margin:6px 0}
 .par{display:block;white-space:normal;margin:2px 0}
@@ -68,6 +68,14 @@ a.btn.yt{background:#c4302b;border-color:#c4302b;color:#fff}.ytp{font-size:12px}
 .dn{font:700 13px Inter,sans-serif;fill:var(--ouro)}.dl{font:11px Inter,sans-serif;fill:var(--cz)}
 .dg{stroke:var(--cz);stroke-width:1}.dd{fill:var(--ink)}.do{fill:none;stroke:var(--ink);stroke-width:1.3}
 .seg button[aria-pressed=true]{background:var(--ouro);color:var(--bg);border-color:var(--ouro)}
+.barra{max-width:860px;margin:0 auto 6px;display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px;color:var(--cz)}
+.barra b{color:var(--ink)}.barra .tk{color:var(--ouro);font-weight:700}
+.barra button{min-height:34px;padding:4px 12px;font-size:13px;flex:0 0 auto}
+.tg[aria-pressed=true]{background:var(--ouro);color:var(--bg);border-color:var(--ouro)}
+.vivo{background:#7a1f1b;border-color:#c4302b}
+.capo{font-size:14px;color:var(--ouro);margin:8px 0 0}
+.dur{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--cz)}.dur input{width:84px;padding:8px}
+.bh small{white-space:nowrap}
 @media(max-width:600px){.hide-s{display:none}pre.cifra{margin:12px 0}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
@@ -108,7 +116,17 @@ const ROT=/^\[[^\]]{1,20}\]:?$|^[\[(]?[A-Za-zÀ-ú0-9 ]{1,14}[\])]?:$|^\|+$|^x\d
 const limpaTxt=t=>String(t||"").replace(/\r/g,"").replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g,"").replace(/[\u00A0\u2007\u202F\t]/g," ");
 function linhaDeAcordes(l){const toks=l.trim().split(/\s+/).filter(Boolean);if(!toks.length)return false;let ac=0;for(const t of toks){if(ACORDE.test(t))ac++;else if(!ROT.test(t))return false}return ac>0}
 function transpTok(tok,d,flat){return tok.replace(/([A-G][#b]?)(?=[^A-Za-z]|m|$|[a-z0-9º°ø+\-()#\/])/g,(n,_,i)=>{const pc=PC[n];if(pc==null)return n;return (flat?BEM:SUS)[((pc+d)%12+12)%12]})}
-function transpLinha(l,d,flat){if(!d)return l;let out="";const re=/\S+/g;let m;while((m=re.exec(l))){let tok=m[0];if(ACORDE.test(tok))tok=transpTok(tok,d,flat);const col=m.index;out+=out.length<col?" ".repeat(col-out.length):(out.length?" ":"");out+=tok}return out}
+function simpl(t){let pre="",suf="";const p=/[.,]+$/.exec(t);if(p){suf=p[0];t=t.slice(0,-suf.length)}
+  while(t.startsWith("(")&&t.split("(").length>t.split(")").length){pre+="(";t=t.slice(1)}
+  while(t.endsWith(")")&&t.split(")").length>t.split("(").length){suf=")"+suf;t=t.slice(0,-1)}
+  const r=/^([A-G][#b]?)(.*?)(?:\/([A-G][#b]?))?$/.exec(t);if(!r)return pre+t+suf;
+  const q=r[2].replace(/[()]/g," ").trim(),menor=/^m(?!aj)/.test(q)||/^min/.test(q);let x;
+  if(/ø/.test(q)||(menor&&/b5|-5/.test(q)))x="m7(b5)";else if(/º|°|dim/.test(q))x="º";
+  else if(/^(\+|aug)|#5|5\+/.test(q))x="+";else if(menor)x="m";
+  else x=/7/.test(q)&&!/maj|7M|M7|7\+/.test(q)?"7":"";
+  return pre+r[1]+x+suf}
+const ajAc=(t,d,flat)=>{const r=d?transpTok(t,d,flat):t;return pref.simp?simpl(r):r};
+function transpLinha(l,d,flat){if(!d&&!pref.simp)return l;let out="";const re=/\S+/g;let m;while((m=re.exec(l))){let tok=m[0];if(ACORDE.test(tok))tok=ajAc(tok,d,flat);const col=m.index;out+=out.length<col?" ".repeat(col-out.length):(out.length?" ":"");out+=tok}return out}
 const TABL=/^\s*[A-Ga-g][#b]?\s*\|.*-{2,}/;
 function transpTab(linhas,d){
   d=((d%12)+12)%12;if(d>6)d-=12;if(!d)return linhas;
@@ -133,7 +151,7 @@ function par(cl,ly,d,flat){
   const palavras=txt=>{const out=[];const r=/\S*\s*/g;let w;while((w=r.exec(txt))&&w[0]){out.push(w[0])}return out};
   if(ini>0)palavras(ly.slice(0,ini)).forEach(w=>segs.push({t:w}));
   acs.forEach((a,k)=>{const fim=k+1<acs.length?acs[k+1].col:Math.max(ly.length,a.col);let txt=ly.slice(a.col,fim);
-    const ws=palavras(txt);const tok=ACORDE.test(a.t)?transpTok(a.t,d,flat):a.t;
+    const ws=palavras(txt);const tok=ACORDE.test(a.t)?ajAc(a.t,d,flat):a.t;
     // o acorde fica preso ao pedaço de letra logo abaixo dele (até o fim da primeira palavra)
     let primeiro=ws.shift()||"";
     segs.push({c:tok,t:primeiro});ws.forEach(w=>segs.push({t:w}))});
@@ -267,11 +285,46 @@ const LS="caderno-cifras-v1";
 let local={};try{local=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
 const OFFLINE=!!window.CIFRAS_EMBUTIDAS;
 let cifras={...(window.CIFRAS_EMBUTIDAS||{}),...local}; // id -> {texto,tom}
-let pref={fs:19,vel:25,desl:{},inst:"violao",alt:{},verAc:false};if(window.PREF_EMBUTIDA)Object.assign(pref,window.PREF_EMBUTIDA);try{Object.assign(pref,JSON.parse(localStorage.getItem(LS+"-pref")||"{}"))}catch(e){}
+let pref={fs:19,vel:25,desl:{},inst:"violao",alt:{},verAc:false,capo:0,simp:false,seguir:true,conduzir:false};if(window.PREF_EMBUTIDA)Object.assign(pref,window.PREF_EMBUTIDA);try{Object.assign(pref,JSON.parse(localStorage.getItem(LS+"-pref")||"{}"))}catch(e){}
 const salvaPref=()=>{try{localStorage.setItem(LS+"-pref",JSON.stringify(pref))}catch(e){}};
-let dl=null,db=null,podeGravar=true,conectado=false,editando=false,filtro="";
+let dl=null,db=null,podeGravar=true,conectado=false,editando=false,filtro="",vivo=null,ultVivo="";
 const app=document.getElementById("app"),nav=document.getElementById("nav");
 function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)}
+const limpo=o=>JSON.parse(JSON.stringify(o));
+// ---------- duração ----------
+const MEDIA=240;
+const durDe=id=>{const v=cifras[id]?.dur;return typeof v==="number"&&v>0?v:0};
+const fmtDur=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+const fmtTot=s=>{const m=Math.round(s/60);return m>=60?`${Math.floor(m/60)}h${String(m%60).padStart(2,"0")}`:`${m} min`};
+function lerDur(v){v=String(v||"").trim();if(!v)return 0;let m=/^(\d{1,2})[:.,h](\d{1,2})$/.exec(v);if(m&&+m[2]<60)return +m[1]*60+ +m[2];m=/^(\d{1,2})$/.exec(v);return m?+m[1]*60:null}
+function somaDur(ks){let t=0,f=0;ks.forEach(k=>{const d=durDe(MUS[k].id);if(d)t+=d;else{t+=MEDIA;f++}});return {t,f}}
+const txtDur=({t,f},n)=>(f?"≈ ":"")+fmtTot(t);
+function mudaDur(k,sec){const m=MUS[k];const c={...(cifras[m.id]||{texto:"",tom:"",video:""})};if(sec)c.dur=sec;else delete c.dur;
+  if(!c.texto&&!c.dur)delete cifras[m.id];else cifras[m.id]=c;
+  try{localStorage.setItem(LS,JSON.stringify(cifras))}catch(e){}
+  if(db&&podeGravar){const ref=db.doc("cifras/"+m.id);(cifras[m.id]?ref.set(limpo({...c,titulo:m.t})):ref.delete()).then(()=>toast(sec?"Tempo salvo: "+fmtDur(sec):"Tempo apagado")).catch(()=>toast("Salvo só neste aparelho"))}
+  else toast("Salvo neste aparelho")}
+// ---------- banda ao vivo ----------
+const lider=()=>!!(db&&podeGravar&&!OFFLINE);
+function anunciar(k){if(!lider()||!pref.conduzir||k<0)return;const id=MUS[k].id;if(id===ultVivo)return;ultVivo=id;
+  db.doc("live/estado").set({ativo:true,id,ts:Date.now()}).catch(()=>toast("Não consegui avisar a banda"))}
+function conduzir(on){pref.conduzir=on;salvaPref();ultVivo="";
+  if(on){const k=idxAtual();if(k>=0)anunciar(k);else db.doc("live/estado").set({ativo:true,id:"",ts:Date.now()}).catch(()=>{});toast("Banda ao vivo: quem abrir o link segue você")}
+  else{db.doc("live/estado").set({ativo:false,id:"",ts:Date.now()}).catch(()=>{});toast("Banda ao vivo desligado")}
+  rota(false)}
+function seguirLider(){if(!vivo||!vivo.id||pref.conduzir||!pref.seguir||editando)return;const k=MUS.findIndex(m=>m.id===vivo.id);if(k>=0&&k!==idxAtual())location.hash="m-"+vivo.id}
+function botaoBanda(){
+  if(lider())return `<button id="bBanda" class="tg ${pref.conduzir?"vivo":""}" aria-pressed="${!!pref.conduzir}">📡 ${pref.conduzir?"Ao vivo · conduzindo":"Conduzir a banda"}</button>`;
+  if(vivo)return `<button id="bBanda" class="tg" aria-pressed="${!!pref.seguir}">🔗 ${pref.seguir?"Seguindo o líder":"Seguir o líder"}</button>`;
+  return ""}
+function ligaBanda(raiz){const b=raiz.querySelector("#bBanda");if(!b)return;
+  b.onclick=()=>{if(lider())conduzir(!pref.conduzir);else{pref.seguir=!pref.seguir;salvaPref();if(pref.seguir)seguirLider();rota(false)}}}
+nav.insertAdjacentHTML("afterbegin",'<div class="barra" id="barra"></div>');
+function atualizaBarra(k){const el=document.getElementById("barra");const p=MUS[k+1];
+  let t=p?`<span>Próxima: <b>${esc(p.t)}</b>${tomInfo(tomBase(k+1))?` · <span class="tk">${esc(tomExibido(k+1))}</span>`:""}</span>`:`<span>Última música do repertório</span>`;
+  if(vivo&&vivo.id&&!lider()&&vivo.id!==MUS[k].id){const v=MUS.find(m=>m.id===vivo.id);if(v)t=`<span>🔴 O líder está em <b>${esc(v.t)}</b></span>`}
+  el.innerHTML=t+botaoBanda();ligaBanda(el);
+  const v=el.querySelector("span b");if(vivo&&vivo.id!==MUS[k].id&&!lider()&&v){v.style.cursor="pointer";v.onclick=()=>location.hash="m-"+vivo.id}}
 
 // ---------- telas ----------
 function idxAtual(){const h=location.hash.slice(1);return h.startsWith("m-")?MUS.findIndex(m=>m.id===h.slice(2)):-1}
@@ -279,18 +332,22 @@ function telaIndice(){
   abrePop(null);
   parar();nav.hidden=true;
   const feitas=MUS.filter(m=>cifras[m.id]?.texto).length;
+  const tot=somaDur(MUS.map((_,k)=>k));
   let html=`<h1>Caderno de Cifras</h1><p class="sub">Pagode &amp; Samba · ${MUS.length} músicas · ${feitas} com cifra${conectado?" · salvo na nuvem":""}${OFFLINE?` · versão sem internet de ${esc(window.CIFRAS_DATA||"")}`:""}</p>
-  ${dl&&!OFFLINE?`<p><button id="bOff">⬇ Baixar para usar sem internet</button></p>`:""}
+  <p class="sub">⏱ Show: <b style="color:var(--ink)">${txtDur(tot)}</b>${tot.f?` · ${tot.f} música(s) sem tempo marcado, contadas como ${fmtDur(MEDIA)}`:""}</p>
+  ${vivo&&vivo.id&&!lider()?`<p><a class="btn vivo" href="#m-${esc(vivo.id)}">🔴 Banda ao vivo: abrir a música do líder</a></p>`:""}
+  <div class="row" style="margin-bottom:12px">${botaoBanda()}${dl||OFFLINE?`<button id="bCartaz">🖼 Baixar cartaz</button>`:""}${dl&&!OFFLINE?`<button id="bOff">⬇ Baixar para usar sem internet</button>`:""}</div>
   <input class="busca" id="busca" type="search" placeholder="Buscar música…" value="${esc(filtro)}" aria-label="Buscar música">`;
   let i=0;const f=slug(filtro);
   for(const [b,ms] of BLOCOS){
     const itens=ms.map(()=>{const k=i++;return k}).filter(k=>!f||MUS[k].id.includes(f));
     if(!itens.length)continue;
-    html+=`<div class="bh">${b}<small>${itens.length} músicas</small></div><div class="idx">`+itens.map(k=>{const m=MUS[k],c=cifras[m.id];
-      return `<a href="#m-${m.id}"><span class="n">${String(k+1).padStart(2,"0")}</span><span>${esc(m.t)}</span><span class="st ${c?.texto?"ok":""}">${c?.texto?"cifra ✓ · "+esc(tomExibido(k)):"sem cifra"}</span></a>`}).join("")+`</div>`}
+    html+=`<div class="bh">${b}<small>${itens.length} músicas · ${txtDur(somaDur(itens))}</small></div><div class="idx">`+itens.map(k=>{const m=MUS[k],c=cifras[m.id];
+      const du=durDe(m.id);return `<a href="#m-${m.id}"><span class="n">${String(k+1).padStart(2,"0")}</span><span>${esc(m.t)}</span><span class="st ${c?.texto?"ok":""}">${c?.texto?"cifra ✓ · "+esc(tomExibido(k)):"sem cifra"}${du?" · "+fmtDur(du):""}</span></a>`}).join("")+`</div>`}
   html+=`<p class="aviso">Pedal de virar página ou teclado: ← → trocam de música, ↑ ↓ rolam a cifra.</p>`;
   app.innerHTML=html;
   const bo=document.getElementById("bOff");if(bo)bo.onclick=baixarOffline;
+  const bc=document.getElementById("bCartaz");if(bc)bc.onclick=cartaz;ligaBanda(app);
   const bs=document.getElementById("busca");bs.oninput=()=>{filtro=bs.value;const p=bs.selectionStart;telaIndice();const n=document.getElementById("busca");n.focus();n.setSelectionRange(p,p)};
 }
 const ytOk=u=>/^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//.test(u||"");
@@ -308,10 +365,11 @@ function telaMusica(k){
   abrePop(null);
   nav.hidden=false;const m=MUS[k],c=cifras[m.id];const d=deslDe(m.id);const b=tomInfo(tomBase(k));
   document.getElementById("bAnt").disabled=k===0;document.getElementById("bProx").disabled=k===MUS.length-1;
-  const flat=b?usaBemol(b.pc+d,b.m):false;
+  const dv=d-(pref.capo||0),flat=b?usaBemol(b.pc+dv,b.m):false,du=durDe(m.id);
   let html=`<div class="top"><div class="lbl">${String(k+1).padStart(2,"0")} de ${MUS.length} · ${m.b}</div>
    <div class="ttl">${esc(m.t)}</div>${ARTISTA[m.t]?`<div class="lbl">${esc(ARTISTA[m.t])}</div>`:""}
-   <div class="row" style="margin:6px 0"><a class="btn yt" href="${esc(linkYT(m))}" target="_blank" rel="noopener"><span class="ytp">▶</span> ${ytOk(c?.video)?"Ouvir no YouTube":"Procurar no YouTube"}</a></div>
+   <div class="row" style="margin:6px 0"><a class="btn yt" href="${esc(linkYT(m))}" target="_blank" rel="noopener"><span class="ytp">▶</span> ${ytOk(c?.video)?"Ouvir no YouTube":"Procurar no YouTube"}</a>
+     ${podeGravar&&!OFFLINE?`<label class="dur">⏱ Tempo <input id="dur" inputmode="numeric" placeholder="3:40" value="${du?fmtDur(du):""}" aria-label="Duração da música em minutos e segundos"></label>`:du?`<span class="dur">⏱ ${fmtDur(du)}</span>`:""}</div>
    <div class="row">
      <div class="grp" aria-label="Tom"><button id="tMenos" aria-label="Descer meio tom">−½</button><span class="tom">${b?esc(tomExibido(k)):"–"}</span><button id="tMais" aria-label="Subir meio tom">+½</button></div>
      <div class="grp" aria-label="Tamanho da letra"><button id="fMenos" aria-label="Diminuir letra">A−</button><button id="fMais" aria-label="Aumentar letra">A+</button></div>
@@ -330,7 +388,7 @@ function telaMusica(k){
      <textarea id="edTxt" spellcheck="false" placeholder="Cole aqui…">${esc(c?.texto||"")}</textarea>
      <div class="row"><button class="pri" id="edSalvar">Salvar</button><button id="edCancelar">Cancelar</button>${c?.texto?`<button id="edApagar">Apagar cifra</button>`:""}</div></div>`;
   }else if(c?.texto){
-    html+=blocoAcordes(c.texto,d,flat)+`<pre class="cifra" style="--fs:${pref.fs}px">${renderCifra(c.texto,d,flat)}</pre>`;
+    html+=blocoAcordes(c.texto,dv,flat,b?tomExibido(k):"")+`<pre class="cifra" style="--fs:${pref.fs}px">${renderCifra(c.texto,dv,flat)}</pre>`;
   }else{
     html+=`<div class="vazio"><b>Essa música ainda não tem cifra.</b><ol>
       <li>Toque em <b>Buscar cifra</b> e abra a música no site de cifras.</li>
@@ -348,6 +406,10 @@ function telaMusica(k){
   on("vMenos",()=>{pref.vel=Math.max(5,pref.vel-5);salvaPref();document.getElementById("vel").textContent=pref.vel});
   app.querySelectorAll("[data-inst]").forEach(b=>b.onclick=()=>{pref.inst=b.dataset.inst;salvaPref();telaMusica(k)});
   on("bVerAc",()=>{pref.verAc=!pref.verAc;salvaPref();telaMusica(k)});
+  on("bSimp",()=>{pref.simp=!pref.simp;salvaPref();telaMusica(k)});
+  const sc=document.getElementById("sCapo");if(sc)sc.onchange=()=>{pref.capo=+sc.value;salvaPref();telaMusica(k)};
+  const di=document.getElementById("dur");if(di)di.onchange=()=>{const v=lerDur(di.value);if(v===null){toast("Use minutos:segundos, ex.: 3:40");di.value=du?fmtDur(du):"";return}if(v!==du)mudaDur(k,v)};
+  atualizaBarra(k);
   app.querySelectorAll("[data-pop]").forEach(e=>e.onclick=()=>abrePop(e.dataset.pop));
   app.querySelectorAll("[data-ac]").forEach(b=>b.onclick=()=>{const key=pref.inst+"|"+b.dataset.ac;const n=+b.dataset.n;pref.alt[key]=((pref.alt[key]||0)+1)%n;salvaPref();telaMusica(k)});
   const abrir=()=>{editando=true;parar();telaMusica(k)};on("bEd",abrir);on("bEd2",abrir);
@@ -361,9 +423,14 @@ const instAtual=()=>pref.inst==="cavaco"?"cavaco":"violao";
 const segInst=()=>`<div class="grp seg" role="group" aria-label="Instrumento">${[["violao","Violão"],["cavaco","Cavaco"]].map(([v,n])=>`<button data-inst="${v}" aria-pressed="${instAtual()===v}">${n}</button>`).join("")}</div>`;
 function diagBotao(a){const ins=instAtual();const fs=formas(a,ins);const n=fs.length;const i=n?(pref.alt[ins+"|"+a]||0)%n:0;
   return `<button data-ac="${esc(a)}" data-n="${Math.max(n,1)}" title="Toque para ver outra posição">${svgAcorde(esc(a),fs[i],ins)}${n>1?`<small>${i+1}/${n}</small>`:""}</button>`}
-function blocoAcordes(txt,d,flat){
+function blocoAcordes(txt,d,flat,soa){
   const lista=acordesDaCifra(txt,d,flat);if(!lista.length)return "";
-  let h=`<div class="acbar"><button id="bVerAc" aria-expanded="${pref.verAc}">🎸 ${pref.verAc?"Esconder acordes":`Ver acordes (${lista.length})`}</button>${pref.verAc?segInst():""}</div>`;
+  const capo=pref.capo||0;
+  let h=`<div class="acbar"><button id="bVerAc" aria-expanded="${pref.verAc}">🎸 ${pref.verAc?"Esconder acordes":`Ver acordes (${lista.length})`}</button>
+   <button id="bSimp" class="tg" aria-pressed="${!!pref.simp}">${pref.simp?"✓ Cifra simplificada":"Simplificar cifra"}</button>
+   <label class="lbl">Capotraste <select id="sCapo">${[0,1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${n===capo?"selected":""}>${n?n+"ª casa":"sem capo"}</option>`).join("")}</select></label>
+   ${pref.verAc?segInst():""}</div>`;
+  if(capo)h+=`<p class="capo">Capotraste na ${capo}ª casa: a cifra mostra o desenho dos acordes${soa?`; a música soa em ${esc(soa)}`:""}.</p>`;
   if(!pref.verAc)return h+`<p class="lbl">Dica: toque no nome de um acorde na cifra para ver o desenho.</p>`;
   return h+`<div class="acs">`+lista.map(diagBotao).join("")+`</div><p class="lbl">Toque num desenho para ver outra posição.</p>`;
 }
@@ -387,17 +454,52 @@ async function baixarOffline(){
     toast("Arquivo salvo");
   }catch(e){toast("Download cancelado")}
 }
+async function cartaz(){
+  const b=document.getElementById("bCartaz");if(b)b.disabled=true;
+  try{
+    try{await Promise.all(["700 60px 'Playfair Display'","400 20px Inter","600 20px Inter","700 20px Inter"].map(f=>document.fonts.load(f)))}catch(e){}
+    const W=1240,H=1754,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+    const OURO="#e2bd6a",CZ="#a39a8a",SERIF="'Playfair Display',Georgia,serif",SANS="Inter,system-ui,sans-serif";
+    g.fillStyle="#0f0e0c";g.fillRect(0,0,W,H);g.strokeStyle=OURO;g.lineWidth=3;g.strokeRect(34,34,W-68,H-68);g.lineWidth=1;g.strokeRect(44,44,W-88,H-88);
+    const tot=somaDur(MUS.map((_,k)=>k));
+    g.textAlign="center";g.fillStyle=OURO;g.font=`700 96px ${SERIF}`;g.fillText("Repertório",W/2,168);
+    g.fillStyle=CZ;g.font=`400 26px ${SANS}`;g.fillText(`Pagode & Samba · ${MUS.length} músicas · show de ${txtDur(tot)}`,W/2,214);
+    // blocos em duas colunas, divididos para ficarem do mesmo tamanho
+    let i0=0;const bl=BLOCOS.map(([nome,ms])=>{const ks=ms.map(()=>i0++);return {nome,ks,u:ks.length+2.1}});
+    let corte=1,melhor=1e9;for(let c=1;c<bl.length;c++){const a=bl.slice(0,c).reduce((x,y)=>x+y.u,0),z=bl.slice(c).reduce((x,y)=>x+y.u,0);if(Math.max(a,z)<melhor){melhor=Math.max(a,z);corte=c}}
+    const cols=[bl.slice(0,corte),bl.slice(corte)];const topo=270,base=H-120,gap=56,cw=(W-80*2-gap)/2;
+    const lh=Math.min(44,(base-topo)/melhor);
+    const corta=(t,mx)=>{if(g.measureText(t).width<=mx)return t;while(t.length>1&&g.measureText(t+"…").width>mx)t=t.slice(0,-1);return t.trimEnd()+"…"};
+    cols.forEach((col,ci)=>{const x=80+ci*(cw+gap);let y=topo;
+      col.forEach((B,bi)=>{y+=lh*(bi?1.55:1.15);g.textAlign="left";g.fillStyle=OURO;g.font=`700 ${Math.round(lh*.8)}px ${SERIF}`;g.fillText(B.nome,x,y);
+        g.textAlign="right";g.fillStyle=CZ;g.font=`400 ${Math.round(lh*.42)}px ${SANS}`;g.fillText(`${B.ks.length} músicas · ${txtDur(somaDur(B.ks))}`,x+cw,y);
+        g.strokeStyle="#3a352d";g.beginPath();g.moveTo(x,y+lh*.3);g.lineTo(x+cw,y+lh*.3);g.stroke();y+=lh*.55;
+        B.ks.forEach(k=>{y+=lh;const m=MUS[k];const tom=tomInfo(tomBase(k))?tomExibido(k):(m.k||"");
+          g.textAlign="left";g.fillStyle=OURO;g.font=`700 ${Math.round(lh*.4)}px ${SANS}`;g.fillText(String(k+1).padStart(2,"0"),x,y);
+          g.textAlign="right";g.font=`700 ${Math.round(lh*.5)}px ${SANS}`;g.fillText(tom,x+cw,y);
+          const xt=x+lh*.95,mx=cw-lh*.95-lh*1.5;g.textAlign="left";g.fillStyle="#fff";g.font=`600 ${Math.round(lh*.5)}px ${SANS}`;
+          const tt=corta(m.t,mx);g.fillText(tt,xt,y);const wt=g.measureText(tt).width;
+          const art=ARTISTA[m.t];if(art&&tt===m.t){g.fillStyle=CZ;g.font=`400 ${Math.round(lh*.38)}px ${SANS}`;const sobra=mx-wt-12;if(sobra>60)g.fillText(corta(art,sobra),xt+wt+12,y)}})})});
+    const hoje=new Date(),data=`${String(hoje.getDate()).padStart(2,"0")}/${String(hoje.getMonth()+1).padStart(2,"0")}/${hoje.getFullYear()}`;
+    g.textAlign="center";g.fillStyle=CZ;g.font=`400 20px ${SANS}`;g.fillText(`Tons e tempos do Caderno de Cifras · ${data}${tot.f?` · ${tot.f} música(s) com tempo estimado`:""}`,W/2,H-74);
+    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const nome=`repertorio-${data.replace(/\//g,"-")}.png`;
+    if(dl){await dl.save({filename:nome,data:blob});toast("Cartaz salvo")}
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove()}
+  }catch(e){toast("Download cancelado")}
+  if(b)b.disabled=false;
+}
 async function salvar(k,texto,tom,video=""){
   const m=MUS[k];const txt=limpaTxt(texto).replace(/\s+$/,"");const mesmo=cifras[m.id]?.texto===txt&&(cifras[m.id]?.tom||"")===tom;
   const novo={texto:txt,tom,desl:mesmo?deslDe(m.id):0,video};if(!mesmo){delete pref.desl[m.id];salvaPref()}
-  if(!novo.texto){delete cifras[m.id]}else cifras[m.id]=novo;
+  const du=durDe(m.id);if(du)novo.dur=du;
+  if(!novo.texto&&!du){delete cifras[m.id]}else cifras[m.id]=novo;
   try{localStorage.setItem(LS,JSON.stringify(cifras))}catch(e){}
   editando=false;telaMusica(k);
-  if(db){try{const ref=db.doc("cifras/"+m.id);if(novo.texto)await ref.set({...novo,titulo:m.t});else await ref.delete();toast("Salvo")}
+  if(db){try{const ref=db.doc("cifras/"+m.id);if(cifras[m.id])await ref.set(limpo({...novo,titulo:m.t}));else await ref.delete();toast("Salvo")}
     catch(e){if(e?.code==="invalid_argument"){podeGravar=false}toast("Salvo só neste aparelho")}}
   else toast("Salvo neste aparelho");
 }
-function rota(){editando=false;const k=idxAtual();if(k<0)telaIndice();else{telaMusica(k);window.scrollTo(0,0)}}
+function rota(topo=true){editando=false;const k=idxAtual();if(k<0)telaIndice();else{telaMusica(k);if(topo)window.scrollTo(0,0);anunciar(k)}}
 const ir=k=>{if(k>=0&&k<MUS.length)location.hash="m-"+MUS[k].id};
 
 // ---------- rolagem automática ----------
@@ -433,12 +535,19 @@ rota();
     try{const w=await user?.can?.("data.write");if(w===false)podeGravar=false}catch(e){}
     db.collection("cifras").onSnapshot(snap=>{
       if(!snap.metadata.fromCache)conectado=true;
-      const nuvem={};snap.docs.forEach(d=>{const v=d.data();if(v&&typeof v.texto==="string")nuvem[d.id]={texto:v.texto,tom:typeof v.tom==="string"?v.tom:"",desl:typeof v.desl==="number"?v.desl:undefined,video:ytOk(v.video)?v.video:""}});
+      const nuvem={};snap.docs.forEach(d=>{const v=d.data();if(v&&(typeof v.texto==="string"||typeof v.dur==="number")){const o={texto:typeof v.texto==="string"?v.texto:"",tom:typeof v.tom==="string"?v.tom:"",desl:typeof v.desl==="number"?v.desl:undefined,video:ytOk(v.video)?v.video:""};if(typeof v.dur==="number"&&v.dur>0&&v.dur<3600)o.dur=Math.round(v.dur);nuvem[d.id]=o}});
       // envia para a nuvem o que só existe neste aparelho
       if(podeGravar&&!snap.metadata.fromCache)for(const id in local)if(!nuvem[id]&&local[id]?.texto){const m=MUS.find(x=>x.id===id);db.doc("cifras/"+id).set({...local[id],titulo:m?m.t:id}).catch(()=>{});nuvem[id]=local[id]}
       if(podeGravar&&!snap.metadata.fromCache)for(const id in nuvem)if(nuvem[id].desl===undefined&&pref.desl[id]){const v=pref.desl[id];nuvem[id].desl=v;db.doc("cifras/"+id).update({desl:v}).then(()=>{delete pref.desl[id];salvaPref()}).catch(()=>{})}
       local={};cifras=nuvem;try{localStorage.setItem(LS,JSON.stringify(cifras))}catch(e){}
-      if(!editando)rota();
+      if(!editando)rota(false);
+    },()=>{});
+    db.collection("live").onSnapshot(snap=>{
+      const d=snap.docs.find(x=>x.id==="estado"),v=d&&d.data();
+      vivo=v&&v.ativo===true&&typeof v.id==="string"&&(v.id===""||MUS.some(m=>m.id===v.id))?{id:v.id,ts:+v.ts||0}:null;
+      if(lider())return;
+      if(vivo&&vivo.id&&pref.seguir&&!editando){const k=MUS.findIndex(m=>m.id===vivo.id);if(k!==idxAtual()){location.hash="m-"+vivo.id;return}}
+      if(!editando){const k=idxAtual();if(k<0)telaIndice();else atualizaBarra(k)}
     },()=>{});
   }catch(e){}
 })();
