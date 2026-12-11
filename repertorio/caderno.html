@@ -52,6 +52,7 @@ pre.cifra .c{color:var(--ouro);font-weight:700}
 .toast.on{opacity:1}
 .tab{display:block;white-space:pre;overflow-x:auto;font-size:.82em;line-height:1.35;background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px 12px 12px;margin:6px 0}
 .pauta{display:block;overflow-x:auto;background:#f6f1e4;color:#1b1a17;border-radius:10px;padding:6px 8px 2px;margin:6px 0;white-space:normal}
+.voz details.mic{margin-top:12px;border-top:1px solid var(--ln);padding-top:8px}.voz summary{cursor:pointer;padding:6px 0}
 .pauta .tabl{color:#6b6253}.pauta svg{display:block}.tabx{display:block;font:600 12px Inter,sans-serif;color:var(--cz);margin:4px 0}
 .tab b{color:var(--ouro)}.tabl{display:block;font:600 12px Inter,sans-serif;color:var(--cz);margin-bottom:4px;white-space:normal}
 .ac{cursor:pointer;border-radius:4px}.ac:hover{background:color-mix(in srgb,var(--ouro) 18%,transparent)}
@@ -544,7 +545,13 @@ function telaMusica(k){
   on("bTab",()=>{pref.verTab=pref.verTab===false;salvaPref();toast(pref.verTab?"Tablatura aparecendo":"Tablatura escondida");telaMusica(k)});
   on("bPart",()=>{pref.verPart=!pref.verPart;salvaPref();toast(pref.verPart?"Partitura ligada: nas tablaturas e na janela do acorde":"Partitura desligada");telaMusica(k)});
   on("bVoz",()=>{pref.verVoz=!pref.verVoz;salvaPref();if(!pref.verVoz)paraMic(false);telaMusica(k)});
-  on("vCad",()=>{const K=tomSoa(k);if(K)cadencia(K)});
+  on("vCad",()=>{const K=tomSoa(k);if(K)tocaBase(K)});
+  const ajusta=dir=>{const id=MUS[k].id,atual=deslDe(id);if(vozPasso&&Math.sign(vozPasso)!==dir)vozPasso=dir;else vozPasso=vozPasso?dir:dir*2;
+    const nd=Math.max(-11,Math.min(11,atual+vozPasso));    const tocando=!!baseFim;paraBase();mudaDesl(k,nd);toast(`Tom mudou para ${tomExibido(k)}. Cante de novo`);telaMusica(k);
+    const K=tomSoa(k);if(K&&tocando!==null)tocaBase(K)};
+  const dm=app.querySelector(".voz details.mic");if(dm)dm.ontoggle=()=>{pref.micAberto=dm.open};
+  on("vAgudo",()=>ajusta(-1));on("vGrave",()=>ajusta(1));
+  on("vBom",()=>{paraBase();vozPasso=0;toast(`Fechado: ${tomExibido(k)} é o seu tom nesta música`)});
   on("vBase",()=>{const K=tomSoa(k);if(!K)return;const c2=ac();tom1(48+K.pc,c2.currentTime+.05,2,.2);tom1(60+K.pc,c2.currentTime+.05,2,.12)});
   const xs=d2=>{xn=Math.min(84,Math.max(36,xn+d2));document.getElementById("xN").textContent=nomeVoz(xn);tocaX()};
   on("xD",()=>xs(-1));on("xS",()=>xs(1));on("xT",tocaX);
@@ -629,9 +636,18 @@ function telaReord(){nav.hidden=true;
 const SOLF=["Dó","Dó#","Ré","Mi♭","Mi","Fá","Fá#","Sol","Lá♭","Lá","Si♭","Si"];
 const nomeVoz=n=>SOLF[((n%12)+12)%12]+(Math.floor(n/12)-1);
 let actx=null,xn=55,mic=null;
-const ac=()=>{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();return actx};
+const ac=()=>{try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback"}catch(e){}
+  if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();return actx};
+let bus=null,baseFim=0,baseTimer=null;
+const saida=()=>bus||ac().destination;
+function paraBase(){if(bus){try{bus.disconnect()}catch(e){}bus=null}clearTimeout(baseTimer);baseFim=0;const b=document.getElementById("vCad");if(b)b.textContent="▶ Tocar a base"}
+function tocaBase(K){if(baseFim){paraBase();return}const c=ac();bus=c.createGain();bus.connect(c.destination);const r=48+K.pc,t=c.currentTime+.05,volta=3.6,n=5;
+  for(let v=0;v<n;v++)[[0,K.m],[5,K.m],[7,false],[0,K.m]].forEach(([iv,mn],j)=>acorde3(r+iv,mn,t+v*volta+j*.9,1.05));
+  baseFim=1;baseTimer=setTimeout(paraBase,(n*volta+.6)*1000);const b=document.getElementById("vCad");if(b)b.textContent="■ Parar a base"}
+const micLiberado=()=>{try{const fp=document.permissionsPolicy||document.featurePolicy;if(fp&&fp.allowsFeature&&!fp.allowsFeature("microphone"))return false}catch(e){}return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)};
+let vozPasso=0;
 const freq=n=>440*Math.pow(2,(n-69)/12);
-function tom1(n,t0,dur,vol=.18){const c=ac();const g=c.createGain();g.connect(c.destination);
+function tom1(n,t0,dur,vol=.18){const c=ac();const g=c.createGain();g.connect(saida());
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.02);g.gain.exponentialRampToValueAtTime(vol*.35,t0+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
   for(const [tipo,mult,v] of [["triangle",1,1],["sine",2,.3]]){const o=c.createOscillator();o.type=tipo;o.frequency.value=freq(n)*mult;const gg=c.createGain();gg.gain.value=v;o.connect(gg);gg.connect(g);o.start(t0);o.stop(t0+dur+.05)}}
 function acorde3(r,menor,t0,dur){tom1(r-12,t0,dur,.16);[0,menor?3:4,7].forEach((iv,j)=>tom1(r+iv,t0+j*.03,dur,.11))}
@@ -648,15 +664,20 @@ function blocoVoz(){const k=idxAtual();if(k<0)return "";const m=MUS[k],id=m.id,b
         ${r.s===atual?" É o tom que já está aqui.":` <button id="vAplica" class="pri" data-s="${r.s}">Usar esse tom</button>`}</div>`}
     else sug=`<p class="lbl">Marque sua extensão no passo 1 para receber a sugestão de tom.</p>`}
   return `<div class="esc voz"><h3>🎤 Achar meu tom</h3>
-   <p>${b?`A música está em <b class="tk">${esc(tomExibido(k))}</b>. `:""}Toque <b>Ouvir o tom</b>, cante o refrão por cima e use −½ / +½ lá em cima até ficar confortável.</p>
-   <div class="row"><button id="vCad" ${b?"":"disabled"}>▶ Ouvir o tom</button><button id="vBase" ${b?"":"disabled"}>Nota base</button></div>
+   ${b?`<p>A música está em <b class="tk">${esc(tomExibido(k))}</b>. Toque a base, cante o refrão por cima e diga como ficou. O caderno muda o tom e toca de novo até ficar bom.</p>
+   <div class="row"><button id="vCad" class="pri">${baseFim?"■ Parar a base":"▶ Tocar a base"}</button><button id="vBase">Nota base</button></div>
+   <div class="row" style="margin-top:8px"><button id="vAgudo">😣 Apertou no agudo</button><button id="vGrave">😶 Ficou grave, sem força</button><button id="vBom">✓ Ficou bom</button></div>
+   <p class="lbl" style="margin-top:6px">Se o celular estiver no silencioso e não sair som, tire do silencioso ou use fone.</p>`
+   :`<p>Essa música ainda não tem o tom marcado. Edite a cifra e coloque o tom (ex.: “Tom: F”) para usar o teste.</p>`}
+   <details class="mic"${f||mic||pref.ext||pref.micAberto?" open":""}><summary><b>Mais preciso: com o microfone</b></summary>
+   ${micLiberado()?"":`<p class="sug">Aqui dentro do Claude o caderno não tem acesso ao microfone (é uma trava de segurança do Claude, não do seu celular). Use o teste pelo ouvido acima, que funciona em qualquer aparelho. No computador, baixando o caderno (<b>⬇ sem internet</b>) e abrindo o arquivo no Chrome, esta parte com microfone funciona.</p>`}
    <h4>1. Minha extensão (marca uma vez só)</h4>
    <p class="lbl">${temExt?`Você marcou de <b>${nomeVoz(ext.lo)}</b> até <b>${nomeVoz(ext.hi)}</b>. Pode remarcar quando quiser.`:"Toque a nota, suba ou desça até achar a mais grave que você canta sem forçar e marque. Depois faça o mesmo com a mais aguda."}</p>
    <div class="row"><div class="grp"><button id="xD" aria-label="Descer a nota">↓</button><span class="nt" id="xN">${nomeVoz(xn)}</span><button id="xS" aria-label="Subir a nota">↑</button></div><button id="xT">▶ Tocar</button><button id="xLo">É a minha mais grave</button><button id="xHi">É a minha mais aguda</button></div>
    <h4>2. Cantar o refrão</h4>
    <p class="lbl">Cante o refrão no tom que está aqui, sem a gravação tocando (ou com fone). O caderno escuta as notas e sugere o tom para a sua voz.</p>
-   <div class="row"><button id="vMic" class="pri">${mic?"■ Parar e analisar":"🎙 Cantar agora"}</button><span id="vSt" class="lbl"></span></div><div class="vu"><i id="vVu"></i></div>
-   <div id="vRes">${f?`<p>Você cantou de <b>${nomeVoz(f.lo)}</b> a <b>${nomeVoz(f.hi)}</b> (com a música ${f.d?`${Math.abs(f.d)} ${Math.abs(f.d)>1?"semitons":"semitom"} ${f.d>0?"acima":"abaixo"} da cifra`:"no tom da cifra"}).</p>`:""}${sug}</div></div>`}
+   <div class="row"><button id="vMic" class="pri" ${micLiberado()?"":"disabled"}>${mic?"■ Parar e analisar":"🎙 Cantar agora"}</button><span id="vSt" class="lbl"></span></div><div class="vu"><i id="vVu"></i></div>
+   <div id="vRes">${f?`<p>Você cantou de <b>${nomeVoz(f.lo)}</b> a <b>${nomeVoz(f.hi)}</b> (com a música ${f.d?`${Math.abs(f.d)} ${Math.abs(f.d)>1?"semitons":"semitom"} ${f.d>0?"acima":"abaixo"} da cifra`:"no tom da cifra"}).</p>`:""}${sug}</div></details></div>`}
 function pitch(b,sr){let rms=0;for(let i=0;i<b.length;i++)rms+=b[i]*b[i];rms=Math.sqrt(rms/b.length);if(rms<.01)return {f:-1,rms};
   const n=b.length,minL=Math.floor(sr/1000),maxL=Math.min(Math.floor(sr/70),(n>>1));const r=new Float32Array(maxL+2);
   for(let l=minL;l<=maxL+1;l++){let c=0,e1=0,e2=0;for(let i=0;i<n-l;i++){const x=b[i],y=b[i+l];c+=x*y;e1+=x*x;e2+=y*y}r[l]=c/Math.sqrt(e1*e2+1e-12)}
@@ -666,10 +687,10 @@ function pitch(b,sr){let rms=0;for(let i=0;i<b.length;i++)rms+=b[i]*b[i];rms=Mat
 function faixaDe(ns){if(ns.length<15)return null;const md=[];for(let i=2;i<ns.length-2;i++){const w=ns.slice(i-2,i+3).sort((x,y)=>x-y);md.push(Math.round(w[2]))}
   const cnt={};md.forEach(n=>cnt[n]=(cnt[n]||0)+1);const arr=md.filter(n=>cnt[n]>=3).sort((x,y)=>x-y);if(arr.length<8)return null;
   return {lo:arr[Math.floor(arr.length*.05)],hi:arr[Math.min(arr.length-1,Math.floor(arr.length*.95))]}}
-async function cantar(k){const st=document.getElementById("vSt");if(mic){paraMic(true);return}
+async function cantar(k){const st=document.getElementById("vSt");if(mic){paraMic(true);return}ac();paraBase();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){st.textContent="Este aparelho não deixa usar o microfone aqui.";return}
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
-  catch(e){st.textContent="O microfone não está liberado aqui. Abra o arquivo baixado para usar sem internet, ou ache o tom pelo ouvido com “Ouvir o tom”.";return}
+  catch(e){st.textContent=e&&e.name==="NotAllowedError"&&window.top===window?"Você não liberou o microfone. Libere nas permissões do navegador e tente de novo.":e&&e.name==="NotFoundError"?"Não achei microfone neste aparelho.":"O microfone não está liberado aqui. Use o teste pelo ouvido acima, ou o caderno baixado aberto no navegador.";return}
   const c=ac(),an=c.createAnalyser();an.fftSize=2048;c.createMediaStreamSource(stream).connect(an);const buf=new Float32Array(an.fftSize);
   mic={stream,notas:[],k,t0:Date.now(),timer:null};document.getElementById("vMic").textContent="■ Parar e analisar";
   mic.timer=setInterval(()=>{if(!mic)return;an.getFloatTimeDomainData(buf);const r=pitch(buf,c.sampleRate);
@@ -879,7 +900,7 @@ async function salvar(k,texto,tom,video=""){
   else toast("Salvo neste aparelho");
 }
 const ocupado=()=>{const a=document.activeElement;return !!a&&["nota","dur","edTxt"].includes(a.id)};
-function rota(topo=true){editando=false;const k=idxAtual();if(mic&&mic.k!==k)paraMic(false);if(k<0)telaIndice();else{telaMusica(k);if(topo)window.scrollTo(0,0);anunciar(k)}}
+function rota(topo=true){editando=false;const k=idxAtual();if(baseFim&&k<0)paraBase();if(mic&&mic.k!==k)paraMic(false);if(k<0)telaIndice();else{telaMusica(k);if(topo)window.scrollTo(0,0);anunciar(k)}}
 const ir=k=>{if(k>=0&&k<MUS.length)location.hash="m-"+MUS[k].id};
 
 // ---------- rolagem automática ----------
