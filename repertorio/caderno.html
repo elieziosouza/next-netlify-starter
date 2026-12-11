@@ -51,6 +51,8 @@ pre.cifra .c{color:var(--ouro);font-weight:700}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .tab{display:block;white-space:pre;overflow-x:auto;font-size:.82em;line-height:1.35;background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px 12px 12px;margin:6px 0}
+.pauta{display:block;overflow-x:auto;background:#f6f1e4;color:#1b1a17;border-radius:10px;padding:6px 8px 2px;margin:6px 0;white-space:normal}
+.pauta .tabl{color:#6b6253}.pauta svg{display:block}.tabx{display:block;font:600 12px Inter,sans-serif;color:var(--cz);margin:4px 0}
 .tab b{color:var(--ouro)}.tabl{display:block;font:600 12px Inter,sans-serif;color:var(--cz);margin-bottom:4px;white-space:normal}
 .ac{cursor:pointer;border-radius:4px}.ac:hover{background:color-mix(in srgb,var(--ouro) 18%,transparent)}
 .pop{position:fixed;left:0;right:0;bottom:100px;z-index:7;display:flex;justify-content:center;padding:0 12px}
@@ -214,6 +216,50 @@ function par(cl,ly,d,flat){
   if(grupo)html+=`<span class="w">${grupo}</span>`;
   return `<span class="par">${html}</span>`;
 }
+// ---------- partitura ----------
+const LET_S=[0,0,1,1,2,3,3,4,4,5,5,6],AC_S=[0,1,0,1,0,0,1,0,1,0,1,0],LET_B=[0,1,1,2,2,3,4,4,5,5,6,6],AC_B=[0,-1,0,-1,0,0,-1,0,-1,0,-1,0],LETRA="CDEFGAB";
+function grafia(n,fl){const pc=((n%12)+12)%12,o=Math.floor(n/12)-1,L=fl?LET_B:LET_S,A=fl?AC_B:AC_S;let st=o*7+L[pc];return {st,ac:A[pc],nome:LETRA[L[pc]]+(A[pc]>0?"#":A[pc]<0?"b":"")}}
+const CLAVE_SOL="M15 -13 C25 -6 9 6 9 16 C1 24 2 40 14 40 C25 40 25 27 16 26 C9 25 8 33 14 34 M15 -13 C13 8 15 30 13 52 C12 60 3 59 5 52";
+const CLAVE_FA="M5 12 C4 1 23 0 23 13 C23 26 13 34 3 40";
+// eventos: [{n:[midi...]}|{barra:1}]; clave: "sol"|"sol8"|"fa"; escreve: semitons a somar na escrita
+function pauta(evs,{clave="sol",escreve=0,fl=false,titulo="",nomes=true,larg=30}={}){
+  const g=10,X0=52,base=clave==="fa"?18:30,topo=60;const yS=st=>topo+40-(st-base)*g/2;
+  let x=X0,corpo="",min=topo-18,max=topo+40;
+  evs.forEach(e=>{if(e.barra){corpo+=`<line x1="${x-larg/2+6}" y1="${topo}" x2="${x-larg/2+6}" y2="${topo+40}" stroke="#1b1a17" stroke-width="1.2"/>`;x+=8;return}
+    const ns=[...new Set(e.n)].sort((a,b)=>a-b).map(n=>grafia(n+escreve,fl));let ult=-99,lado=0,temAc=ns.some(q=>q.ac);if(temAc)x+=8;
+    ns.forEach(q=>{const y=yS(q.st);min=Math.min(min,y-8);max=Math.max(max,y+8);
+      for(let L=base-2;L>=q.st;L-=2)corpo+=`<line x1="${x-9}" x2="${x+9}" y1="${yS(L)}" y2="${yS(L)}" stroke="#1b1a17"/>`;
+      for(let L=base+10;L<=q.st;L+=2)corpo+=`<line x1="${x-9}" x2="${x+9}" y1="${yS(L)}" y2="${yS(L)}" stroke="#1b1a17"/>`;
+      lado=(q.st-ult===1&&!lado)?1:0;ult=q.st;const xx=x+(lado?11:0);
+      corpo+=`<ellipse cx="${xx}" cy="${y}" rx="6" ry="4.3" transform="rotate(-20 ${xx} ${y})" fill="#1b1a17"/>`;
+      if(q.ac)corpo+=`<text x="${x-17}" y="${y+5}" font-size="15" font-family="serif">${q.ac>0?"♯":"♭"}</text>`});
+    if(nomes)corpo+=`<text x="${x}" y="__NY__" font-size="10" text-anchor="middle" font-family="Inter,sans-serif" fill="#6b6253">${ns.map(q=>q.nome).join("·")}</text>`;
+    x+=larg+(ns.some((q,i)=>i&&q.st-ns[i-1].st===1)?10:0)});
+  const W=Math.max(x+6,160),ny=Math.max(max+14,topo+60),H=Math.max(ny+6,topo+(clave==="sol8"?74:64)),dy=-min+6;
+  const linhas=[0,1,2,3,4].map(i=>`<line x1="4" x2="${W-4}" y1="${topo+i*g}" y2="${topo+i*g}" stroke="#1b1a17" stroke-width=".9"/>`).join("");
+  const clv=clave==="fa"?`<g transform="translate(8 ${topo})"><path d="${CLAVE_FA}" fill="none" stroke="#1b1a17" stroke-width="2.6" stroke-linecap="round"/><circle cx="7" cy="11" r="3.4" fill="#1b1a17"/><circle cx="29" cy="6" r="2" fill="#1b1a17"/><circle cx="29" cy="15" r="2" fill="#1b1a17"/></g>`
+    :`<g transform="translate(8 ${topo})"><path d="${CLAVE_SOL}" fill="none" stroke="#1b1a17" stroke-width="2.2" stroke-linecap="round"/><circle cx="6" cy="52" r="3" fill="#1b1a17"/>${clave==="sol8"?`<text x="10" y="66" font-size="11" font-family="serif" text-anchor="middle">8</text>`:""}</g>`;
+  return `<svg width="${W}" height="${H+dy}" viewBox="0 ${-dy} ${W} ${H+dy}" role="img" aria-label="${esc(titulo||"Partitura")}">${linhas}${clv}<line x1="4" x2="4" y1="${topo}" y2="${topo+40}" stroke="#1b1a17"/>${corpo.replace(/__NY__/g,ny)}</svg>`}
+const AFINA={6:[64,59,55,50,45,40],7:[64,59,55,50,45,40,36],4:[74,71,67,62]};
+function afinacaoTab(cab){const n=cab.length,let_=cab.map(c=>(c.trim().match(/^[A-Ga-g]/)||[""])[0].toUpperCase()).join("");
+  if(n===4&&/^GDAE$/.test(let_))return {t:[43,38,33,28],clave:"fa",escreve:12,nome:"baixo"};
+  if(n===4)return {t:AFINA[4],clave:"sol",escreve:0,nome:"cavaco"};
+  if(AFINA[n])return {t:AFINA[n],clave:"sol8",escreve:12,nome:n===7?"violão 7 cordas":"violão"};return null}
+function eventosTab(bloco){const cab=bloco.map(l=>l.slice(0,l.indexOf("|")+1)),corpo=bloco.map((l,k)=>l.slice(cab[k].length));
+  const af=afinacaoTab(cab);if(!af)return null;const cp=(af.nome!=="baixo"?(pref.capo||0):0);
+  const max=Math.max(...corpo.map(c=>c.length)),evs=[];const dig=(c,i)=>/\d/.test(c[i]||"");
+  for(let col=0;col<max;col++){
+    if(col>0&&col<max-1&&corpo.every(c=>c[col]==="|")){evs.push({barra:1});continue}
+    const ns=[];corpo.forEach((c,k)=>{if(dig(c,col)&&!dig(c,col-1)){let m=c.slice(col).match(/^\d{1,2}/)[0];ns.push(af.t[k]+(+m)+cp)}});
+    if(ns.length)evs.push({n:ns})}
+  while(evs.length&&evs[evs.length-1].barra)evs.pop();return {evs,af}}
+function pautaTab(bloco,flat){const r=eventosTab(bloco);if(!r||!r.evs.some(e=>e.n))return "";
+  return `<span class="pauta"><span class="tabl">Partitura da tablatura (${r.af.nome}) · só as notas, sem o ritmo${r.af.clave==="sol8"?" · escrita uma oitava acima do som, como é o padrão do violão":""}</span>${pauta(r.evs,{clave:r.af.clave,escreve:r.af.escreve,fl:flat,titulo:"Partitura da tablatura"})}</span>`}
+function pautaAcorde(a){const n=notasAc(a);if(!n)return "";const K=ctxH&&ctxH.key,fl=K?usaBemol(K.pc,K.m):/b/.test(a);
+  const r=((n.ch.root%12)+12)%12,b0=r<=8?60+r:48+r;const ns=n.ints.map(i=>b0+i);const ev=[{n:ns}];
+  if(n.ch.bass%12!==r){let bx=b0-12+((n.ch.bass-r)%12+12)%12;if(bx>=b0)bx-=12;ev[0].n=[bx,...ns]}
+  return `<div class="pauta"><span class="tabl">${esc(a)} na partitura (notas do acorde empilhadas)</span>${pauta(ev,{clave:"sol",fl,titulo:a+" na partitura",larg:40})}</div>`}
+function temTab(txt){const L=limpaTxt(txt||"").split("\n");let c=0;for(const l of L){if(TABL.test(l)){if(++c>=3)return true}else c=0}return false}
 function renderCifra(txt,d,flat){
   const L=limpaTxt(txt).split("\n");let html="";const SEC=new Map(secoesDe(txt).map((x,k)=>[x.i,k])),SL=soLetra();
   for(let i=0;i<L.length;i++){
@@ -221,7 +267,9 @@ function renderCifra(txt,d,flat){
     if(TABL.test(L[i])){let j=i;while(j<L.length&&TABL.test(L[j]))j++;
       if(j-i>=3&&SL){i=j-1;continue}
       if(j-i>=3){const bloco=transpTab(L.slice(i,j).map(x=>x.replace(/\s+$/,"")),d);
-        html+=`<span class="tab"><span class="tabl">Tablatura${d?` · ${d>0?"+":""}${(((d%12)+12)%12>6?(((d%12)+12)%12)-12:((d%12)+12)%12)} casa(s)`:""}</span>${bloco.map(b=>esc(b).replace(/(\d+)/g,'<b>$1</b>')).join("\n")}</span>`;
+        if(pref.verTab!==false)html+=`<span class="tab"><span class="tabl">Tablatura${d?` · ${d>0?"+":""}${(((d%12)+12)%12>6?(((d%12)+12)%12)-12:((d%12)+12)%12)} casa(s)`:""}</span>${bloco.map(b=>esc(b).replace(/(\d+)/g,'<b>$1</b>')).join("\n")}</span>`;
+        if(pref.verPart)html+=pautaTab(bloco,flat);
+        if(pref.verTab===false&&!pref.verPart)html+=`<span class="tabx">· tablatura escondida ·</span>`;
         i=j-1;continue}}
     const l=L[i];
     if(SL&&linhaDeAcordes(l)){const r=/\[[^\]]+\]/.exec(l);if(r)html+=esc(r[0])+"\n";
@@ -341,7 +389,7 @@ const LS="caderno-cifras-v1";
 let local={};try{local=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
 const OFFLINE=!!window.CIFRAS_EMBUTIDAS;
 let cifras={...(window.CIFRAS_EMBUTIDAS||{}),...local}; // id -> {texto,tom}
-let pref={fs:19,vel:25,desl:{},inst:"violao",alt:{},verAc:false,capo:0,simp:false,seguir:true,conduzir:false,papel:"tudo",fsP:28,faixa:{},ext:null};if(window.PREF_EMBUTIDA)Object.assign(pref,window.PREF_EMBUTIDA);try{Object.assign(pref,JSON.parse(localStorage.getItem(LS+"-pref")||"{}"))}catch(e){}
+let pref={fs:19,vel:25,desl:{},inst:"violao",alt:{},verAc:false,capo:0,simp:false,seguir:true,conduzir:false,papel:"tudo",fsP:28,faixa:{},ext:null,verTab:true,verPart:false};if(window.PREF_EMBUTIDA)Object.assign(pref,window.PREF_EMBUTIDA);try{Object.assign(pref,JSON.parse(localStorage.getItem(LS+"-pref")||"{}"))}catch(e){}
 const salvaPref=()=>{try{localStorage.setItem(LS+"-pref",JSON.stringify(pref))}catch(e){}};
 let dl=null,db=null,podeGravar=true,conectado=false,editando=false,filtro="",vivo=null,ultVivo="",reord=false,soFalta=false,palco=false,arrastando=false,SECS=[];
 try{aplicaOrdem(window.ORDEM_EMBUTIDA||JSON.parse(localStorage.getItem(LS+"-ordem")||"null"))}catch(e){}
@@ -493,6 +541,8 @@ function telaMusica(k){
   app.querySelectorAll("[data-ens]").forEach(b=>b.onclick=()=>{const v=b.dataset.ens===ensDe(m.id)?"":b.dataset.ens;mudaCampo(k,{ensaio:v},v?"Ensaio: "+ENS[v][1]:"Marcação de ensaio tirada");telaMusica(k)});
   on("bNota",()=>{const v=document.getElementById("nota").value.trim().slice(0,1000);document.getElementById("nota").blur();mudaCampo(k,{nota:v},v?"Recado salvo":"Recado apagado");telaMusica(k)});
   // achar o tom pela voz
+  on("bTab",()=>{pref.verTab=pref.verTab===false;salvaPref();toast(pref.verTab?"Tablatura aparecendo":"Tablatura escondida");telaMusica(k)});
+  on("bPart",()=>{pref.verPart=!pref.verPart;salvaPref();toast(pref.verPart?"Partitura ligada: nas tablaturas e na janela do acorde":"Partitura desligada");telaMusica(k)});
   on("bVoz",()=>{pref.verVoz=!pref.verVoz;salvaPref();if(!pref.verVoz)paraMic(false);telaMusica(k)});
   on("vCad",()=>{const K=tomSoa(k);if(K)cadencia(K)});
   on("vBase",()=>{const K=tomSoa(k);if(!K)return;const c2=ac();tom1(48+K.pc,c2.currentTime+.05,2,.2);tom1(60+K.pc,c2.currentTime+.05,2,.12)});
@@ -639,7 +689,7 @@ function diagBotao(a){const ins=instAtual();
   if(ins==="baixo"){const n=notasAc(a);return `<button class="bx" data-ac="${esc(a)}" data-n="1"><b class="tk">${esc(a)}</b><small>baixo: <b>${esc(n?n.baixo:"?")}</b>${n?" · "+n.nomes.map(esc).join(" "):""}</small></button>`}const fs=formas(a,ins);const n=fs.length;const i=n?(pref.alt[ins+"|"+a]||0)%n:0;
   return `<button data-ac="${esc(a)}" data-n="${Math.max(n,1)}" title="Toque para ver outra posição">${svgAcorde(esc(a),fs[i],ins)}${n>1?`<small>${i+1}/${n}</small>`:""}</button>`}
 function blocoAcordes(txt,d,flat,soa){
-  const bVoz=`<button id="bVoz" class="tg" aria-pressed="${!!pref.verVoz}">🎤 Achar meu tom</button>`,pVoz=pref.verVoz?blocoVoz():"";
+  const bVoz=(temTab(txt)?`<button id="bTab" class="tg" aria-pressed="${pref.verTab!==false}">🎸 Tablatura</button>`:"")+`<button id="bPart" class="tg" aria-pressed="${!!pref.verPart}">𝄞 Partitura</button><button id="bVoz" class="tg" aria-pressed="${!!pref.verVoz}">🎤 Achar meu tom</button>`,pVoz=pref.verVoz?blocoVoz():"";
   const lista=acordesDaCifra(txt,d,flat);if(!lista.length||soLetra())return `<div class="acbar">${bVoz}</div>`+pVoz;
   const capo=pref.capo||0;
   let h=`<div class="acbar"><button id="bVerAc" aria-expanded="${pref.verAc}">🎸 ${pref.verAc?"Esconder acordes":`Ver acordes (${lista.length})`}</button>
@@ -763,7 +813,7 @@ function harmonia(a){
   return h+`</div>`}
 function abrePop(a){const pop=document.getElementById("pop");if(!a){pop.hidden=true;pop.dataset.ac="";return}
   const bx=instAtual()==="baixo",na=bx&&notasAc(a);
-  pop.dataset.ac=a;pop.hidden=false;pop.innerHTML=`<div class="popin" role="dialog" aria-label="Acorde ${esc(a)}"><div class="poptop">${bx?"":`<div class="acs">${diagBotao(a)}</div>`}<div>${segInst()}<p class="lbl">${bx?`Baixo de <b class="tk">${esc(a)}</b>: toque o <b>${esc(na?na.baixo:"?")}</b>`:"Toque no desenho para outra posição."}</p><button id="popX" aria-label="Fechar">Fechar ✕</button></div></div>${bx&&na?braco(na.ch.bass,na.ints.map(i=>((na.ch.root+i-na.ch.bass)%12+12)%12),na.ints.map(i=>((na.ch.root+i-na.ch.bass)%12+12)%12),"baixo",ctxH&&ctxH.key,"Notas de "+a)+`<p class="leg"><i>●</i> dourado = nota do baixo (${esc(na.baixo)}) · <u>●</u> branco = outras notas do acorde</p>`:""}${harmonia(a)}</div>`;
+  pop.dataset.ac=a;pop.hidden=false;pop.innerHTML=`<div class="popin" role="dialog" aria-label="Acorde ${esc(a)}"><div class="poptop">${bx?"":`<div class="acs">${diagBotao(a)}</div>`}<div>${segInst()}<p class="lbl">${bx?`Baixo de <b class="tk">${esc(a)}</b>: toque o <b>${esc(na?na.baixo:"?")}</b>`:"Toque no desenho para outra posição."}</p><button id="popX" aria-label="Fechar">Fechar ✕</button></div></div>${bx&&na?braco(na.ch.bass,na.ints.map(i=>((na.ch.root+i-na.ch.bass)%12+12)%12),na.ints.map(i=>((na.ch.root+i-na.ch.bass)%12+12)%12),"baixo",ctxH&&ctxH.key,"Notas de "+a)+`<p class="leg"><i>●</i> dourado = nota do baixo (${esc(na.baixo)}) · <u>●</u> branco = outras notas do acorde</p>`:""}${pref.verPart?pautaAcorde(a):""}${harmonia(a)}</div>`;
   pop.querySelectorAll("[data-inst]").forEach(b=>b.onclick=()=>{pref.inst=b.dataset.inst;salvaPref();abrePop(a);const k=idxAtual();if(k>=0&&(pref.verAc||pref.verEsc))telaMusica(k)});
   const pa=pop.querySelector(".acs [data-ac]");if(pa)pa.onclick=()=>{const ins=instAtual(),key=ins+"|"+a,n=formas(a,ins).length||1;pref.alt[key]=((pref.alt[key]||0)+1)%n;salvaPref();abrePop(a)};
   document.getElementById("popX").onclick=()=>abrePop(null);
