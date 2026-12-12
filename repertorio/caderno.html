@@ -160,8 +160,8 @@ const vozM=m=>{const c=CAT[m.id];if(c&&c.voz==="-")return "";return (c&&c.voz)||
 const vozTag=m=>vozM(m)?` <small class="voz">(${esc(vozM(m))})</small>`:"";
 function montaCat(cat){CAT={};for(const id in CAT0)CAT[id]={...CAT0[id]};
   if(cat&&typeof cat==="object")for(const id in cat){const c=cat[id];if(!c||typeof c!=="object"||typeof c.t!=="string"||!c.t.trim()||!/^[a-z0-9-]{1,80}$/.test(id))continue;const v=CAT[id]||{b:"",k:"",art:"",voz:""};
-    CAT[id]={...v,t:c.t.trim().slice(0,80),k:typeof c.k==="string"?c.k.slice(0,6):v.k,art:typeof c.art==="string"?c.art.trim().slice(0,60):v.art,voz:typeof c.voz==="string"?c.voz.slice(0,30):"",x:!!c.x}}}
-function catNuvem(){const o={};for(const id in CAT){const c=CAT[id];o[id]={t:c.t,k:c.k||"",art:c.art||"",voz:c.voz||""};if(c.x)o[id].x=true}return o}
+    CAT[id]={...v,t:c.t.trim().slice(0,80),k:typeof c.k==="string"?c.k.slice(0,6):v.k,art:typeof c.art==="string"?c.art.trim().slice(0,60):v.art,voz:typeof c.voz==="string"?c.voz.slice(0,30):"",can:typeof c.can==="string"?c.can.slice(0,60):"",x:!!c.x}}}
+function catNuvem(){const o={};for(const id in CAT){const c=CAT[id];o[id]={t:c.t,k:c.k||"",art:c.art||"",voz:c.voz||""};if(c.can)o[id].can=c.can;if(c.x)o[id].x=true}return o}
 const ORD0=BLOCOS.map(([b,ms])=>({nome:b,ids:ms.map(([t,k,id])=>id||slug(t))}));
 let ORD=ORD0;
 function aplicaOrdem(o,cat){montaCat(cat);
@@ -653,17 +653,40 @@ function formulario(tit,campos,okTxt,ok){document.querySelector(".conf")?.remove
   o.querySelector("form").onsubmit=e=>{e.preventDefault();const v={};campos.forEach(c=>v[c.nome]=(o.querySelector(`[name="${c.nome}"]`).value||"").trim());
     const r=ok(v);if(typeof r==="string"){const er=o.querySelector(".ferr");er.textContent=r;er.hidden=false;return}fecha()};
   document.addEventListener("keydown",tecla,true);document.body.appendChild(o);const f=o.querySelector("input,select");if(f){f.focus();if(f.select)f.select()}}
-const campoVoz=v=>({nome:"voz",label:"Voz do cantor",valor:v,opcoes:[["","Automática (pelo artista)"],...VOZES.map(x=>[x,x]),["-","não mostrar"]]});
+const campoVoz=v=>({nome:"voz",label:"Voz do cantor",valor:v,opcoes:[["","Automática (o Claude sugere)"],...(v&&v!=="-"&&!VOZES.includes(v)?[[v,v+" (sugestão a conferir)"]]:[]),...VOZES.map(x=>[x,x]),["-","não mostrar"]]});
+let sampleP=null;const amostra=()=>sampleP||(sampleP=(window.claude?.use?window.claude.use("sample"):Promise.resolve(null)).catch(()=>null));
+const semVoz=id=>{const c=CAT[id];return c&&!c.x&&c.art&&!c.voz&&!vozDe(c.art)};
+let buscandoVoz=false;
+async function buscaVozes(ids,manual){ids=ids.filter(id=>CAT[id]&&CAT[id].art);if(!lider()||!ids.length||buscandoVoz)return;
+  const s=await amostra();if(!s){if(manual)toast("Não consegui consultar o Claude agora");return}
+  buscandoVoz=true;toast(ids.length>1?`Buscando a voz de ${ids.length} músicas…`:`Buscando a voz do cantor de “${CAT[ids[0]].t}”…`);
+  const lista=ids.map(id=>({id,musica:CAT[id].t,artista:CAT[id].art}));
+  const pedido=`Você ajuda um cantor de pagode e samba do Brasil a escolher o tom das músicas.
+Para cada música da lista, diga quem é o cantor ou cantora principal da gravação mais conhecida desse artista ou grupo e a classificação vocal mais provável dessa pessoa.
+Use exatamente uma destas classificações: tenor, barítono, baixo-barítono, baixo, contralto, mezzo-soprano, soprano, vozes variadas (use esta para grupo em que cada música é puxada por um cantor diferente), desconhecida (se não souber quem canta).
+Em "certeza" use alta, media ou baixa.
+Responda só com JSON, sem texto fora dele, neste formato: {"itens":[{"id":"o mesmo id recebido","cantor":"nome do cantor","voz":"tenor","certeza":"alta"}]}
+Lista: ${JSON.stringify(lista)}`;
+  let r;try{r=await s.json(pedido,{modelTier:"default"})}catch(e){buscandoVoz=false;
+    toast(e?.code==="not_granted"?"O caderno não tem permissão para consultar o Claude":e?.code==="rate_limited"?"Muitas consultas seguidas. Tente de novo daqui a pouco":"Não consegui buscar a voz agora");return}
+  buscandoVoz=false;const itens=Array.isArray(r?.itens)?r.itens:[];const feitas=[],faltou=[];
+  for(const it of itens){const id=typeof it?.id==="string"?it.id:"";if(!ids.includes(id)||!CAT[id])continue;const v=String(it.voz||"").toLowerCase().trim();
+    if(!VOZES.includes(v)){faltou.push(CAT[id].t);continue}
+    CAT[id].voz=v+(it.certeza==="baixa"?"?":"");CAT[id].can=typeof it.cantor==="string"?it.cantor.slice(0,60):"";feitas.push(id)}
+  ids.forEach(id=>{if(!feitas.includes(id)&&!faltou.includes(CAT[id].t))faltou.push(CAT[id].t)});
+  if(!feitas.length){toast(`Não achei a voz de ${faltou.length>1?faltou.length+" músicas":"“"+faltou[0]+"”"}. Dá para escolher no ✎`);return}
+  const um=CAT[feitas[0]];
+  mudaOrdem(copiaOrd(),feitas.length>1?`Voz preenchida em ${feitas.length} músicas${faltou.length?` (faltou ${faltou.length})`:""}`:`Voz sugerida: ${um.can?um.can+", ":""}${um.voz.replace("?"," (a conferir)")}`)}
 function editaMus(id){const c=CAT[id];if(!c)return;
   formulario("Editar música",[{nome:"t",label:"Nome da música",valor:c.t},{nome:"art",label:"Artista ou grupo",valor:c.art,max:60,lista:artistas()},campoVoz(c.voz)],"Salvar",v=>{
     if(!v.t)return "Escreva o nome da música";if(nomeUsado(v.t,id))return "Já existe uma música com esse nome";
-    Object.assign(CAT[id],{t:v.t,art:v.art,voz:v.voz});mudaOrdem(copiaOrd(),"Música atualizada")})}
+    const old={art:c.art,voz:c.voz,can:c.can};Object.assign(CAT[id],{t:v.t,art:v.art,voz:v.voz});if(v.art!==old.art&&v.voz===old.voz&&old.can){CAT[id].voz="";CAT[id].can=""}if(!CAT[id].voz)CAT[id].can="";mudaOrdem(copiaOrd(),"Música atualizada");if(semVoz(id))setTimeout(()=>buscaVozes([id]),1500)})}
 function novaMus(bi){if(!ORD.length)return;
   formulario("Incluir música",[{nome:"t",label:"Nome da música",valor:""},{nome:"art",label:"Artista ou grupo",valor:"",max:60,lista:artistas()},campoVoz(""),{nome:"b",label:"Bloco",valor:String(bi??ORD.length-1),opcoes:ORD.map((B,i)=>[String(i),B.nome])}],"Incluir",v=>{
     if(!v.t)return "Escreva o nome da música";if(nomeUsado(v.t))return "Essa música já está no repertório";
     let base=(slug(v.t)||"musica").slice(0,70),id=base,n=2;while(CAT[id])id=base+"-"+n++;
     CAT[id]={t:v.t,k:"",b:"",art:v.art,voz:v.voz};const novo=copiaOrd(),b=Math.min(+v.b||0,novo.length-1);novo[b].ids.push(id);
-    mudaOrdem(novo,`“${v.t}” incluída em ${novo[b].nome}. Abra a música para colar a cifra`)})}
+    mudaOrdem(novo,`“${v.t}” incluída em ${novo[b].nome}. Abra a música para colar a cifra`);if(semVoz(id))setTimeout(()=>buscaVozes([id]),1500)})}
 function excluiMus(id){const c=CAT[id];if(!c)return;
   confirma(`Excluir “${c.t}” do repertório? Ela vai para “Músicas excluídas”, no fim desta tela, e dá para trazer de volta quando quiser.`,"Sim, excluir",()=>{
     c.x=true;mudaOrdem(copiaOrd().map(B=>({nome:B.nome,ids:B.ids.filter(x=>x!==id)})),`“${c.t}” excluída`)})}
@@ -684,9 +707,9 @@ function tomId(id){const c=cifras[id];const b=tomInfo(c?.tom||(c?.texto&&primeir
 const rtom=id=>{const t=tomId(id);return `<span class="rtom${t?"":" sem"}" title="Tom">${t?esc(t):"–"}</span>`};
 function telaReord(){nav.hidden=true;
   let h=`<h1>Organizar repertório</h1><p class="sub">Arraste pelo ☰ ou use as setas para mudar a ordem. O quadradinho dourado é o tom salvo de cada música. ✎ muda nome, artista e voz. 🗑 exclui. Cada mudança já vale para toda a banda.</p>
-   <div class="row" style="margin-bottom:8px"><button class="pri" id="bFimR">✓ Concluir</button><button id="bNovaM">＋ Incluir música</button><button id="bNovoB">＋ Novo bloco</button></div>`;
+   <div class="row" style="margin-bottom:8px"><button class="pri" id="bFimR">✓ Concluir</button><button id="bNovaM">＋ Incluir música</button><button id="bNovoB">＋ Novo bloco</button>${Object.keys(CAT).some(semVoz)?`<button id="bVozes">🎤 Buscar vozes que faltam</button>`:""}</div>`;
   ORD.forEach((B,bi)=>{h+=`<div class="bh rb"><span>${esc(B.nome)}</span><span><button data-bn="${bi}" aria-label="Renomear o bloco ${esc(B.nome)}">✎</button><button data-bx="${bi}" aria-label="Excluir o bloco ${esc(B.nome)}">🗑</button><button data-bm="${bi}" data-d="-1" aria-label="Subir o bloco ${esc(B.nome)}" ${bi?"":"disabled"}>↑</button><button data-bm="${bi}" data-d="1" aria-label="Descer o bloco ${esc(B.nome)}" ${bi<ORD.length-1?"":"disabled"}>↓</button></span></div>
-   <div class="rlist" data-b="${bi}" style="min-height:10px">`+B.ids.map(id=>`<div class="rr" data-id="${esc(id)}"><span class="hd" title="Arraste para mudar de lugar">☰</span><span class="rt">${rtom(id)}<span>${esc(CAT[id].t)}${CAT[id].art?`<small>${esc(CAT[id].art)}</small>`:""}</span></span><button data-mv="${esc(id)}" data-d="-1" aria-label="Subir ${esc(CAT[id].t)}">↑</button><button data-mv="${esc(id)}" data-d="1" aria-label="Descer ${esc(CAT[id].t)}">↓</button><button data-me="${esc(id)}" aria-label="Editar ${esc(CAT[id].t)}">✎</button><button data-mx="${esc(id)}" aria-label="Excluir ${esc(CAT[id].t)}">🗑</button></div>`).join("")+`</div><button class="rnova" data-na="${bi}">＋ Incluir música em ${esc(B.nome)}</button>`});
+   <div class="rlist" data-b="${bi}" style="min-height:10px">`+B.ids.map(id=>`<div class="rr" data-id="${esc(id)}"><span class="hd" title="Arraste para mudar de lugar">☰</span><span class="rt">${rtom(id)}<span>${esc(CAT[id].t)}${CAT[id].art?`<small>${esc(CAT[id].art)}${vozM({id})?` · ${CAT[id].can?esc(CAT[id].can)+", ":""}${esc(vozM({id}).replace("?"," (a conferir)"))}`:""}</small>`:""}</span></span><button data-mv="${esc(id)}" data-d="-1" aria-label="Subir ${esc(CAT[id].t)}">↑</button><button data-mv="${esc(id)}" data-d="1" aria-label="Descer ${esc(CAT[id].t)}">↓</button><button data-me="${esc(id)}" aria-label="Editar ${esc(CAT[id].t)}">✎</button><button data-mx="${esc(id)}" aria-label="Excluir ${esc(CAT[id].t)}">🗑</button></div>`).join("")+`</div><button class="rnova" data-na="${bi}">＋ Incluir música em ${esc(B.nome)}</button>`});
   const exc=Object.keys(CAT).filter(id=>CAT[id].x);
   if(exc.length)h+=`<div class="bh"><span>Músicas excluídas</span><small>${exc.length}</small></div><p class="lbl">Não aparecem para a banda. Toque em ↩ para trazer de volta.</p>`+exc.map(id=>`<div class="rr rx"><span></span><span class="rt">${rtom(id)}<span>${esc(CAT[id].t)}${CAT[id].art?`<small>${esc(CAT[id].art)}</small>`:""}</span></span><button data-rs="${esc(id)}" aria-label="Trazer de volta ${esc(CAT[id].t)}">↩ Trazer de volta</button></div>`).join("");
   h+=`<div class="row" style="margin-top:18px"><button id="bResetR">Voltar à ordem original</button></div>`;
@@ -700,7 +723,7 @@ function telaReord(){nav.hidden=true;
   app.querySelectorAll("[data-na]").forEach(b=>b.onclick=()=>novaMus(+b.dataset.na));
   app.querySelectorAll("[data-bn]").forEach(b=>b.onclick=()=>nomeBloco(+b.dataset.bn));
   app.querySelectorAll("[data-bx]").forEach(b=>b.onclick=()=>excluiBloco(+b.dataset.bx));
-  document.getElementById("bNovaM").onclick=()=>novaMus();document.getElementById("bNovoB").onclick=()=>nomeBloco(null);
+  document.getElementById("bNovaM").onclick=()=>novaMus();const bv=document.getElementById("bVozes");if(bv)bv.onclick=()=>buscaVozes(Object.keys(CAT).filter(semVoz).slice(0,40),true);document.getElementById("bNovoB").onclick=()=>nomeBloco(null);
   app.querySelectorAll("[data-bm]").forEach(b=>b.onclick=()=>{const i=+b.dataset.bm,j=i+ +b.dataset.d;if(j<0||j>=ORD.length)return;const novo=ORD.map(x=>({nome:x.nome,ids:[...x.ids]}));[novo[i],novo[j]]=[novo[j],novo[i]];mudaOrdem(novo)});
   app.querySelectorAll(".rr .hd").forEach(hd=>hd.onpointerdown=e=>{e.preventDefault();const row=hd.closest(".rr"),id=row.dataset.id;arrastando=true;row.classList.add("drag");let alvo=null,pos=null;
     const limpa=()=>app.querySelectorAll(".ant,.dep,.vaz").forEach(x=>x.classList.remove("ant","dep","vaz"));
