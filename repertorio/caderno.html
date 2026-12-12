@@ -37,6 +37,9 @@ input,textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:var
 .grp{display:flex;align-items:center;gap:4px;border:1px solid var(--ln);border-radius:12px;padding:2px}
 .grp button{border:none;background:none;min-width:44px;justify-content:center}
 .lbl{font-size:13px;color:var(--cz)}
+.rr .rt{min-width:0;overflow-wrap:anywhere}.rr .rt small{display:block;font-size:12px;color:var(--cz)}.rr.rx{grid-template-columns:0 1fr auto;opacity:.85}
+.rnova{margin:6px 0 4px;font-size:14px;min-height:36px;border-style:dashed}.rb>span:last-child{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.ftit{display:block;font-size:18px;margin-bottom:10px}.fcampo{display:block;font-size:14px;color:var(--cz);margin-bottom:10px}.fcampo input,.fcampo select{display:block;width:100%;margin-top:4px;font-size:16px}.ferr{color:#ff8a7a;margin:0 0 10px;font-size:14px}
 .conf{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}.confin{background:var(--card);border:1px solid var(--ouro);border-radius:14px;padding:16px 18px;max-width:420px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.5)}.confin p{margin:0 0 14px;font-size:16px;line-height:1.45}.confin .row{gap:10px}
 .voz{font-size:.78em;opacity:.8;font-style:italic}
 pre.cifra{font:var(--fs,19px)/1.45 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;margin:18px 0;overflow-x:auto}
@@ -73,7 +76,7 @@ pre.cifra .c{color:var(--ouro);font-weight:700}
 .eb{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle;white-space:nowrap}
 .eb.pronta{background:#2f6b3a;color:#fff}.eb.quase{background:var(--ouro);color:var(--bg)}.eb.nova{background:#7a1f1b;color:#fff}
 .rb{align-items:center}.rb button,.rr button{min-height:36px;min-width:40px;padding:2px 8px;justify-content:center}
-.rr{display:grid;grid-template-columns:34px 1fr auto auto;gap:6px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--ln);background:var(--bg)}
+.rr{display:grid;grid-template-columns:30px 1fr auto auto auto auto;gap:6px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--ln);background:var(--bg)}
 .rr .hd{cursor:grab;touch-action:none;font-size:20px;color:var(--cz);text-align:center;padding:6px 0;user-select:none}
 .rr.drag{opacity:.45}.rr.ant{box-shadow:inset 0 3px 0 var(--ouro)}.rr.dep{box-shadow:inset 0 -3px 0 var(--ouro)}.rlist.vaz{min-height:40px;box-shadow:inset 0 0 0 2px var(--ouro);border-radius:8px}
 body.palco .nav,body.palco #toast{display:none}
@@ -148,15 +151,24 @@ const VOZ={"Katinguelê":"tenor","Art Popular":"tenor","Exaltasamba":"tenor","To
 const vozDe=a=>VOZ[a]||"";
 const slug=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const MUS=[];BLOCOS.forEach(([b,ms])=>ms.forEach(([t,k,id])=>MUS.push({b,t,k,id:id||slug(t)})));
+const VOZES=["tenor","barítono","baixo-barítono","baixo","contralto","mezzo-soprano","soprano","vozes variadas"];
 // catálogo fixo das músicas; a ordem (blocos e posições) pode ser mudada pelo dono e fica na nuvem
-const CAT={};BLOCOS.forEach(([b,ms])=>ms.forEach(([t,k,id])=>{CAT[id||slug(t)]={t,k,b}}));
+const CAT0={};BLOCOS.forEach(([b,ms])=>ms.forEach(([t,k,id])=>{CAT0[id||slug(t)]={t,k,b,art:ARTISTA[t]||"",voz:""}}));
+let CAT={};for(const id in CAT0)CAT[id]={...CAT0[id]};
+const artDe=m=>(CAT[m.id]&&CAT[m.id].art)||"";
+const vozM=m=>{const c=CAT[m.id];if(c&&c.voz==="-")return "";return (c&&c.voz)||vozDe(artDe(m))};
+const vozTag=m=>vozM(m)?` <small class="voz">(${esc(vozM(m))})</small>`:"";
+function montaCat(cat){CAT={};for(const id in CAT0)CAT[id]={...CAT0[id]};
+  if(cat&&typeof cat==="object")for(const id in cat){const c=cat[id];if(!c||typeof c!=="object"||typeof c.t!=="string"||!c.t.trim()||!/^[a-z0-9-]{1,80}$/.test(id))continue;const v=CAT[id]||{b:"",k:"",art:"",voz:""};
+    CAT[id]={...v,t:c.t.trim().slice(0,80),k:typeof c.k==="string"?c.k.slice(0,6):v.k,art:typeof c.art==="string"?c.art.trim().slice(0,60):v.art,voz:typeof c.voz==="string"?c.voz.slice(0,30):"",x:!!c.x}}}
+function catNuvem(){const o={};for(const id in CAT){const c=CAT[id];o[id]={t:c.t,k:c.k||"",art:c.art||"",voz:c.voz||""};if(c.x)o[id].x=true}return o}
 const ORD0=BLOCOS.map(([b,ms])=>({nome:b,ids:ms.map(([t,k,id])=>id||slug(t))}));
 let ORD=ORD0;
-function aplicaOrdem(o){
-  let ok=Array.isArray(o)?o.filter(x=>x&&typeof x.nome==="string"&&Array.isArray(x.ids)).map(x=>({nome:x.nome.slice(0,40),ids:x.ids.filter(id=>typeof id==="string"&&CAT[id])})):[];
-  if(!ok.length)ok=ORD0.map(x=>({nome:x.nome,ids:[...x.ids]}));
+function aplicaOrdem(o,cat){montaCat(cat);
+  let ok=Array.isArray(o)?o.filter(x=>x&&typeof x.nome==="string"&&Array.isArray(x.ids)).map(x=>({nome:x.nome.slice(0,40),ids:x.ids.filter(id=>typeof id==="string"&&CAT[id]&&!CAT[id].x)})):[];
+  if(!ok.length)ok=ORD0.map(x=>({nome:x.nome,ids:x.ids.filter(id=>!CAT[id].x)}));
   const vist=new Set();ok.forEach(x=>x.ids=x.ids.filter(id=>!vist.has(id)&&!!vist.add(id)));
-  for(const id in CAT)if(!vist.has(id)){(ok.find(x=>x.nome===CAT[id].b)||ok[ok.length-1]).ids.push(id)}
+  for(const id in CAT)if(!vist.has(id)&&!CAT[id].x){(ok.find(x=>x.nome===CAT[id].b)||ok[ok.length-1]).ids.push(id)}
   ORD=ok;BLOCOS.length=0;ok.forEach(x=>BLOCOS.push([x.nome,x.ids.map(id=>[CAT[id].t,CAT[id].k,id])]));
   MUS.length=0;BLOCOS.forEach(([b,ms])=>ms.forEach(([t,k,id])=>MUS.push({b,t,k,id})));
 }
@@ -402,7 +414,8 @@ let cifras={...(window.CIFRAS_EMBUTIDAS||{}),...local}; // id -> {texto,tom}
 let pref={fs:19,vel:25,desl:{},inst:"violao",alt:{},verAc:false,capo:0,simp:false,seguir:true,conduzir:false,papel:"tudo",fsP:28,faixa:{},ext:null,verTab:true,verPart:false};if(window.PREF_EMBUTIDA)Object.assign(pref,window.PREF_EMBUTIDA);try{Object.assign(pref,JSON.parse(localStorage.getItem(LS+"-pref")||"{}"))}catch(e){}
 const salvaPref=()=>{try{localStorage.setItem(LS+"-pref",JSON.stringify(pref))}catch(e){}};
 let dl=null,db=null,podeGravar=true,conectado=false,editando=false,filtro="",vivo=null,ultVivo="",reord=false,soFalta=false,palco=false,arrastando=false,SECS=[];
-try{aplicaOrdem(window.ORDEM_EMBUTIDA||JSON.parse(localStorage.getItem(LS+"-ordem")||"null"))}catch(e){}
+function guardaOrd(){try{localStorage.setItem(LS+"-ordem",JSON.stringify(ORD));localStorage.setItem(LS+"-cat",JSON.stringify(catNuvem()))}catch(e){}}
+try{aplicaOrdem(window.ORDEM_EMBUTIDA||JSON.parse(localStorage.getItem(LS+"-ordem")||"null"),window.CAT_EMBUTIDO||JSON.parse(localStorage.getItem(LS+"-cat")||"null"))}catch(e){}
 const app=document.getElementById("app"),nav=document.getElementById("nav");
 function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)}
 const limpo=o=>JSON.parse(JSON.stringify(o));
@@ -431,6 +444,7 @@ function ligaPapel(raiz){const s=raiz.querySelector("#sPapel");if(!s)return;s.on
   salvaPref();toast(v==="voz"?"Mostrando só a letra":v==="baixo"?"Mostrando as notas do baixo":"Pronto");rota(false)}}
 // ---------- banda ao vivo ----------
 const lider=()=>!!(db&&podeGravar&&!OFFLINE);
+const cantor=()=>!OFFLINE&&(db?podeGravar:true);
 function anunciar(k){if(!lider()||!pref.conduzir||k<0)return;const id=MUS[k].id;if(id===ultVivo)return;ultVivo=id;
   db.doc("live/estado").set({ativo:true,id,ts:Date.now()}).catch(()=>toast("Não consegui avisar a banda"))}
 function conduzir(on){pref.conduzir=on;salvaPref();ultVivo="";
@@ -466,7 +480,7 @@ function telaIndice(){
      return `<p class="sub">🎯 Ensaio: <b style="color:var(--ink)">${c.pronta}</b> prontas · ${c.quase} quase · ${c.nova} falta ensaiar${c.sem?` · ${c.sem} sem marcação`:""}
      <button id="bFalta" class="tg" aria-pressed="${soFalta}" style="min-height:34px;padding:2px 12px;font-size:13px;margin-left:4px">${soFalta?"✓ Só o que falta":"Ver só o que falta"}</button></p>`})()}
   <div class="row" style="margin-bottom:10px">${selPapel()}</div>
-  <div class="row" style="margin-bottom:12px">${botaoBanda()}${lider()?`<button id="bReord">↕ Reordenar</button>`:""}${dl||OFFLINE?`<button id="bCartaz">🖼 Baixar cartaz</button>`:""}${dl&&!OFFLINE?`<button id="bOff">⬇ Baixar para usar sem internet</button>`:""}${dl?`<button id="bSongbook">🖨 Songbook para imprimir</button>`:""}</div>
+  <div class="row" style="margin-bottom:12px">${botaoBanda()}${lider()?`<button id="bReord">✏️ Organizar repertório</button>`:""}${dl||OFFLINE?`<button id="bCartaz">🖼 Baixar cartaz</button>`:""}${dl&&!OFFLINE?`<button id="bOff">⬇ Baixar para usar sem internet</button>`:""}${dl?`<button id="bSongbook">🖨 Songbook para imprimir</button>`:""}</div>
   <input class="busca" id="busca" type="search" placeholder="Buscar música…" value="${esc(filtro)}" aria-label="Buscar música">`;
   let i=0;const f=slug(filtro);
   for(const [b,ms] of BLOCOS){
@@ -483,16 +497,16 @@ function telaIndice(){
   const bs=document.getElementById("busca");bs.oninput=()=>{filtro=bs.value;const p=bs.selectionStart;telaIndice();const n=document.getElementById("busca");n.focus();n.setSelectionRange(p,p)};
 }
 const ytOk=u=>/^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//.test(u||"");
-function linkYT(m){const v=cifras[m.id]?.video;return ytOk(v)?v:"https://www.youtube.com/results?search_query="+encodeURIComponent(m.t+" "+(ARTISTA[m.t]||"")+" samba")}
+function linkYT(m){const v=cifras[m.id]?.video;return ytOk(v)?v:"https://www.youtube.com/results?search_query="+encodeURIComponent(m.t+" "+artDe(m)+" samba")}
 function tomBase(k){const m=MUS[k],c=cifras[m.id];return c?.tom||(c?.texto&&primeiroAcorde(c.texto))||m.k||""}
-const deslDe=id=>{const c=cifras[id];if(!lider()&&(db||OFFLINE))return c&&typeof c.desl==="number"?c.desl:0;if(c&&typeof c.desl==="number")return c.desl;return pref.desl[id]||0};
+const deslDe=id=>{const c=cifras[id];if(!cantor())return c&&typeof c.desl==="number"?c.desl:0;if(c&&typeof c.desl==="number")return c.desl;return pref.desl[id]||0};
 let deslTimer={};
 function confirma(msg,okTxt,ok){document.querySelector(".conf")?.remove();const o=document.createElement("div");o.className="conf";
   o.innerHTML=`<div class="confin" role="alertdialog" aria-modal="true" aria-label="Confirmação"><p>${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="nao">Não</button><button class="pri sim">${esc(okTxt)}</button></div></div>`;
   const fecha=()=>{o.remove();document.removeEventListener("keydown",tecla,true)},tecla=e=>{if(e.key==="Escape"){e.stopPropagation();fecha()}};
   o.addEventListener("click",e=>{e.stopPropagation();if(e.target===o)fecha()});o.querySelector(".nao").onclick=fecha;o.querySelector(".sim").onclick=()=>{fecha();ok()};
   document.addEventListener("keydown",tecla,true);document.body.appendChild(o);o.querySelector(".nao").focus()}
-function mudaDesl(k,nd){if(!lider()&&(db||OFFLINE)){toast("Só o cantor muda o tom");return}const id=MUS[k].id,c=cifras[id];
+function mudaDesl(k,nd){if(!cantor()){toast("Só o cantor muda o tom");return}const id=MUS[k].id,c=cifras[id];
   if(db&&podeGravar&&c?.texto){c.desl=nd;try{localStorage.setItem(LS,JSON.stringify(cifras))}catch(e){}
     clearTimeout(deslTimer[id]);deslTimer[id]=setTimeout(()=>db.doc("cifras/"+id).update({desl:nd}).catch(()=>toast("Tom salvo só neste aparelho")),700)}
   else{pref.desl[id]=nd;salvaPref()}
@@ -507,16 +521,16 @@ function telaMusica(k){
   SECS=c?.texto?secoesDe(c.texto):[];
   if(palco&&!editando){telaPalco(k,c,dv,flat);return}
   let html=`<div class="top"><div class="lbl">${String(k+1).padStart(2,"0")} de ${MUS.length} · ${m.b}</div>
-   <div class="ttl">${esc(m.t)}</div>${ARTISTA[m.t]?`<div class="lbl">${esc(ARTISTA[m.t])}${vozDe(ARTISTA[m.t])?` <small class="voz">(${esc(vozDe(ARTISTA[m.t]))})</small>`:""}</div>`:""}
+   <div class="ttl">${esc(m.t)}</div>${artDe(m)?`<div class="lbl">${esc(artDe(m))}${vozTag(m)}</div>`:""}
    <div class="row" style="margin:6px 0"><a class="btn yt" href="${esc(linkYT(m))}" target="_blank" rel="noopener"><span class="ytp">▶</span> ${ytOk(c?.video)?"Ouvir no YouTube":"Procurar no YouTube"}</a>
      ${podeGravar&&!OFFLINE?`<label class="dur">⏱ Tempo <input id="dur" inputmode="numeric" placeholder="3:40" value="${du?fmtDur(du):""}" aria-label="Duração da música em minutos e segundos"></label>`:du?`<span class="dur">⏱ ${fmtDur(du)}</span>`:""}</div>
    <div class="row">
-     <div class="grp" aria-label="Tom">${lider()?`<button id="tMenos" aria-label="Descer meio tom">−½</button>`:"Tom "}<span class="tom">${b?esc(tomExibido(k)):"–"}</span>${lider()?`<button id="tMais" aria-label="Subir meio tom">+½</button>`:""}</div>
+     <div class="grp" aria-label="Tom">${cantor()?`<button id="tMenos" aria-label="Descer meio tom">−½</button>`:"Tom "}<span class="tom">${b?esc(tomExibido(k)):"–"}</span>${cantor()?`<button id="tMais" aria-label="Subir meio tom">+½</button>`:""}</div>
      <div class="grp" aria-label="Tamanho da letra"><button id="fMenos" aria-label="Diminuir letra">A−</button><button id="fMais" aria-label="Aumentar letra">A+</button></div>
      <div class="grp" aria-label="Velocidade da rolagem"><button id="vMenos" aria-label="Rolar mais devagar">🐢</button><span class="lbl" id="vel">${pref.vel}</span><button id="vMais" aria-label="Rolar mais rápido">🐇</button></div>
-     ${podeGravar?`<button id="bEd">✎ ${c?.texto?"Editar":"Colar cifra"}</button>`:""}
+     ${podeGravar?`<button id="bEd">✎ ${c?.texto?"Editar":"Colar cifra"}</button>`:""}${lider()?`<button id="bNome">✎ Nome e artista</button>`:""}
    </div>
-   ${b?`<div class="lbl">${d?`Tom original da cifra: ${esc(nomeTom(b.pc,b.m))} · ${d>0?"+":""}${d} ${Math.abs(d)===1?"semitom":"semitons"}`:`Tom da cifra: ${esc(nomeTom(b.pc,b.m))} (original)`}${lider()?` <button id="tZero" style="min-height:32px;padding:2px 10px;font-size:13px">↺ voltar ao tom original</button>`:""}${m.k&&m.k!==nomeTom(b.pc+d,b.m)?` · no repertório: ${esc(m.k)}`:""}</div>`:""}
+   ${b?`<div class="lbl">${d?`Tom original da cifra: ${esc(nomeTom(b.pc,b.m))} · ${d>0?"+":""}${d} ${Math.abs(d)===1?"semitom":"semitons"}`:`Tom da cifra: ${esc(nomeTom(b.pc,b.m))} (original)`}${cantor()?` <button id="tZero" style="min-height:32px;padding:2px 10px;font-size:13px">↺ voltar ao tom original</button>`:""}${m.k&&m.k!==nomeTom(b.pc+d,b.m)?` · no repertório: ${esc(m.k)}`:""}</div>`:""}
    ${chips()}
   </div>`+extrasMusica(k,m,c);
   if(editando){
@@ -552,7 +566,7 @@ function telaMusica(k){
   const sc=document.getElementById("sCapo");if(sc)sc.onchange=()=>{pref.capo=+sc.value;salvaPref();telaMusica(k)};
   const di=document.getElementById("dur");if(di)di.onchange=()=>{const v=lerDur(di.value);if(v===null){toast("Use minutos:segundos, ex.: 3:40");di.value=du?fmtDur(du):"";return}if(v!==du)mudaDur(k,v)};
   atualizaBarra(k);ligaChips(app);ligaPapel(app);marcaPauta();
-  on("bPalco",entraPalco);on("bFolha",()=>baixarFolha([m.id]));
+  on("bPalco",entraPalco);on("bNome",()=>editaMus(m.id));on("bFolha",()=>baixarFolha([m.id]));
   app.querySelectorAll("[data-ens]").forEach(b=>b.onclick=()=>{const v=b.dataset.ens===ensDe(m.id)?"":b.dataset.ens;mudaCampo(k,{ensaio:v},v?"Ensaio: "+ENS[v][1]:"Marcação de ensaio tirada");telaMusica(k)});
   on("bNota",()=>{const v=document.getElementById("nota").value.trim().slice(0,1000);document.getElementById("nota").blur();mudaCampo(k,{nota:v},v?"Recado salvo":"Recado apagado");telaMusica(k)});
   // achar o tom pela voz
@@ -624,23 +638,67 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&palco)saiPalco()});
 // ---------- reordenar ----------
 function posDe(id){for(let b=0;b<ORD.length;b++){const p=ORD[b].ids.indexOf(id);if(p>=0)return [b,p]}return [0,0]}
 let ordTimer=null;
-function mudaOrdem(novo){aplicaOrdem(novo);try{localStorage.setItem(LS+"-ordem",JSON.stringify(ORD))}catch(e){}
-  if(lider()){clearTimeout(ordTimer);ordTimer=setTimeout(()=>db.doc("config/ordem").set({blocos:ORD}).then(()=>toast("Ordem salva")).catch(()=>toast("Não consegui salvar a ordem")),600)}
-  const y=scrollY;telaIndice();scrollTo(0,y)}
+let msgOrd="";
+function mudaOrdem(novo,msg){msgOrd=msg||"";aplicaOrdem(novo,catNuvem());guardaOrd();
+  if(lider()){clearTimeout(ordTimer);ordTimer=setTimeout(()=>db.doc("config/ordem").set({blocos:ORD,cat:catNuvem()}).then(()=>toast(msgOrd||"Ordem salva")).catch(()=>toast("Não consegui salvar a ordem")),600)}
+  const y=scrollY,k=idxAtual();if(k>=0&&!reord)telaMusica(k);else telaIndice();scrollTo(0,y)}
+const copiaOrd=()=>ORD.map(x=>({nome:x.nome,ids:[...x.ids]}));
+const artistas=()=>[...new Set(Object.values(CAT).map(c=>c.art).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt"));
+const nomeUsado=(t,menos)=>Object.entries(CAT).some(([id,c])=>id!==menos&&!c.x&&c.t.trim().toLowerCase()===t.trim().toLowerCase());
+function formulario(tit,campos,okTxt,ok){document.querySelector(".conf")?.remove();const o=document.createElement("div");o.className="conf";
+  o.innerHTML=`<form class="confin" role="dialog" aria-modal="true" aria-label="${esc(tit)}"><b class="ftit">${esc(tit)}</b>${campos.map((c,i)=>`<label class="fcampo">${esc(c.label)}${c.opcoes?`<select name="${c.nome}">${c.opcoes.map(([v,l])=>`<option value="${esc(v)}" ${v===(c.valor||"")?"selected":""}>${esc(l)}</option>`).join("")}</select>`:`<input name="${c.nome}" value="${esc(c.valor||"")}" maxlength="${c.max||80}" autocomplete="off" ${c.lista?`list="fdl${i}"`:""}>${c.lista?`<datalist id="fdl${i}">${c.lista.map(v=>`<option value="${esc(v)}">`).join("")}</datalist>`:""}`}</label>`).join("")}
+   <p class="ferr" hidden></p><div class="row" style="justify-content:flex-end"><button type="button" class="nao">Cancelar</button><button type="submit" class="pri sim">${esc(okTxt)}</button></div></form>`;
+  const fecha=()=>{o.remove();document.removeEventListener("keydown",tecla,true)},tecla=e=>{if(e.key==="Escape"){e.stopPropagation();fecha()}};
+  o.addEventListener("click",e=>{e.stopPropagation();if(e.target===o)fecha()});o.querySelector(".nao").onclick=fecha;
+  o.querySelector("form").onsubmit=e=>{e.preventDefault();const v={};campos.forEach(c=>v[c.nome]=(o.querySelector(`[name="${c.nome}"]`).value||"").trim());
+    const r=ok(v);if(typeof r==="string"){const er=o.querySelector(".ferr");er.textContent=r;er.hidden=false;return}fecha()};
+  document.addEventListener("keydown",tecla,true);document.body.appendChild(o);const f=o.querySelector("input,select");if(f){f.focus();if(f.select)f.select()}}
+const campoVoz=v=>({nome:"voz",label:"Voz do cantor",valor:v,opcoes:[["","Automática (pelo artista)"],...VOZES.map(x=>[x,x]),["-","não mostrar"]]});
+function editaMus(id){const c=CAT[id];if(!c)return;
+  formulario("Editar música",[{nome:"t",label:"Nome da música",valor:c.t},{nome:"art",label:"Artista ou grupo",valor:c.art,max:60,lista:artistas()},campoVoz(c.voz)],"Salvar",v=>{
+    if(!v.t)return "Escreva o nome da música";if(nomeUsado(v.t,id))return "Já existe uma música com esse nome";
+    Object.assign(CAT[id],{t:v.t,art:v.art,voz:v.voz});mudaOrdem(copiaOrd(),"Música atualizada")})}
+function novaMus(bi){if(!ORD.length)return;
+  formulario("Incluir música",[{nome:"t",label:"Nome da música",valor:""},{nome:"art",label:"Artista ou grupo",valor:"",max:60,lista:artistas()},campoVoz(""),{nome:"b",label:"Bloco",valor:String(bi??ORD.length-1),opcoes:ORD.map((B,i)=>[String(i),B.nome])}],"Incluir",v=>{
+    if(!v.t)return "Escreva o nome da música";if(nomeUsado(v.t))return "Essa música já está no repertório";
+    let base=(slug(v.t)||"musica").slice(0,70),id=base,n=2;while(CAT[id])id=base+"-"+n++;
+    CAT[id]={t:v.t,k:"",b:"",art:v.art,voz:v.voz};const novo=copiaOrd(),b=Math.min(+v.b||0,novo.length-1);novo[b].ids.push(id);
+    mudaOrdem(novo,`“${v.t}” incluída em ${novo[b].nome}. Abra a música para colar a cifra`)})}
+function excluiMus(id){const c=CAT[id];if(!c)return;
+  confirma(`Excluir “${c.t}” do repertório? Ela vai para “Músicas excluídas”, no fim desta tela, e dá para trazer de volta quando quiser.`,"Sim, excluir",()=>{
+    c.x=true;mudaOrdem(copiaOrd().map(B=>({nome:B.nome,ids:B.ids.filter(x=>x!==id)})),`“${c.t}” excluída`)})}
+function restauraMus(id){const c=CAT[id];if(!c)return;c.x=false;const novo=copiaOrd();(novo.find(B=>B.nome===c.b)||novo[novo.length-1]).ids.push(id);mudaOrdem(novo,`“${c.t}” voltou ao repertório`)}
+function nomeBloco(bi){const novoB=bi==null;
+  formulario(novoB?"Novo bloco":"Renomear bloco",[{nome:"n",label:"Nome do bloco",valor:novoB?"":ORD[bi].nome,max:40}],novoB?"Criar":"Salvar",v=>{
+    if(!v.n)return "Escreva o nome do bloco";if(ORD.some((B,i)=>i!==bi&&B.nome.toLowerCase()===v.n.toLowerCase()))return "Já existe um bloco com esse nome";
+    const novo=copiaOrd();if(novoB)novo.push({nome:v.n,ids:[]});else novo[bi].nome=v.n;mudaOrdem(novo,novoB?`Bloco “${v.n}” criado`:"Bloco renomeado")})}
+function excluiBloco(bi){if(ORD.length<2){toast("O repertório precisa ter pelo menos um bloco");return}const B=ORD[bi],dest=bi>0?bi-1:1;
+  confirma(B.ids.length?`Excluir o bloco “${B.nome}”? As ${B.ids.length} músicas dele vão para o bloco “${ORD[dest].nome}”.`:`Excluir o bloco “${B.nome}”? Ele está vazio.`,"Sim, excluir",()=>{
+    const novo=copiaOrd();novo[dest].ids.push(...novo[bi].ids);novo.splice(bi,1);mudaOrdem(novo,`Bloco “${B.nome}” excluído`)})}
 function mover(id,b2,p2){const [b,p]=posDe(id);const novo=ORD.map(x=>({nome:x.nome,ids:[...x.ids]}));novo[b].ids.splice(p,1);if(b===b2&&p2>p)p2--;
   novo[b2].ids.splice(Math.max(0,Math.min(p2,novo[b2].ids.length)),0,id);mudaOrdem(novo)}
 function degrau(id,d){const [b,p]=posDe(id);
   if(d<0){if(p>0)mover(id,b,p-1);else if(b>0)mover(id,b-1,ORD[b-1].ids.length)}
   else{if(p<ORD[b].ids.length-1)mover(id,b,p+2);else if(b<ORD.length-1)mover(id,b+1,0)}}
 function telaReord(){nav.hidden=true;
-  let h=`<h1>Reordenar</h1><p class="sub">Arraste pelo ☰ ou use as setas. Cada mudança já vale para toda a banda.</p>
-   <div class="row" style="margin-bottom:8px"><button class="pri" id="bFimR">✓ Concluir</button><button id="bResetR">Voltar à ordem original</button></div>`;
-  ORD.forEach((B,bi)=>{h+=`<div class="bh rb"><span>${esc(B.nome)}</span><span><button data-bm="${bi}" data-d="-1" aria-label="Subir o bloco ${esc(B.nome)}" ${bi?"":"disabled"}>↑</button><button data-bm="${bi}" data-d="1" aria-label="Descer o bloco ${esc(B.nome)}" ${bi<ORD.length-1?"":"disabled"}>↓</button></span></div>
-   <div class="rlist" data-b="${bi}" style="min-height:10px">`+B.ids.map(id=>`<div class="rr" data-id="${esc(id)}"><span class="hd" title="Arraste para mudar de lugar">☰</span><span>${esc(CAT[id].t)}</span><button data-mv="${esc(id)}" data-d="-1" aria-label="Subir ${esc(CAT[id].t)}">↑</button><button data-mv="${esc(id)}" data-d="1" aria-label="Descer ${esc(CAT[id].t)}">↓</button></div>`).join("")+`</div>`});
+  let h=`<h1>Organizar repertório</h1><p class="sub">Arraste pelo ☰ ou use as setas para mudar a ordem. ✎ muda nome, artista e voz. 🗑 exclui. Cada mudança já vale para toda a banda.</p>
+   <div class="row" style="margin-bottom:8px"><button class="pri" id="bFimR">✓ Concluir</button><button id="bNovaM">＋ Incluir música</button><button id="bNovoB">＋ Novo bloco</button></div>`;
+  ORD.forEach((B,bi)=>{h+=`<div class="bh rb"><span>${esc(B.nome)}</span><span><button data-bn="${bi}" aria-label="Renomear o bloco ${esc(B.nome)}">✎</button><button data-bx="${bi}" aria-label="Excluir o bloco ${esc(B.nome)}">🗑</button><button data-bm="${bi}" data-d="-1" aria-label="Subir o bloco ${esc(B.nome)}" ${bi?"":"disabled"}>↑</button><button data-bm="${bi}" data-d="1" aria-label="Descer o bloco ${esc(B.nome)}" ${bi<ORD.length-1?"":"disabled"}>↓</button></span></div>
+   <div class="rlist" data-b="${bi}" style="min-height:10px">`+B.ids.map(id=>`<div class="rr" data-id="${esc(id)}"><span class="hd" title="Arraste para mudar de lugar">☰</span><span class="rt">${esc(CAT[id].t)}${CAT[id].art?`<small>${esc(CAT[id].art)}</small>`:""}</span><button data-mv="${esc(id)}" data-d="-1" aria-label="Subir ${esc(CAT[id].t)}">↑</button><button data-mv="${esc(id)}" data-d="1" aria-label="Descer ${esc(CAT[id].t)}">↓</button><button data-me="${esc(id)}" aria-label="Editar ${esc(CAT[id].t)}">✎</button><button data-mx="${esc(id)}" aria-label="Excluir ${esc(CAT[id].t)}">🗑</button></div>`).join("")+`</div><button class="rnova" data-na="${bi}">＋ Incluir música em ${esc(B.nome)}</button>`});
+  const exc=Object.keys(CAT).filter(id=>CAT[id].x);
+  if(exc.length)h+=`<div class="bh"><span>Músicas excluídas</span><small>${exc.length}</small></div><p class="lbl">Não aparecem para a banda. Toque em ↩ para trazer de volta.</p>`+exc.map(id=>`<div class="rr rx"><span></span><span class="rt">${esc(CAT[id].t)}${CAT[id].art?`<small>${esc(CAT[id].art)}</small>`:""}</span><button data-rs="${esc(id)}" aria-label="Trazer de volta ${esc(CAT[id].t)}">↩ Trazer de volta</button></div>`).join("");
+  h+=`<div class="row" style="margin-top:18px"><button id="bResetR">Voltar à ordem original</button></div>`;
   app.innerHTML=h;
   document.getElementById("bFimR").onclick=()=>{reord=false;telaIndice();scrollTo(0,0)};
   const rs=document.getElementById("bResetR");rs.onclick=()=>{if(rs.dataset.ok)mudaOrdem(null);else{rs.dataset.ok=1;rs.textContent="Toque de novo para confirmar"}};
   app.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>degrau(b.dataset.mv,+b.dataset.d));
+  app.querySelectorAll("[data-me]").forEach(b=>b.onclick=()=>editaMus(b.dataset.me));
+  app.querySelectorAll("[data-mx]").forEach(b=>b.onclick=()=>excluiMus(b.dataset.mx));
+  app.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>restauraMus(b.dataset.rs));
+  app.querySelectorAll("[data-na]").forEach(b=>b.onclick=()=>novaMus(+b.dataset.na));
+  app.querySelectorAll("[data-bn]").forEach(b=>b.onclick=()=>nomeBloco(+b.dataset.bn));
+  app.querySelectorAll("[data-bx]").forEach(b=>b.onclick=()=>excluiBloco(+b.dataset.bx));
+  document.getElementById("bNovaM").onclick=()=>novaMus();document.getElementById("bNovoB").onclick=()=>nomeBloco(null);
   app.querySelectorAll("[data-bm]").forEach(b=>b.onclick=()=>{const i=+b.dataset.bm,j=i+ +b.dataset.d;if(j<0||j>=ORD.length)return;const novo=ORD.map(x=>({nome:x.nome,ids:[...x.ids]}));[novo[i],novo[j]]=[novo[j],novo[i]];mudaOrdem(novo)});
   app.querySelectorAll(".rr .hd").forEach(hd=>hd.onpointerdown=e=>{e.preventDefault();const row=hd.closest(".rr"),id=row.dataset.id;arrastando=true;row.classList.add("drag");let alvo=null,pos=null;
     const limpa=()=>app.querySelectorAll(".ant,.dep,.vaz").forEach(x=>x.classList.remove("ant","dep","vaz"));
@@ -675,7 +733,7 @@ const tocaX=()=>{const c=ac();tom1(xn,c.currentTime+.05,1.4,.22)};
 function tomSoa(k){const b=tomInfo(tomBase(k));return b?{pc:((b.pc+deslDe(MUS[k].id))%12+12)%12,m:b.m}:null}
 function sugereDesl(f,ext){let best=null;for(let s=-7;s<=7;s++){const lo=f.lo+(s-f.d),hi=f.hi+(s-f.d),cab=lo>=ext.lo&&hi<=ext.hi;
   const sc=cab?Math.abs((lo+hi)/2-(ext.lo+ext.hi)/2)+Math.abs(s)*.05:100+Math.max(0,ext.lo-lo)+Math.max(0,hi-ext.hi)+Math.abs(s)*.05;if(!best||sc<best.sc)best={s,sc,cab}}return best}
-function blocoVoz(){const k=idxAtual();if(k<0||!lider())return "";const m=MUS[k],id=m.id,b=tomInfo(tomBase(k)),ext=pref.ext,f=pref.faixa&&pref.faixa[id];
+function blocoVoz(){const k=idxAtual();if(k<0||!cantor())return "";const m=MUS[k],id=m.id,b=tomInfo(tomBase(k)),ext=pref.ext,f=pref.faixa&&pref.faixa[id];
   if(ext&&ext.lo!=null&&xn===55&&!blocoVoz.ja){xn=ext.lo;blocoVoz.ja=1}
   const temExt=ext&&ext.lo!=null&&ext.hi!=null;let sug="";
   if(f&&b){if(temExt){const r=sugereDesl(f,ext),atual=deslDe(id);
@@ -729,7 +787,7 @@ function diagBotao(a){const ins=instAtual();
   if(ins==="baixo"){const n=notasAc(a);return `<button class="bx" data-ac="${esc(a)}" data-n="1"><b class="tk">${esc(a)}</b><small>baixo: <b>${esc(n?n.baixo:"?")}</b>${n?" · "+n.nomes.map(esc).join(" "):""}</small></button>`}const fs=formas(a,ins);const n=fs.length;const i=n?(pref.alt[ins+"|"+a]||0)%n:0;
   return `<button data-ac="${esc(a)}" data-n="${Math.max(n,1)}" title="Toque para ver outra posição">${svgAcorde(esc(a),fs[i],ins)}${n>1?`<small>${i+1}/${n}</small>`:""}</button>`}
 function blocoAcordes(txt,d,flat,soa){
-  const bVoz=(temTab(txt)?`<button id="bTab" class="tg" aria-pressed="${pref.verTab!==false}">🎸 Tablatura</button>`:"")+`<button id="bPart" class="tg" aria-pressed="${!!pref.verPart}">𝄞 Partitura</button><button id="bPauta" class="tg" aria-pressed="${!!pref.pauta}">📜 Fundo de partitura</button>${lider()?`<button id="bVoz" class="tg" aria-pressed="${!!pref.verVoz}">🎤 Achar meu tom</button>`:""}`,pVoz=pref.verVoz?blocoVoz():"";
+  const bVoz=(temTab(txt)?`<button id="bTab" class="tg" aria-pressed="${pref.verTab!==false}">🎸 Tablatura</button>`:"")+`<button id="bPart" class="tg" aria-pressed="${!!pref.verPart}">𝄞 Partitura</button><button id="bPauta" class="tg" aria-pressed="${!!pref.pauta}">📜 Fundo de partitura</button>${cantor()?`<button id="bVoz" class="tg" aria-pressed="${!!pref.verVoz}">🎤 Achar meu tom</button>`:""}`,pVoz=pref.verVoz?blocoVoz():"";
   const lista=acordesDaCifra(txt,d,flat);if(!lista.length||soLetra())return `<div class="acbar">${bVoz}</div>`+pVoz;
   const capo=pref.capo||0;
   let h=`<div class="acbar"><button id="bVerAc" aria-expanded="${pref.verAc}">🎸 ${pref.verAc?"Esconder acordes":`Ver acordes (${lista.length})`}</button>
@@ -868,7 +926,7 @@ async function baixarOffline(){
     const corpo=`<div class="wrap" id="app"></div>
 <div class="nav" id="nav" hidden><div class="in"><button id="bAnt">◀ <span class="hide-s">Anterior</span></button><button class="mid" id="bIdx">☰ Índice</button><button class="mid" id="bRolar">▶ Rolar</button><button id="bProx"><span class="hide-s">Próxima</span> ▶</button></div></div>
 <div class="pop" id="pop" hidden></div><div class="toast" id="toast"></div>`;
-    const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Caderno de Cifras (sem internet)</title>${css}</head><body>${corpo}<script>window.CIFRAS_EMBUTIDAS=${j(cifras)};window.PREF_EMBUTIDA=${j(pref)};window.ORDEM_EMBUTIDA=${j(ORD)};window.CIFRAS_DATA=${j(data)};<\/script><script>${js}<\/script></body></html>`;
+    const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Caderno de Cifras (sem internet)</title>${css}</head><body>${corpo}<script>window.CIFRAS_EMBUTIDAS=${j(cifras)};window.PREF_EMBUTIDA=${j(pref)};window.ORDEM_EMBUTIDA=${j(ORD)};window.CAT_EMBUTIDO=${j(catNuvem())};window.CIFRAS_DATA=${j(data)};<\/script><script>${js}<\/script></body></html>`;
     await dl.save({filename:`caderno-de-cifras-${data.replace(/\//g,"-")}.html`,data:html});
     toast("Arquivo salvo");
   }catch(e){toast("Download cancelado")}
@@ -906,9 +964,9 @@ function folhaMusica(k){const m=MUS[k],c=cifras[m.id];if(!c?.texto)return "";con
   const diag=dg("violao")+dg("cavaco");
   Object.assign(pref,{papel:guarda.papel,verTab:guarda.verTab,verPart:guarda.verPart,simp:guarda.simp});ctxH=guarda.ctx;
   const secs=[];secoesDe(c.texto).forEach(x=>{if(!secs.includes(x.nome))secs.push(x.nome)});
-  const du=durDe(m.id),art=ARTISTA[m.t]||"";
+  const du=durDe(m.id),art=artDe(m);
   const tomTxt=b?nomeTom(b.pc+d,b.m):"";const orig=b&&d?`tom original da cifra: ${nomeTom(b.pc,b.m)}`:"";
-  return `<section class="fl"><div class="cab"><div><h1>${esc(m.t)}</h1>${art?`<div class="art">${esc(art)}${vozDe(art)?` <small class="voz">(${esc(vozDe(art))})</small>`:""}</div>`:""}</div>${tomTxt?`<div class="tom">Tom<b>${esc(tomTxt)}</b></div>`:""}</div>
+  return `<section class="fl"><div class="cab"><div><h1>${esc(m.t)}</h1>${art?`<div class="art">${esc(art)}${vozTag(m)}</div>`:""}</div>${tomTxt?`<div class="tom">Tom<b>${esc(tomTxt)}</b></div>`:""}</div>
    <div class="info">${orig?`<span>${esc(orig)}</span>`:""}${du?`<span>Duração: <b>${fmtDur(du)}</b></span>`:""}<span>${esc(m.b)} · nº ${k+1} do repertório</span></div>
    ${secs.length?`<div class="est">${secs.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
    ${c.nota?`<div class="rec"><b>Recado:</b> ${esc(c.nota)}</div>`:""}
@@ -916,7 +974,7 @@ function folhaMusica(k){const m=MUS[k],c=cifras[m.id];if(!c?.texto)return "";con
    <div class="rod"><span>${esc(m.t)}${tomTxt?" · "+esc(tomTxt):""}</span><span>Caderno de Cifras</span></div></section>`}
 function folhaCapa(ids){let h=`<section class="fl capa"><h1>Repertório</h1><div class="art">Pagode &amp; Samba · ${ids.length} músicas</div><table>`;let bl="";
   MUS.forEach((m,k)=>{if(!ids.includes(m.id))return;if(m.b!==bl){bl=m.b;h+=`<tr class="bl"><td colspan="4">${esc(bl)}</td></tr>`}
-    const t=tomInfo(tomBase(k))?tomExibido(k):"",du=durDe(m.id);h+=`<tr><td class="n">${k+1}</td><td>${esc(m.t)}${ARTISTA[m.t]?` <span style="color:#8a8478">· ${esc(ARTISTA[m.t])}${vozDe(ARTISTA[m.t])?` <small class="voz">(${esc(vozDe(ARTISTA[m.t]))})</small>`:""}</span>`:""}</td><td class="d">${du?fmtDur(du):""}</td><td class="t">${esc(t)}</td></tr>`});
+    const t=tomInfo(tomBase(k))?tomExibido(k):"",du=durDe(m.id);h+=`<tr><td class="n">${k+1}</td><td>${esc(m.t)}${artDe(m)?` <span style="color:#8a8478">· ${esc(artDe(m))}${vozTag(m)}</span>`:""}</td><td class="d">${du?fmtDur(du):""}</td><td class="t">${esc(t)}</td></tr>`});
   return h+`</table></section>`}
 function folhaDoc(ids){const todos=!ids;if(todos)ids=MUS.map(m=>m.id);const ks=MUS.map((m,k)=>ids.includes(m.id)?k:-1).filter(k=>k>=0);
   const titulo=todos?"Songbook - Pagode & Samba":`${MUS[ks[0]].t} - cifra`;
@@ -950,7 +1008,7 @@ async function cartaz(){
           g.textAlign="right";g.font=`700 ${Math.round(lh*.5)}px ${SANS}`;g.fillText(tom,x+cw,y);
           const xt=x+lh*.95,mx=cw-lh*.95-lh*1.5;g.textAlign="left";g.fillStyle="#fff";g.font=`600 ${Math.round(lh*.5)}px ${SANS}`;
           const tt=corta(m.t,mx);g.fillText(tt,xt,y);const wt=g.measureText(tt).width;
-          const art=ARTISTA[m.t]?ARTISTA[m.t]+(vozDe(ARTISTA[m.t])?" ("+vozDe(ARTISTA[m.t])+")":""):"";if(art&&tt===m.t){g.fillStyle=CZ;g.font=`400 ${Math.round(lh*.38)}px ${SANS}`;const sobra=mx-wt-12;if(sobra>60)g.fillText(corta(art,sobra),xt+wt+12,y)}})})});
+          const art=artDe(m)?artDe(m)+(vozM(m)?" ("+vozM(m)+")":""):"";if(art&&tt===m.t){g.fillStyle=CZ;g.font=`400 ${Math.round(lh*.38)}px ${SANS}`;const sobra=mx-wt-12;if(sobra>60)g.fillText(corta(art,sobra),xt+wt+12,y)}})})});
     const hoje=new Date(),data=`${String(hoje.getDate()).padStart(2,"0")}/${String(hoje.getMonth()+1).padStart(2,"0")}/${hoje.getFullYear()}`;
     g.textAlign="center";g.fillStyle=CZ;g.font=`400 20px ${SANS}`;g.fillText(`Tons e tempos do Caderno de Cifras · ${data}${tot.f?` · ${tot.f} música(s) com tempo estimado`:""}`,W/2,H-74);
     const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const nome=`repertorio-${data.replace(/\//g,"-")}.png`;
@@ -1018,7 +1076,7 @@ rota();
       if(!editando&&!ocupado()&&!arrastando)rota(false);
     },()=>{});
     db.collection("config").onSnapshot(snap=>{if(arrastando)return;const d=snap.docs.find(x=>x.id==="ordem"),v=d&&d.data();
-      aplicaOrdem(v&&v.blocos);try{localStorage.setItem(LS+"-ordem",JSON.stringify(ORD))}catch(e){}
+      aplicaOrdem(v&&v.blocos,v&&v.cat);guardaOrd();
       if(!editando&&!ocupado())rota(false)},()=>{});
     db.collection("live").onSnapshot(snap=>{
       const d=snap.docs.find(x=>x.id==="estado"),v=d&&d.data();
