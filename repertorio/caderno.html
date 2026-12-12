@@ -484,9 +484,9 @@ function telaIndice(){
 const ytOk=u=>/^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//.test(u||"");
 function linkYT(m){const v=cifras[m.id]?.video;return ytOk(v)?v:"https://www.youtube.com/results?search_query="+encodeURIComponent(m.t+" "+(ARTISTA[m.t]||"")+" samba")}
 function tomBase(k){const m=MUS[k],c=cifras[m.id];return c?.tom||(c?.texto&&primeiroAcorde(c.texto))||m.k||""}
-const deslDe=id=>{if(!podeGravar&&id in pref.desl)return pref.desl[id];const c=cifras[id];if(c&&typeof c.desl==="number")return c.desl;return pref.desl[id]||0};
+const deslDe=id=>{const c=cifras[id];if(!lider()&&(db||OFFLINE))return c&&typeof c.desl==="number"?c.desl:0;if(c&&typeof c.desl==="number")return c.desl;return pref.desl[id]||0};
 let deslTimer={};
-function mudaDesl(k,nd){const id=MUS[k].id,c=cifras[id];
+function mudaDesl(k,nd){if(!lider()&&(db||OFFLINE)){toast("Só o cantor muda o tom");return}const id=MUS[k].id,c=cifras[id];
   if(db&&podeGravar&&c?.texto){c.desl=nd;try{localStorage.setItem(LS,JSON.stringify(cifras))}catch(e){}
     clearTimeout(deslTimer[id]);deslTimer[id]=setTimeout(()=>db.doc("cifras/"+id).update({desl:nd}).catch(()=>toast("Tom salvo só neste aparelho")),700)}
   else{pref.desl[id]=nd;salvaPref()}
@@ -505,12 +505,12 @@ function telaMusica(k){
    <div class="row" style="margin:6px 0"><a class="btn yt" href="${esc(linkYT(m))}" target="_blank" rel="noopener"><span class="ytp">▶</span> ${ytOk(c?.video)?"Ouvir no YouTube":"Procurar no YouTube"}</a>
      ${podeGravar&&!OFFLINE?`<label class="dur">⏱ Tempo <input id="dur" inputmode="numeric" placeholder="3:40" value="${du?fmtDur(du):""}" aria-label="Duração da música em minutos e segundos"></label>`:du?`<span class="dur">⏱ ${fmtDur(du)}</span>`:""}</div>
    <div class="row">
-     <div class="grp" aria-label="Tom"><button id="tMenos" aria-label="Descer meio tom">−½</button><span class="tom">${b?esc(tomExibido(k)):"–"}</span><button id="tMais" aria-label="Subir meio tom">+½</button></div>
+     <div class="grp" aria-label="Tom">${lider()?`<button id="tMenos" aria-label="Descer meio tom">−½</button>`:"Tom "}<span class="tom">${b?esc(tomExibido(k)):"–"}</span>${lider()?`<button id="tMais" aria-label="Subir meio tom">+½</button>`:""}</div>
      <div class="grp" aria-label="Tamanho da letra"><button id="fMenos" aria-label="Diminuir letra">A−</button><button id="fMais" aria-label="Aumentar letra">A+</button></div>
      <div class="grp" aria-label="Velocidade da rolagem"><button id="vMenos" aria-label="Rolar mais devagar">🐢</button><span class="lbl" id="vel">${pref.vel}</span><button id="vMais" aria-label="Rolar mais rápido">🐇</button></div>
      ${podeGravar?`<button id="bEd">✎ ${c?.texto?"Editar":"Colar cifra"}</button>`:""}
    </div>
-   ${b?`<div class="lbl">${d?`Tom original da cifra: ${esc(nomeTom(b.pc,b.m))} · ${d>0?"+":""}${d} semitom(ns) <button id="tZero" style="min-height:32px;padding:2px 10px;font-size:13px">↺ voltar ao tom da cifra</button>`:`Tom da cifra: ${esc(nomeTom(b.pc,b.m))}`}${m.k&&m.k!==nomeTom(b.pc+d,b.m)?` · no repertório: ${esc(m.k)}`:""}</div>`:""}
+   ${b?`<div class="lbl">${d?`Tom original da cifra: ${esc(nomeTom(b.pc,b.m))} · ${d>0?"+":""}${d} semitom(ns)${lider()?` <button id="tZero" style="min-height:32px;padding:2px 10px;font-size:13px">↺ voltar ao tom da cifra</button>`:""}`:`Tom da cifra: ${esc(nomeTom(b.pc,b.m))}`}${m.k&&m.k!==nomeTom(b.pc+d,b.m)?` · no repertório: ${esc(m.k)}`:""}</div>`:""}
    ${chips()}
   </div>`+extrasMusica(k,m,c);
   if(editando){
@@ -669,7 +669,7 @@ const tocaX=()=>{const c=ac();tom1(xn,c.currentTime+.05,1.4,.22)};
 function tomSoa(k){const b=tomInfo(tomBase(k));return b?{pc:((b.pc+deslDe(MUS[k].id))%12+12)%12,m:b.m}:null}
 function sugereDesl(f,ext){let best=null;for(let s=-7;s<=7;s++){const lo=f.lo+(s-f.d),hi=f.hi+(s-f.d),cab=lo>=ext.lo&&hi<=ext.hi;
   const sc=cab?Math.abs((lo+hi)/2-(ext.lo+ext.hi)/2)+Math.abs(s)*.05:100+Math.max(0,ext.lo-lo)+Math.max(0,hi-ext.hi)+Math.abs(s)*.05;if(!best||sc<best.sc)best={s,sc,cab}}return best}
-function blocoVoz(){const k=idxAtual();if(k<0)return "";const m=MUS[k],id=m.id,b=tomInfo(tomBase(k)),ext=pref.ext,f=pref.faixa&&pref.faixa[id];
+function blocoVoz(){const k=idxAtual();if(k<0||!lider())return "";const m=MUS[k],id=m.id,b=tomInfo(tomBase(k)),ext=pref.ext,f=pref.faixa&&pref.faixa[id];
   if(ext&&ext.lo!=null&&xn===55&&!blocoVoz.ja){xn=ext.lo;blocoVoz.ja=1}
   const temExt=ext&&ext.lo!=null&&ext.hi!=null;let sug="";
   if(f&&b){if(temExt){const r=sugereDesl(f,ext),atual=deslDe(id);
@@ -723,7 +723,7 @@ function diagBotao(a){const ins=instAtual();
   if(ins==="baixo"){const n=notasAc(a);return `<button class="bx" data-ac="${esc(a)}" data-n="1"><b class="tk">${esc(a)}</b><small>baixo: <b>${esc(n?n.baixo:"?")}</b>${n?" · "+n.nomes.map(esc).join(" "):""}</small></button>`}const fs=formas(a,ins);const n=fs.length;const i=n?(pref.alt[ins+"|"+a]||0)%n:0;
   return `<button data-ac="${esc(a)}" data-n="${Math.max(n,1)}" title="Toque para ver outra posição">${svgAcorde(esc(a),fs[i],ins)}${n>1?`<small>${i+1}/${n}</small>`:""}</button>`}
 function blocoAcordes(txt,d,flat,soa){
-  const bVoz=(temTab(txt)?`<button id="bTab" class="tg" aria-pressed="${pref.verTab!==false}">🎸 Tablatura</button>`:"")+`<button id="bPart" class="tg" aria-pressed="${!!pref.verPart}">𝄞 Partitura</button><button id="bPauta" class="tg" aria-pressed="${!!pref.pauta}">📜 Fundo de partitura</button><button id="bVoz" class="tg" aria-pressed="${!!pref.verVoz}">🎤 Achar meu tom</button>`,pVoz=pref.verVoz?blocoVoz():"";
+  const bVoz=(temTab(txt)?`<button id="bTab" class="tg" aria-pressed="${pref.verTab!==false}">🎸 Tablatura</button>`:"")+`<button id="bPart" class="tg" aria-pressed="${!!pref.verPart}">𝄞 Partitura</button><button id="bPauta" class="tg" aria-pressed="${!!pref.pauta}">📜 Fundo de partitura</button>${lider()?`<button id="bVoz" class="tg" aria-pressed="${!!pref.verVoz}">🎤 Achar meu tom</button>`:""}`,pVoz=pref.verVoz?blocoVoz():"";
   const lista=acordesDaCifra(txt,d,flat);if(!lista.length||soLetra())return `<div class="acbar">${bVoz}</div>`+pVoz;
   const capo=pref.capo||0;
   let h=`<div class="acbar"><button id="bVerAc" aria-expanded="${pref.verAc}">🎸 ${pref.verAc?"Esconder acordes":`Ver acordes (${lista.length})`}</button>
