@@ -457,7 +457,7 @@ function telaIndice(){
      return `<p class="sub">🎯 Ensaio: <b style="color:var(--ink)">${c.pronta}</b> prontas · ${c.quase} quase · ${c.nova} falta ensaiar${c.sem?` · ${c.sem} sem marcação`:""}
      <button id="bFalta" class="tg" aria-pressed="${soFalta}" style="min-height:34px;padding:2px 12px;font-size:13px;margin-left:4px">${soFalta?"✓ Só o que falta":"Ver só o que falta"}</button></p>`})()}
   <div class="row" style="margin-bottom:10px">${selPapel()}</div>
-  <div class="row" style="margin-bottom:12px">${botaoBanda()}${lider()?`<button id="bReord">↕ Reordenar</button>`:""}${dl||OFFLINE?`<button id="bCartaz">🖼 Baixar cartaz</button>`:""}${dl&&!OFFLINE?`<button id="bOff">⬇ Baixar para usar sem internet</button>`:""}</div>
+  <div class="row" style="margin-bottom:12px">${botaoBanda()}${lider()?`<button id="bReord">↕ Reordenar</button>`:""}${dl||OFFLINE?`<button id="bCartaz">🖼 Baixar cartaz</button>`:""}${dl&&!OFFLINE?`<button id="bOff">⬇ Baixar para usar sem internet</button>`:""}${dl?`<button id="bSongbook">🖨 Songbook para imprimir</button>`:""}</div>
   <input class="busca" id="busca" type="search" placeholder="Buscar música…" value="${esc(filtro)}" aria-label="Buscar música">`;
   let i=0;const f=slug(filtro);
   for(const [b,ms] of BLOCOS){
@@ -468,7 +468,7 @@ function telaIndice(){
   html+=`<p class="aviso">Pedal de virar página ou teclado: ← → trocam de música, ↑ ↓ rolam a cifra.</p>`;
   app.innerHTML=html;
   const bo=document.getElementById("bOff");if(bo)bo.onclick=baixarOffline;
-  const bc=document.getElementById("bCartaz");if(bc)bc.onclick=cartaz;ligaBanda(app);ligaPapel(app);
+  const bc=document.getElementById("bCartaz");if(bc)bc.onclick=cartaz;const bSb=document.getElementById("bSongbook");if(bSb)bSb.onclick=()=>baixarFolha(null);ligaBanda(app);ligaPapel(app);
   const bf=document.getElementById("bFalta");if(bf)bf.onclick=()=>{soFalta=!soFalta;telaIndice()};
   const br=document.getElementById("bReord");if(br)br.onclick=()=>{reord=true;filtro="";telaIndice();scrollTo(0,0)};
   const bs=document.getElementById("busca");bs.oninput=()=>{filtro=bs.value;const p=bs.selectionStart;telaIndice();const n=document.getElementById("busca");n.focus();n.setSelectionRange(p,p)};
@@ -538,7 +538,7 @@ function telaMusica(k){
   const sc=document.getElementById("sCapo");if(sc)sc.onchange=()=>{pref.capo=+sc.value;salvaPref();telaMusica(k)};
   const di=document.getElementById("dur");if(di)di.onchange=()=>{const v=lerDur(di.value);if(v===null){toast("Use minutos:segundos, ex.: 3:40");di.value=du?fmtDur(du):"";return}if(v!==du)mudaDur(k,v)};
   atualizaBarra(k);ligaChips(app);ligaPapel(app);
-  on("bPalco",entraPalco);
+  on("bPalco",entraPalco);on("bFolha",()=>baixarFolha([m.id]));
   app.querySelectorAll("[data-ens]").forEach(b=>b.onclick=()=>{const v=b.dataset.ens===ensDe(m.id)?"":b.dataset.ens;mudaCampo(k,{ensaio:v},v?"Ensaio: "+ENS[v][1]:"Marcação de ensaio tirada");telaMusica(k)});
   on("bNota",()=>{const v=document.getElementById("nota").value.trim().slice(0,1000);document.getElementById("nota").blur();mudaCampo(k,{nota:v},v?"Recado salvo":"Recado apagado");telaMusica(k)});
   // achar o tom pela voz
@@ -566,7 +566,7 @@ function telaMusica(k){
   on("edSalvar",()=>{const v=document.getElementById("edYT").value.trim();if(v&&!ytOk(v)){toast("Esse link não é do YouTube");return}salvar(k,document.getElementById("edTxt").value,document.getElementById("edTom").value,v)});
   on("edApagar",()=>{if(document.getElementById("edApagar").dataset.ok){salvar(k,"","")}else{const e=document.getElementById("edApagar");e.dataset.ok=1;e.textContent="Toque de novo para apagar"}});
 }
-function extrasMusica(k,m,c){const e=ensDe(m.id);let h=`<div class="row" style="margin-top:10px">${selPapel()}<button id="bPalco">⛶ Modo palco</button></div>`;
+function extrasMusica(k,m,c){const e=ensDe(m.id);let h=`<div class="row" style="margin-top:10px">${selPapel()}<button id="bPalco">⛶ Modo palco</button>${dl&&c?.texto?`<button id="bFolha">🖨 Folha para imprimir</button>`:""}</div>`;
   if(podeGravar&&!OFFLINE)h+=`<div class="row ens" style="margin-top:8px" role="group" aria-label="Situação no ensaio"><span class="lbl">Ensaio:</span>${Object.entries(ENS).map(([v,[n]])=>`<button data-ens="${v}" aria-pressed="${e===v}">${n}</button>`).join("")}</div>`;
   else if(e)h+=`<div class="lbl" style="margin-top:8px">Ensaio: <span class="eb ${e}">${ENS[e][1]}</span></div>`;
   if(podeGravar&&!OFFLINE)h+=`<div class="nota"><label for="nota"><b>📝 Recados para a banda</b></label><textarea id="nota" maxlength="1000" placeholder="Ex.: cavaco começa sozinho · parada no 2º refrão · emenda direto na próxima">${esc(c?.nota||"")}</textarea><button id="bNota">Salvar recado</button></div>`;
@@ -854,6 +854,57 @@ async function baixarOffline(){
     toast("Arquivo salvo");
   }catch(e){toast("Download cancelado")}
 }
+// ---------- folha de cifra para impressão ----------
+const FOLHA_CSS=`@page{size:A4;margin:14mm 13mm 14mm}*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#151412;font:10.5pt/1.4 Inter,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.fl{max-width:184mm;margin:0 auto;padding:6mm 0}.fl+.fl{break-before:page}
+.cab{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:2px solid #151412;padding-bottom:6px}
+h1{font:700 24pt/1.1 'Playfair Display',Georgia,serif;margin:0}.art{color:#5a554c;font-size:11pt;margin-top:3px}
+.tom{text-align:right;font-size:10pt;color:#5a554c;white-space:nowrap}.tom b{display:block;font:700 22pt/1 Inter,Arial,sans-serif;color:#151412}
+.info{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:9pt;color:#5a554c;margin:6px 0 2px}.info b{color:#151412}
+.est{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.est span{border:1px solid #bdb6a8;border-radius:20px;padding:1px 9px;font-size:8.5pt}
+.rec{border-left:3px solid #b8892a;background:#faf6ec;padding:4px 9px;margin:6px 0;font-size:9.5pt}
+.dgs{display:flex;flex-wrap:wrap;gap:2px 4px;margin:8px 0 4px;break-inside:avoid}.dgt{width:100%;font:600 8pt Inter,Arial,sans-serif;color:#5a554c;text-transform:uppercase;letter-spacing:.06em}
+.dgs svg{width:54px;height:auto}.dgs .dn{font:700 13px Inter,Arial,sans-serif;fill:#151412}.dgs .dl{font:11px Inter,Arial,sans-serif;fill:#5a554c}
+.dgs .dg{stroke:#8a8478;stroke-width:1}.dgs .dd{fill:#151412}.dgs .do{fill:none;stroke:#151412;stroke-width:1.3}
+pre.cifra{font:10.5pt/1.42 'JetBrains Mono',Consolas,monospace;white-space:pre-wrap;margin:10px 0 0;color:#151412}
+.c,.c *{color:#9a6a12;font-weight:700}.par{display:inline-block;width:100%;white-space:normal;margin:0 0 2px;break-inside:avoid}
+.w{display:inline-flex;white-space:nowrap;align-items:flex-end}.sg{display:inline-flex;flex-direction:column;vertical-align:bottom;white-space:pre}.sg .c{min-height:1.42em;line-height:1.42}.sl{line-height:1.42}
+.tab{display:block;white-space:pre;font-size:.85em;line-height:1.3;border:1px solid #d6d0c4;border-radius:6px;padding:6px 8px;margin:6px 0;break-inside:avoid}
+.tab b{color:#9a6a12}.tabl{display:block;font:600 8pt Inter,Arial,sans-serif;color:#5a554c;margin-bottom:3px;white-space:normal}
+.pauta{display:block;break-inside:avoid;margin:6px 0}.anc{display:none}
+.rod{margin-top:14px;border-top:1px solid #d6d0c4;padding-top:4px;font-size:8pt;color:#8a8478;display:flex;justify-content:space-between}
+.capa h1{font-size:28pt;margin-top:0}.capa tr{break-inside:avoid}.capa tr.bl{break-after:avoid}.capa table{width:100%;border-collapse:collapse;margin-top:3mm;font-size:9.5pt}
+.capa td{padding:0 6px;line-height:1.3;border-bottom:1px solid #e4dfd4}.capa td.n{width:8mm;color:#8a8478}.capa td.t{text-align:right;font-weight:700;width:18mm}.capa td.d{text-align:right;width:16mm;color:#5a554c}
+.capa tr.bl td{font:700 9pt Inter,Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#9a6a12;border-bottom:2px solid #151412;padding-top:8px}
+@media screen{body{background:#e9e5dc}.fl{background:#fff;padding:14mm 13mm;margin:10px auto;box-shadow:0 2px 12px #0002;max-width:210mm}}`;
+function folhaMusica(k){const m=MUS[k],c=cifras[m.id];if(!c?.texto)return "";const d=deslDe(m.id),b=tomInfo(tomBase(k)),flat=b?usaBemol(b.pc+d,b.m):false;
+  const guarda={papel:pref.papel,verTab:pref.verTab,verPart:pref.verPart,simp:pref.simp,ctx:ctxH};pref.papel="tudo";pref.verTab=true;pref.verPart=false;pref.simp=false;
+  ctxH={txt:c.texto,d,flat,key:b?{pc:((b.pc+d)%12+12)%12,m:b.m}:null};
+  let corpo="";try{corpo=renderCifra(c.texto,d,flat)}finally{}
+  const acs=acordesDaCifra(c.texto,d,flat);const dg=ins=>acs.length?`<div class="dgs"><span class="dgt">${INSTR[ins].nome}</span>${acs.map(a=>{const fs=formas(a,ins);const i=fs.length?(pref.alt[ins+"|"+a]||0)%fs.length:0;return svgAcorde(esc(a),fs[i],ins)}).join("")}</div>`:"";
+  const diag=dg("violao")+dg("cavaco");
+  Object.assign(pref,{papel:guarda.papel,verTab:guarda.verTab,verPart:guarda.verPart,simp:guarda.simp});ctxH=guarda.ctx;
+  const secs=[];secoesDe(c.texto).forEach(x=>{if(!secs.includes(x.nome))secs.push(x.nome)});
+  const du=durDe(m.id),art=ARTISTA[m.t]||"";
+  const tomTxt=b?nomeTom(b.pc+d,b.m):"";const orig=b&&d?`tom original da cifra: ${nomeTom(b.pc,b.m)}`:"";
+  return `<section class="fl"><div class="cab"><div><h1>${esc(m.t)}</h1>${art?`<div class="art">${esc(art)}</div>`:""}</div>${tomTxt?`<div class="tom">Tom<b>${esc(tomTxt)}</b></div>`:""}</div>
+   <div class="info">${orig?`<span>${esc(orig)}</span>`:""}${du?`<span>Duração: <b>${fmtDur(du)}</b></span>`:""}<span>${esc(m.b)} · nº ${k+1} do repertório</span></div>
+   ${secs.length?`<div class="est">${secs.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
+   ${c.nota?`<div class="rec"><b>Recado:</b> ${esc(c.nota)}</div>`:""}
+   ${diag}<pre class="cifra">${corpo.replace(/ data-pop="[^"]*"/g,"")}</pre>
+   <div class="rod"><span>${esc(m.t)}${tomTxt?" · "+esc(tomTxt):""}</span><span>Caderno de Cifras</span></div></section>`}
+function folhaCapa(ids){let h=`<section class="fl capa"><h1>Repertório</h1><div class="art">Pagode &amp; Samba · ${ids.length} músicas</div><table>`;let bl="";
+  MUS.forEach((m,k)=>{if(!ids.includes(m.id))return;if(m.b!==bl){bl=m.b;h+=`<tr class="bl"><td colspan="4">${esc(bl)}</td></tr>`}
+    const t=tomInfo(tomBase(k))?tomExibido(k):"",du=durDe(m.id);h+=`<tr><td class="n">${k+1}</td><td>${esc(m.t)}${ARTISTA[m.t]?` <span style="color:#8a8478">· ${esc(ARTISTA[m.t])}</span>`:""}</td><td class="d">${du?fmtDur(du):""}</td><td class="t">${esc(t)}</td></tr>`});
+  return h+`</table></section>`}
+function folhaDoc(ids){const todos=!ids;if(todos)ids=MUS.map(m=>m.id);const ks=MUS.map((m,k)=>ids.includes(m.id)?k:-1).filter(k=>k>=0);
+  const titulo=todos?"Songbook - Pagode & Samba":`${MUS[ks[0]].t} - cifra`;
+  const corpo=(todos?folhaCapa(ids):"")+ks.map(folhaMusica).join("");
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titulo)}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap"><style>${FOLHA_CSS}</style></head><body>${corpo}</body></html>`}
+async function baixarFolha(ids){if(!dl)return;try{const html=folhaDoc(ids);const nome=ids&&ids.length===1?`${slug(MUS.find(m=>m.id===ids[0]).t)}-cifra.html`:"songbook-pagode-e-samba.html";
+  await dl.save({filename:nome,data:new Blob([html],{type:"text/html"})});toast("Folha salva. Abra o arquivo e use Imprimir → Salvar como PDF")}catch(e){toast("Não consegui gerar a folha")}}
 async function cartaz(){
   const b=document.getElementById("bCartaz");if(b)b.disabled=true;
   try{
