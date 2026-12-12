@@ -3,27 +3,32 @@
 let fluxo=null,rec=null,partes=[],caixa=null,bGrav=null,trava=null,t0=0,relogio=null,frente=true;
 const css=document.createElement("style");css.textContent=`
 #gvBtn{position:fixed;right:14px;bottom:96px;z-index:55;width:56px;height:56px;border-radius:50%;border:2px solid #e2bd6a;background:#14100ce6;color:#fff;font-size:24px;box-shadow:0 4px 14px #0008;cursor:pointer}
-#gvBox{position:fixed;top:56px;right:10px;z-index:65;width:min(38vw,190px);border-radius:14px;overflow:hidden;background:#000;border:2px solid #e2bd6a;box-shadow:0 6px 20px #000a;touch-action:none}
+#gvBox{position:fixed;top:56px;right:10px;z-index:65;width:min(32vw,150px);border-radius:14px;overflow:hidden;background:#000;border:2px solid #e2bd6a;box-shadow:0 6px 20px #000a;touch-action:none}
 #gvBtn[hidden]{display:none!important}
-#gvBox video{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;transform:scaleX(-1)}
+#gvBox video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;transform:scaleX(-1)}
 #gvBox.tras video{transform:none}
 #gvBox .bar{display:flex;gap:4px;padding:5px;background:#14100c}
 #gvBox button{flex:1;min-height:40px;border-radius:8px;border:0;font:700 13px system-ui,sans-serif;white-space:nowrap;cursor:pointer;padding:0 4px}
 #gvRec{background:#d33;color:#fff}#gvRec.on{background:#fff;color:#d33}
 #gvX,#gvVira{background:#2a2420;color:#fff;flex:0 0 40px!important}
 #gvT{position:absolute;z-index:2;top:6px;left:6px;background:#d33;color:#fff;font:700 12px system-ui;padding:2px 7px;border-radius:9px;display:none}
-#gvBox.gravando #gvT{display:block}`;
+#gvBox.gravando #gvT{display:block}
+#gvF{position:absolute;z-index:2;top:6px;right:6px;background:#000a;color:#e2bd6a;font:700 10px system-ui;padding:2px 6px;border-radius:8px}
+#gvFim{position:fixed;inset:0;z-index:90;background:#000c;display:flex;align-items:center;justify-content:center;padding:18px}
+#gvFim>div{background:#1d1610;color:#fff;border:1px solid #e2bd6a66;border-radius:16px;padding:18px;width:min(380px,100%);font:15px/1.45 system-ui,sans-serif}
+#gvFim video{width:44%;aspect-ratio:9/16;border-radius:10px;background:#000;float:right;margin-left:10px}
+#gvFim button{display:block;width:100%;min-height:48px;border-radius:10px;border:0;margin-top:10px;font:700 15px system-ui;cursor:pointer}`;
 document.head.appendChild(css);
 const avisa=m=>{const t=document.getElementById("toast");if(t){t.textContent=m;t.classList.add("on");clearTimeout(t._g);t._g=setTimeout(()=>t.classList.remove("on"),2600)}else console.log(m)};
 async function liga(){
   try{fluxo=await navigator.mediaDevices.getUserMedia({video:{facingMode:frente?"user":"environment",width:{ideal:1080},height:{ideal:1920}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
   catch(e){avisa("Não consegui abrir a câmera. Permita câmera e microfone para este site.");return false}
   const v=caixa.querySelector("video");v.srcObject=fluxo;v.muted=true;v.playsInline=true;try{await v.play()}catch(e){}
-  caixa.classList.toggle("tras",!frente);return true}
+  caixa.classList.toggle("tras",!frente);const fm=tipo();caixa.querySelector("#gvF").textContent=fm.includes("mp4")?"MP4 9:16":"WEBM 9:16";return true}
 function desliga(){if(fluxo)fluxo.getTracks().forEach(t=>t.stop());fluxo=null}
 async function abre(){
   if(caixa)return;
-  caixa=document.createElement("div");caixa.id="gvBox";caixa.innerHTML=`<span id="gvT">● 0:00</span><video></video><div class="bar"><button id="gvVira" title="Trocar câmera" aria-label="Trocar câmera">⟲</button><button id="gvRec">● Gravar</button><button id="gvX" aria-label="Fechar câmera">✕</button></div>`;
+  caixa=document.createElement("div");caixa.id="gvBox";caixa.innerHTML=`<span id="gvT">● 0:00</span><span id="gvF"></span><video></video><div class="bar"><button id="gvVira" title="Trocar câmera" aria-label="Trocar câmera">⟲</button><button id="gvRec">● Gravar</button><button id="gvX" aria-label="Fechar câmera">✕</button></div>`;
   document.body.appendChild(caixa);bGrav.hidden=true;
   if(!await liga()){fecha();return}
   caixa.querySelector("#gvRec").onclick=()=>rec?para():grava();
@@ -31,17 +36,23 @@ async function abre(){
   caixa.querySelector("#gvVira").onclick=async()=>{if(rec){avisa("Troque a câmera antes de gravar");return}desliga();frente=!frente;await liga()};
   arrasta(caixa)}
 function fecha(){desliga();caixa?.remove();caixa=null;bGrav.hidden=false}
-function tipo(){for(const t of["video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"])if(window.MediaRecorder?.isTypeSupported?.(t))return t;return""}
+function tipo(){for(const t of["video/mp4;codecs=avc1.42E01F,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=h264,opus","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"])if(window.MediaRecorder?.isTypeSupported?.(t))return t;return""}
+let tela=null,laco=0;
+function desenhaQuadro(){const v=caixa?.querySelector("video");if(!v||!tela)return;const g=tela.getContext("2d"),W=tela.width,H=tela.height,vw=v.videoWidth,vh=v.videoHeight;
+  if(vw&&vh){const alvo=W/H;let sw=vw,sh=vh,sx=0,sy=0;if(vw/vh>alvo){sw=vh*alvo;sx=(vw-sw)/2}else{sh=vw/alvo;sy=(vh-sh)/2}g.drawImage(v,sx,sy,sw,sh,0,0,W,H)}}
+function roda(){if(!rec)return;desenhaQuadro();const v=caixa?.querySelector("video");if(v&&v.requestVideoFrameCallback)v.requestVideoFrameCallback(roda);else laco=requestAnimationFrame(roda)}
 async function grava(){
   if(!fluxo||!window.MediaRecorder){avisa("Este navegador não grava vídeo. Use o Chrome.");return}
+  tela=document.createElement("canvas");tela.width=1080;tela.height=1920;desenhaQuadro();
+  const saida=tela.captureStream(30);fluxo.getAudioTracks().forEach(t=>saida.addTrack(t));
   const mt=tipo();partes=[];
-  try{rec=new MediaRecorder(fluxo,mt?{mimeType:mt,videoBitsPerSecond:4000000}:undefined)}catch(e){rec=new MediaRecorder(fluxo)}
+  try{rec=new MediaRecorder(saida,mt?{mimeType:mt,videoBitsPerSecond:6000000,audioBitsPerSecond:160000}:undefined)}catch(e){rec=new MediaRecorder(saida)}
   rec.ondataavailable=e=>{if(e.data&&e.data.size)partes.push(e.data)};
-  rec.onstop=salva;rec.start(1000);t0=Date.now();
+  rec.onstop=salva;rec.start(1000);t0=Date.now();roda();
   const b=caixa.querySelector("#gvRec");b.textContent="■ Parar";b.classList.add("on");caixa.classList.add("gravando");
   relogio=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);caixa.querySelector("#gvT").textContent=`● ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`},500);
   try{trava=await navigator.wakeLock?.request("screen")}catch(e){}}
-function para(){if(rec&&rec.state!=="inactive")rec.stop();clearInterval(relogio);try{trava?.release()}catch(e){}trava=null;
+function para(){if(rec&&rec.state!=="inactive")rec.stop();cancelAnimationFrame(laco);clearInterval(relogio);try{trava?.release()}catch(e){}trava=null;
   if(caixa){const b=caixa.querySelector("#gvRec");b.textContent="● Gravar";b.classList.remove("on");caixa.classList.remove("gravando")}}
 async function salva(){
   const mt=rec.mimeType||"video/webm";rec=null;const ext=mt.includes("mp4")?"mp4":"webm";
@@ -49,13 +60,19 @@ async function salva(){
   const d=new Date(),p=n=>String(n).padStart(2,"0");
   const musica=((document.querySelector(".top .ttl")||document.querySelector("h1"))?.textContent||"ensaio").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"").toLowerCase().slice(0,40);
   const nome=`tom-certo-${musica}-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
-  const f=new File([blob],nome,{type:blob.type});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  avisa("Vídeo salvo em Downloads");
-  if(navigator.canShare?.({files:[f]})){const o=document.createElement("div");o.style.cssText="position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:80";
-    o.innerHTML=`<button style="min-height:48px;padding:0 18px;border-radius:999px;border:0;background:#e2bd6a;color:#14100c;font:700 15px system-ui;box-shadow:0 4px 14px #000a">📤 Enviar ou salvar na galeria</button>`;
-    o.firstChild.onclick=async()=>{o.remove();try{await navigator.share({files:[f],title:"Grupo Tom Certo"})}catch(e){}};
-    document.body.appendChild(o);setTimeout(()=>o.remove(),15000)}}
+  const f=new File([blob],nome,{type:blob.type}),url=URL.createObjectURL(blob);
+  const baixa=()=>{const a=document.createElement("a");a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove()};
+  const podeEnviar=!!navigator.canShare?.({files:[f]});
+  const o=document.createElement("div");o.id="gvFim";
+  o.innerHTML=`<div><video src="${url}" controls playsinline></video><b style="color:#e2bd6a">Vídeo pronto</b><br>${ext.toUpperCase()} · 9:16 · ${(blob.size/1048576).toFixed(1)} MB${ext==="webm"?`<br><span style="color:#ff8a7a">Este celular gravou em WebM. A galeria e o Instagram podem não abrir. Me avise.</span>`:""}<div style="clear:both"></div>
+  ${podeEnviar?`<button id="gvEnv" style="background:#e2bd6a;color:#14100c">📤 Enviar para Instagram, WhatsApp ou Fotos</button>`:""}
+  <button id="gvBaixa" style="background:#2a2420;color:#fff">⬇ Salvar no celular (pasta Downloads)</button>
+  <button id="gvOk" style="background:none;color:#c9bfae;border:1px solid #555">Fechar</button></div>`;
+  document.body.appendChild(o);
+  o.querySelector("#gvBaixa").onclick=()=>{baixa();avisa("Salvo em Arquivos › Downloads")};
+  o.querySelector("#gvOk").onclick=()=>{o.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};
+  const env=o.querySelector("#gvEnv");if(env)env.onclick=async()=>{try{await navigator.share({files:[f],title:"Grupo Tom Certo"})}catch(e){}};
+  baixa()}
 function arrasta(el){let sx=0,sy=0,ox=0,oy=0,m=false;
   el.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;m=true;sx=e.clientX;sy=e.clientY;const r=el.getBoundingClientRect();ox=r.left;oy=r.top;el.setPointerCapture(e.pointerId)});
   el.addEventListener("pointermove",e=>{if(!m)return;const x=Math.max(0,Math.min(innerWidth-el.offsetWidth,ox+e.clientX-sx)),y=Math.max(0,Math.min(innerHeight-el.offsetHeight,oy+e.clientY-sy));el.style.left=x+"px";el.style.top=y+"px";el.style.right="auto"});
