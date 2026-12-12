@@ -1,7 +1,7 @@
 # Gera a versão do Vercel a partir do caderno do Claude: python3 gera.py
 import re
 s=open('../caderno.html',encoding='utf-8').read()
-shim=open('shim.js',encoding='utf-8').read()+'\n'+open('gravar.js',encoding='utf-8').read()
+shim=open('shim.js',encoding='utf-8').read()+'\n'+open('defrag.js',encoding='utf-8').read()+'\n'+open('gravar.js',encoding='utf-8').read()
 og='''<meta name="description" content="Setlist e cifras do grupo">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Grupo Tom Certo">
 <meta property="og:title" content="Repertório · Grupo Tom Certo"><meta property="og:description" content="Setlist e cifras do grupo">

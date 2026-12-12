@@ -69,7 +69,8 @@ function para(){if(rec&&rec.state!=="inactive")rec.stop();clearInterval(relogio)
   if(caixa){const b=caixa.querySelector("#gvRec");b.textContent="● Gravar";b.classList.remove("on");caixa.classList.remove("gravando")}}
 async function salva(){
   const mt=rec.mimeType||"video/webm";rec=null;const ext=mt.includes("mp4")?"mp4":"webm";
-  const blob=new Blob(partes,{type:mt.split(";")[0]});partes=[];
+  let blob=new Blob(partes,{type:mt.split(";")[0]});partes=[];
+  if(ext==="mp4"){try{const r=mp4Normal(await blob.arrayBuffer());if(r)blob=new Blob([r],{type:"video/mp4"})}catch(e){console.warn("mp4Normal",e)}}
   const d=new Date(),p=n=>String(n).padStart(2,"0");
   const musica=((document.querySelector(".top .ttl")||document.querySelector("h1"))?.textContent||"ensaio").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"").toLowerCase().slice(0,40);
   const nome=`tom-certo-${musica}-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
