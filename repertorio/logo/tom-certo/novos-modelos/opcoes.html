@@ -1,0 +1,56 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Outfit:wght@300;500;700;800&display=swap">
+<style>html,body{margin:0}body{width:1800px;height:760px;background:#14100c;display:flex;gap:24px;padding:24px;box-sizing:border-box;font-family:Outfit}
+.p{flex:1;border-radius:20px;background:radial-gradient(circle at 50% 42%,#3a2612,#14100c 72%);border:1px solid #2c2924;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.tag{position:absolute;top:18px;left:22px;color:#e2bd6a;font:600 22px Outfit}
+.g{font:500 22px Outfit;letter-spacing:.42em;color:#c9bfae;margin:22px 0 8px .42em}
+</style></head><body>
+
+<!-- A: afinador -->
+<div class="p"><div class="tag">Opção A · Afinador</div>
+<svg width="360" height="230" viewBox="-170 -150 340 215">
+ <path d="M-140 0 A140 140 0 0 1 140 0" fill="none" stroke="#e2bd6a" stroke-width="6" stroke-linecap="round"/>
+ 
+ <g id="ticks"></g>
+ <line x1="0" y1="10" x2="0" y2="-150" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+ <circle r="16" fill="#e2bd6a"/><circle r="6" fill="#14100c"/>
+</svg>
+<div class="g">GRUPO</div>
+<div style="font:800 86px/1 Outfit;color:#fff;letter-spacing:.02em">TOM <span style="color:#e2bd6a;font-weight:300">CERTO</span></div>
+</div>
+
+<!-- B: diapasão -->
+<div class="p"><div class="tag">Opção B · Diapasão</div>
+<svg width="300" height="260" viewBox="-130 -125 260 250">
+ <g fill="none" stroke-linecap="round">
+  <path d="M-80 -40 Q-95 0 -80 40" stroke="#e2bd6a" stroke-width="5" opacity=".9"/>
+  <path d="M-105 -62 Q-128 0 -105 62" stroke="#e2bd6a" stroke-width="4" opacity=".5"/>
+  <path d="M80 -40 Q95 0 80 40" stroke="#e2bd6a" stroke-width="5" opacity=".9"/>
+  <path d="M105 -62 Q128 0 105 62" stroke="#e2bd6a" stroke-width="4" opacity=".5"/>
+  <path d="M-26 -110 L-26 -10 Q-26 22 0 22 Q26 22 26 -10 L26 -110" stroke="#fff" stroke-width="15"/>
+  <line x1="0" y1="22" x2="0" y2="112" stroke="#fff" stroke-width="15"/>
+ </g>
+ <circle cx="0" cy="112" r="11" fill="#e2bd6a"/>
+</svg>
+<div class="g">GRUPO</div>
+<div style="font:700 92px/1 'Playfair Display';color:#fff">Tom <i style="color:#e2bd6a">Certo</i></div>
+</div>
+
+<!-- C: nota + certo -->
+<div class="p"><div class="tag">Opção C · Nota no ponto</div>
+<svg width="300" height="260" viewBox="-130 -125 260 250">
+ <circle r="112" fill="none" stroke="#e2bd6a" stroke-width="6"/>
+ <path d="M-50 12 L-12 50 L48 -44" fill="none" stroke="#e2bd6a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M48 -44 L48 -66 Q64 -62 74 -48" fill="none" stroke="#e2bd6a" stroke-width="9" stroke-linecap="round"/>
+ <ellipse cx="-52" cy="16" rx="23" ry="16" transform="rotate(-25 -52 16)" fill="#fff"/>
+</svg>
+<div class="g">GRUPO</div>
+<div style="font:700 88px/1 'Playfair Display';color:#fff">Tom <span style="font-family:Outfit;font-weight:300;color:#e2bd6a">Certo</span></div>
+</div>
+<script>
+const g=document.getElementById('ticks');let s='';
+for(let i=-6;i<=6;i++){if(i==0)continue;const a=(i*13)*Math.PI/180,big=i%3==0,r1=big?100:110,r2=126;
+s+=`<line x1="${Math.sin(a)*r1}" y1="${-Math.cos(a)*r1}" x2="${Math.sin(a)*r2}" y2="${-Math.cos(a)*r2}" stroke="#c9bfae" stroke-width="${big?4:3}" stroke-linecap="round" opacity="${big?.9:.55}"/>`}
+s+=`<polygon points="0,-128 -9,-142 9,-142" fill="#e2bd6a"/>`;
+g.innerHTML=s;
+</script>
+</body></html>
