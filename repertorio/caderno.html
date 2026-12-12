@@ -37,6 +37,7 @@ input,textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:var
 .grp{display:flex;align-items:center;gap:4px;border:1px solid var(--ln);border-radius:12px;padding:2px}
 .grp button{border:none;background:none;min-width:44px;justify-content:center}
 .lbl{font-size:13px;color:var(--cz)}
+.voz{font-size:.78em;opacity:.8;font-style:italic}
 pre.cifra{font:var(--fs,19px)/1.45 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;margin:18px 0;overflow-x:auto}
 pre.cifra .c{color:var(--ouro);font-weight:700}
 .vazio{background:var(--card);border:1px dashed var(--ln);border-radius:14px;padding:20px;margin-top:18px}
@@ -142,6 +143,8 @@ const BLOCOS=[
  ["Reta Final",[["Cheia de manias",""],["É tarde demais",""],["Cigana",""],["Sozinho",""],["Essa tal liberdade",""],["Depois do prazer",""],["Mineirinho",""],["Que se chama amor",""],["Liberdade sonhada",""]]],
 ];
 const ARTISTA={"Liberdade sonhada":"Katinguelê","Oa oa (Canção do amor)":"Art Popular","24 horas de amor":"Exaltasamba","Se a fila andar":"Toninho Geraes","Batucada dos nossos tantãs": "Fundo de Quintal", "Conselho": "Almir Guineto", "Domingo": "Só Pra Contrariar", "Ponta de dor": "Jorge Aragão", "Minta pra mim": "Jorge Aragão", "Fim da tristeza": "Arlindo Cruz", "Sempre acesa": "Galocantô", "Coisa de pele": "Jorge Aragão", "Eu e você sempre": "Jorge Aragão", "Te amo princesa": "Negritude Jr.", "Santa Luzia": "Soweto", "Farol das estrelas": "Soweto", "Deixa acontecer": "Revelação", "Vejo a lua": "Exaltasamba", "Maria da Cruz": "Exaltasamba", "Deixa a vida me levar": "Zeca Pagodinho", "Revivendo a janela": "Jorge Aragão", "Amizade": "Fundo de Quintal", "Cheia de manias": "Raça Negra", "É tarde demais": "Raça Negra", "Cigana": "Raça Negra", "Sozinho": "Raça Negra", "Essa tal liberdade": "Só Pra Contrariar", "Depois do prazer": "Só Pra Contrariar", "Mineirinho": "Só Pra Contrariar", "Que se chama amor": "Só Pra Contrariar"};
+const VOZ={"Katinguelê":"tenor","Art Popular":"tenor","Exaltasamba":"tenor","Toninho Geraes":"barítono","Fundo de Quintal":"vozes variadas","Almir Guineto":"barítono","Só Pra Contrariar":"tenor","Jorge Aragão":"barítono","Arlindo Cruz":"barítono","Galocantô":"tenor","Negritude Jr.":"tenor","Soweto":"tenor","Revelação":"barítono","Zeca Pagodinho":"barítono","Raça Negra":"tenor"};
+const vozDe=a=>VOZ[a]||"";
 const slug=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const MUS=[];BLOCOS.forEach(([b,ms])=>ms.forEach(([t,k,id])=>MUS.push({b,t,k,id:id||slug(t)})));
 // catálogo fixo das músicas; a ordem (blocos e posições) pode ser mudada pelo dono e fica na nuvem
@@ -498,7 +501,7 @@ function telaMusica(k){
   SECS=c?.texto?secoesDe(c.texto):[];
   if(palco&&!editando){telaPalco(k,c,dv,flat);return}
   let html=`<div class="top"><div class="lbl">${String(k+1).padStart(2,"0")} de ${MUS.length} · ${m.b}</div>
-   <div class="ttl">${esc(m.t)}</div>${ARTISTA[m.t]?`<div class="lbl">${esc(ARTISTA[m.t])}</div>`:""}
+   <div class="ttl">${esc(m.t)}</div>${ARTISTA[m.t]?`<div class="lbl">${esc(ARTISTA[m.t])}${vozDe(ARTISTA[m.t])?` <small class="voz">(${esc(vozDe(ARTISTA[m.t]))})</small>`:""}</div>`:""}
    <div class="row" style="margin:6px 0"><a class="btn yt" href="${esc(linkYT(m))}" target="_blank" rel="noopener"><span class="ytp">▶</span> ${ytOk(c?.video)?"Ouvir no YouTube":"Procurar no YouTube"}</a>
      ${podeGravar&&!OFFLINE?`<label class="dur">⏱ Tempo <input id="dur" inputmode="numeric" placeholder="3:40" value="${du?fmtDur(du):""}" aria-label="Duração da música em minutos e segundos"></label>`:du?`<span class="dur">⏱ ${fmtDur(du)}</span>`:""}</div>
    <div class="row">
@@ -865,7 +868,7 @@ async function baixarOffline(){
   }catch(e){toast("Download cancelado")}
 }
 // ---------- folha de cifra para impressão ----------
-const FOLHA_CSS=`@page{size:A4;margin:14mm 13mm 14mm}*{box-sizing:border-box}
+const FOLHA_CSS=`.voz{font-size:.78em;opacity:.8;font-style:italic}@page{size:A4;margin:14mm 13mm 14mm}*{box-sizing:border-box}
 body{margin:0;background:#fff;color:#151412;font:10.5pt/1.4 Inter,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .fl{max-width:184mm;margin:0 auto;padding:6mm 0}.fl+.fl{break-before:page}
 .cab{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:2px solid #151412;padding-bottom:6px}
@@ -899,7 +902,7 @@ function folhaMusica(k){const m=MUS[k],c=cifras[m.id];if(!c?.texto)return "";con
   const secs=[];secoesDe(c.texto).forEach(x=>{if(!secs.includes(x.nome))secs.push(x.nome)});
   const du=durDe(m.id),art=ARTISTA[m.t]||"";
   const tomTxt=b?nomeTom(b.pc+d,b.m):"";const orig=b&&d?`tom original da cifra: ${nomeTom(b.pc,b.m)}`:"";
-  return `<section class="fl"><div class="cab"><div><h1>${esc(m.t)}</h1>${art?`<div class="art">${esc(art)}</div>`:""}</div>${tomTxt?`<div class="tom">Tom<b>${esc(tomTxt)}</b></div>`:""}</div>
+  return `<section class="fl"><div class="cab"><div><h1>${esc(m.t)}</h1>${art?`<div class="art">${esc(art)}${vozDe(art)?` <small class="voz">(${esc(vozDe(art))})</small>`:""}</div>`:""}</div>${tomTxt?`<div class="tom">Tom<b>${esc(tomTxt)}</b></div>`:""}</div>
    <div class="info">${orig?`<span>${esc(orig)}</span>`:""}${du?`<span>Duração: <b>${fmtDur(du)}</b></span>`:""}<span>${esc(m.b)} · nº ${k+1} do repertório</span></div>
    ${secs.length?`<div class="est">${secs.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
    ${c.nota?`<div class="rec"><b>Recado:</b> ${esc(c.nota)}</div>`:""}
@@ -907,7 +910,7 @@ function folhaMusica(k){const m=MUS[k],c=cifras[m.id];if(!c?.texto)return "";con
    <div class="rod"><span>${esc(m.t)}${tomTxt?" · "+esc(tomTxt):""}</span><span>Caderno de Cifras</span></div></section>`}
 function folhaCapa(ids){let h=`<section class="fl capa"><h1>Repertório</h1><div class="art">Pagode &amp; Samba · ${ids.length} músicas</div><table>`;let bl="";
   MUS.forEach((m,k)=>{if(!ids.includes(m.id))return;if(m.b!==bl){bl=m.b;h+=`<tr class="bl"><td colspan="4">${esc(bl)}</td></tr>`}
-    const t=tomInfo(tomBase(k))?tomExibido(k):"",du=durDe(m.id);h+=`<tr><td class="n">${k+1}</td><td>${esc(m.t)}${ARTISTA[m.t]?` <span style="color:#8a8478">· ${esc(ARTISTA[m.t])}</span>`:""}</td><td class="d">${du?fmtDur(du):""}</td><td class="t">${esc(t)}</td></tr>`});
+    const t=tomInfo(tomBase(k))?tomExibido(k):"",du=durDe(m.id);h+=`<tr><td class="n">${k+1}</td><td>${esc(m.t)}${ARTISTA[m.t]?` <span style="color:#8a8478">· ${esc(ARTISTA[m.t])}${vozDe(ARTISTA[m.t])?` <small class="voz">(${esc(vozDe(ARTISTA[m.t]))})</small>`:""}</span>`:""}</td><td class="d">${du?fmtDur(du):""}</td><td class="t">${esc(t)}</td></tr>`});
   return h+`</table></section>`}
 function folhaDoc(ids){const todos=!ids;if(todos)ids=MUS.map(m=>m.id);const ks=MUS.map((m,k)=>ids.includes(m.id)?k:-1).filter(k=>k>=0);
   const titulo=todos?"Songbook - Pagode & Samba":`${MUS[ks[0]].t} - cifra`;
@@ -941,7 +944,7 @@ async function cartaz(){
           g.textAlign="right";g.font=`700 ${Math.round(lh*.5)}px ${SANS}`;g.fillText(tom,x+cw,y);
           const xt=x+lh*.95,mx=cw-lh*.95-lh*1.5;g.textAlign="left";g.fillStyle="#fff";g.font=`600 ${Math.round(lh*.5)}px ${SANS}`;
           const tt=corta(m.t,mx);g.fillText(tt,xt,y);const wt=g.measureText(tt).width;
-          const art=ARTISTA[m.t];if(art&&tt===m.t){g.fillStyle=CZ;g.font=`400 ${Math.round(lh*.38)}px ${SANS}`;const sobra=mx-wt-12;if(sobra>60)g.fillText(corta(art,sobra),xt+wt+12,y)}})})});
+          const art=ARTISTA[m.t]?ARTISTA[m.t]+(vozDe(ARTISTA[m.t])?" ("+vozDe(ARTISTA[m.t])+")":""):"";if(art&&tt===m.t){g.fillStyle=CZ;g.font=`400 ${Math.round(lh*.38)}px ${SANS}`;const sobra=mx-wt-12;if(sobra>60)g.fillText(corta(art,sobra),xt+wt+12,y)}})})});
     const hoje=new Date(),data=`${String(hoje.getDate()).padStart(2,"0")}/${String(hoje.getMonth()+1).padStart(2,"0")}/${hoje.getFullYear()}`;
     g.textAlign="center";g.fillStyle=CZ;g.font=`400 20px ${SANS}`;g.fillText(`Tons e tempos do Caderno de Cifras · ${data}${tot.f?` · ${tot.f} música(s) com tempo estimado`:""}`,W/2,H-74);
     const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const nome=`repertorio-${data.replace(/\//g,"-")}.png`;
