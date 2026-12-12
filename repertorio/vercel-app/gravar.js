@@ -3,15 +3,17 @@
 let fluxo=null,rec=null,partes=[],caixa=null,bGrav=null,trava=null,t0=0,relogio=null,frente=true;
 const css=document.createElement("style");css.textContent=`
 #gvBtn{position:fixed;right:14px;bottom:96px;z-index:55;width:56px;height:56px;border-radius:50%;border:2px solid #e2bd6a;background:#14100ce6;color:#fff;font-size:24px;box-shadow:0 4px 14px #0008;cursor:pointer}
-#gvBox.deitado{width:min(60vw,300px)}
-#gvBox{position:fixed;top:56px;right:10px;z-index:65;width:min(40vw,176px);border-radius:14px;overflow:hidden;background:#000;border:2px solid #e2bd6a;box-shadow:0 6px 20px #000a;touch-action:none}
+#gvBox.deitado{width:min(62vw,320px)}
+#gvBox{position:fixed;top:56px;right:10px;z-index:65;width:min(46vw,200px);border-radius:14px;overflow:hidden;background:#000;border:2px solid #e2bd6a;box-shadow:0 6px 20px #000a;touch-action:none}
 #gvBtn[hidden]{display:none!important}
 #gvBox canvas{display:block;width:100%;height:auto;transform:scaleX(-1)}
 #gvBox.tras canvas{transform:none}
-#gvBox .bar{display:flex;gap:4px;padding:5px;background:#14100c}
-#gvBox button{flex:1;min-height:40px;border-radius:8px;border:0;font:700 13px system-ui,sans-serif;white-space:nowrap;cursor:pointer;padding:0 4px}
-#gvRec{background:#d33;color:#fff}#gvRec.on{background:#fff;color:#d33}
-#gvX,#gvVira,#gvModo{background:#2a2420;color:#fff;flex:0 0 40px!important}
+#gvBox .ctl{padding:6px;background:#14100c;display:grid;gap:6px}
+#gvBox .bar{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#gvBox button{border:0;border-radius:10px;cursor:pointer;font:600 11px/1.1 system-ui,sans-serif;color:#fff;background:#2a2420;min-height:46px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#gvBox button b{font-size:18px;line-height:1}
+#gvBox #gvRec{background:#d33;font:700 16px system-ui,sans-serif;min-height:50px;flex-direction:row}#gvBox #gvRec.on{background:#fff;color:#d33}
+
 #gvT{position:absolute;z-index:2;top:6px;left:6px;background:#d33;color:#fff;font:700 12px system-ui;padding:2px 7px;border-radius:9px;display:none}
 #gvBox.gravando #gvT{display:block}
 #gvF{position:absolute;z-index:2;top:6px;right:6px;background:#000a;color:#e2bd6a;font:700 10px system-ui;padding:2px 6px;border-radius:8px}
@@ -30,11 +32,11 @@ async function liga(){
 function desliga(){if(fluxo)fluxo.getTracks().forEach(t=>t.stop());fluxo=null}
 async function abre(){
   if(caixa)return;
-  caixa=document.createElement("div");caixa.id="gvBox";caixa.innerHTML=`<span id="gvT">● 0:00</span><span id="gvF"></span><video hidden></video><canvas id="gvPrev" width="1080" height="1920"></canvas><div class="bar"><button id="gvVira" title="Trocar câmera" aria-label="Trocar câmera">⟲</button><button id="gvRec">● Gravar</button><button id="gvModo" title="Enquadramento">⤢</button><button id="gvX" aria-label="Fechar câmera">✕</button></div>`;
+  caixa=document.createElement("div");caixa.id="gvBox";caixa.innerHTML=`<span id="gvT">● 0:00</span><span id="gvF"></span><video hidden></video><canvas id="gvPrev" width="1080" height="1920"></canvas><div class="ctl"><button id="gvRec">● Gravar</button><div class="bar"><button id="gvVira"><b>⟲</b>Virar</button><button id="gvModo"><b>⤢</b><span>Inteira</span></button><button id="gvX"><b>✕</b>Fechar</button></div></div>`;
   document.body.appendChild(caixa);bGrav.hidden=true;
   if(!await liga()){fecha();return}
   laco2();
-  const bm=caixa.querySelector("#gvModo");const rot=()=>{bm.textContent=modo==="inteira"?"⤢":"⤡";bm.title=modo==="inteira"?"Inteira, sem corte (toque para tela cheia)":"Tela cheia, com corte (toque para inteira)"};rot();
+  const bm=caixa.querySelector("#gvModo");const rot=()=>{bm.innerHTML=modo==="inteira"?"<b>⤢</b>Inteira":"<b>⤡</b>Cheia";bm.title=modo==="inteira"?"Inteira, sem corte (toque para tela cheia)":"Tela cheia, com corte (toque para inteira)"};rot();
   bm.onclick=()=>{modo=modo==="inteira"?"cheia":"inteira";try{localStorage.setItem("tomcerto-enq",modo)}catch(e){}rot();avisa(modo==="inteira"?"Imagem inteira, sem zoom":"Tela cheia (corta as bordas)")};
   caixa.querySelector("#gvRec").onclick=()=>rec?para():grava();
   caixa.querySelector("#gvX").onclick=()=>{if(rec){avisa("Pare a gravação antes de fechar");return}fecha()};
@@ -76,14 +78,17 @@ async function salva(){
   const podeEnviar=!!navigator.canShare?.({files:[f]});
   const o=document.createElement("div");o.id="gvFim";
   o.innerHTML=`<div><video src="${url}" controls playsinline></video><b style="color:#e2bd6a">Vídeo pronto</b><br>${ext.toUpperCase()} · ${tela&&tela.width>tela.height?"16:9 (deitado)":"9:16 (em pé)"} · ${(blob.size/1048576).toFixed(1)} MB${ext==="webm"?`<br><span style="color:#ff8a7a">Este celular gravou em WebM. A galeria e o Instagram podem não abrir. Me avise.</span>`:""}<div style="clear:both"></div>
-  ${podeEnviar?`<button id="gvEnv" style="background:#e2bd6a;color:#14100c">📤 Enviar para Instagram, WhatsApp ou Fotos</button>`:""}
-  <button id="gvBaixa" style="background:#2a2420;color:#fff">⬇ Salvar no celular (pasta Downloads)</button>
-  <button id="gvOk" style="background:none;color:#c9bfae;border:1px solid #555">Fechar</button></div>`;
+  <button id="gvBaixa" style="background:#e2bd6a;color:#14100c">✅ Salvar na galeria</button>
+  ${podeEnviar?`<button id="gvEnv" style="background:#2a2420;color:#fff">📤 Enviar (Instagram, WhatsApp…)</button>`:""}
+  <button id="gvOk" style="background:none;color:#ff8a7a;border:1px solid #ff8a7a88">🗑 Descartar</button></div>`;
   document.body.appendChild(o);
-  o.querySelector("#gvBaixa").onclick=()=>{baixa();avisa("Salvo em Arquivos › Downloads")};
-  o.querySelector("#gvOk").onclick=()=>{o.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};
+  let salvo=false;const fim=()=>{o.remove();setTimeout(()=>URL.revokeObjectURL(url),salvo?60000:0)};
+  o.querySelector("#gvBaixa").onclick=()=>{baixa();salvo=true;avisa("Vídeo salvo. Na galeria fica no álbum Download");fim()};
+  o.querySelector("#gvOk").onclick=()=>{if(salvo){fim();return}confirmaDescarte(()=>{fim();avisa("Vídeo descartado")})};
   const env=o.querySelector("#gvEnv");if(env)env.onclick=async()=>{try{await navigator.share({files:[f],title:"Grupo Tom Certo"})}catch(e){}};
-  baixa()}
+}
+function confirmaDescarte(ok){const c=document.createElement("div");c.id="gvFim";c.style.zIndex=95;c.innerHTML=`<div style="text-align:center"><b>Descartar este vídeo?</b><br>Ele não fica salvo em lugar nenhum.<button id="gvSim" style="background:#d33;color:#fff">Sim, descartar</button><button id="gvNao" style="background:#2a2420;color:#fff">Não, voltar</button></div>`;document.body.appendChild(c);
+  c.querySelector("#gvSim").onclick=()=>{c.remove();ok()};c.querySelector("#gvNao").onclick=()=>c.remove()}
 function arrasta(el){let sx=0,sy=0,ox=0,oy=0,m=false;
   el.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;m=true;sx=e.clientX;sy=e.clientY;const r=el.getBoundingClientRect();ox=r.left;oy=r.top;el.setPointerCapture(e.pointerId)});
   el.addEventListener("pointermove",e=>{if(!m)return;const x=Math.max(0,Math.min(innerWidth-el.offsetWidth,ox+e.clientX-sx)),y=Math.max(0,Math.min(innerHeight-el.offsetHeight,oy+e.clientY-sy));el.style.left=x+"px";el.style.top=y+"px";el.style.right="auto"});
