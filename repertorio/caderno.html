@@ -37,6 +37,7 @@ input,textarea,select{font:16px Inter,sans-serif;color:var(--ink);background:var
 .grp{display:flex;align-items:center;gap:4px;border:1px solid var(--ln);border-radius:12px;padding:2px}
 .grp button{border:none;background:none;min-width:44px;justify-content:center}
 .lbl{font-size:13px;color:var(--cz)}
+.conf{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}.confin{background:var(--card);border:1px solid var(--ouro);border-radius:14px;padding:16px 18px;max-width:420px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.5)}.confin p{margin:0 0 14px;font-size:16px;line-height:1.45}.confin .row{gap:10px}
 .voz{font-size:.78em;opacity:.8;font-style:italic}
 pre.cifra{font:var(--fs,19px)/1.45 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;margin:18px 0;overflow-x:auto}
 pre.cifra .c{color:var(--ouro);font-weight:700}
@@ -486,6 +487,11 @@ function linkYT(m){const v=cifras[m.id]?.video;return ytOk(v)?v:"https://www.you
 function tomBase(k){const m=MUS[k],c=cifras[m.id];return c?.tom||(c?.texto&&primeiroAcorde(c.texto))||m.k||""}
 const deslDe=id=>{const c=cifras[id];if(!lider()&&(db||OFFLINE))return c&&typeof c.desl==="number"?c.desl:0;if(c&&typeof c.desl==="number")return c.desl;return pref.desl[id]||0};
 let deslTimer={};
+function confirma(msg,okTxt,ok){document.querySelector(".conf")?.remove();const o=document.createElement("div");o.className="conf";
+  o.innerHTML=`<div class="confin" role="alertdialog" aria-modal="true" aria-label="Confirmação"><p>${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="nao">Não</button><button class="pri sim">${esc(okTxt)}</button></div></div>`;
+  const fecha=()=>{o.remove();document.removeEventListener("keydown",tecla,true)},tecla=e=>{if(e.key==="Escape"){e.stopPropagation();fecha()}};
+  o.addEventListener("click",e=>{e.stopPropagation();if(e.target===o)fecha()});o.querySelector(".nao").onclick=fecha;o.querySelector(".sim").onclick=()=>{fecha();ok()};
+  document.addEventListener("keydown",tecla,true);document.body.appendChild(o);o.querySelector(".nao").focus()}
 function mudaDesl(k,nd){if(!lider()&&(db||OFFLINE)){toast("Só o cantor muda o tom");return}const id=MUS[k].id,c=cifras[id];
   if(db&&podeGravar&&c?.texto){c.desl=nd;try{localStorage.setItem(LS,JSON.stringify(cifras))}catch(e){}
     clearTimeout(deslTimer[id]);deslTimer[id]=setTimeout(()=>db.doc("cifras/"+id).update({desl:nd}).catch(()=>toast("Tom salvo só neste aparelho")),700)}
@@ -510,7 +516,7 @@ function telaMusica(k){
      <div class="grp" aria-label="Velocidade da rolagem"><button id="vMenos" aria-label="Rolar mais devagar">🐢</button><span class="lbl" id="vel">${pref.vel}</span><button id="vMais" aria-label="Rolar mais rápido">🐇</button></div>
      ${podeGravar?`<button id="bEd">✎ ${c?.texto?"Editar":"Colar cifra"}</button>`:""}
    </div>
-   ${b?`<div class="lbl">${d?`Tom original da cifra: ${esc(nomeTom(b.pc,b.m))} · ${d>0?"+":""}${d} semitom(ns)${lider()?` <button id="tZero" style="min-height:32px;padding:2px 10px;font-size:13px">↺ voltar ao tom da cifra</button>`:""}`:`Tom da cifra: ${esc(nomeTom(b.pc,b.m))}`}${m.k&&m.k!==nomeTom(b.pc+d,b.m)?` · no repertório: ${esc(m.k)}`:""}</div>`:""}
+   ${b?`<div class="lbl">${d?`Tom original da cifra: ${esc(nomeTom(b.pc,b.m))} · ${d>0?"+":""}${d} ${Math.abs(d)===1?"semitom":"semitons"}`:`Tom da cifra: ${esc(nomeTom(b.pc,b.m))} (original)`}${lider()?` <button id="tZero" style="min-height:32px;padding:2px 10px;font-size:13px">↺ voltar ao tom original</button>`:""}${m.k&&m.k!==nomeTom(b.pc+d,b.m)?` · no repertório: ${esc(m.k)}`:""}</div>`:""}
    ${chips()}
   </div>`+extrasMusica(k,m,c);
   if(editando){
@@ -533,7 +539,7 @@ function telaMusica(k){
   }
   app.innerHTML=html;
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
-  on("tMais",()=>mudaDesl(k,d+1));on("tZero",()=>mudaDesl(k,0));
+  on("tMais",()=>mudaDesl(k,d+1));on("tZero",()=>{if(!d){toast("Esta música já está no tom original");return}confirma(`Voltar “${m.t}” para o tom original (${nomeTom(tomInfo(tomBase(k)).pc,tomInfo(tomBase(k)).m)})? O tom que você salvou (${tomExibido(k)}) será apagado.`,"Sim, voltar",()=>mudaDesl(k,0))});
   on("tMenos",()=>mudaDesl(k,d-1));
   on("fMais",()=>{pref.fs=Math.min(40,pref.fs+2);salvaPref();telaMusica(k)});
   on("fMenos",()=>{pref.fs=Math.max(12,pref.fs-2);salvaPref();telaMusica(k)});
