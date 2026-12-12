@@ -79,6 +79,11 @@ body.palco .wrap{max-width:none;padding:0 14px 40vh}
 .ptop{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);padding:6px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px}
 .ptop .pt{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ptop button{min-height:36px;padding:4px 10px}
 .ptop .secs{flex:1 0 100%;padding:0}
+.ptop button{min-height:36px;padding:2px 10px;font-size:14px}.ptop .grp{display:inline-flex;align-items:center}.ptop .grp button{min-height:36px}.ptop .pt{flex:1 1 100%;font-size:14px}
+.pautado{background:#f4eedf;color:#1d1b17;border-radius:12px;padding:14px 12px;box-shadow:inset 0 0 0 1px #e2d6bb}
+.pautado .c,.pautado .c *{color:#8a5a0c}.pautado .tab{background:#fffaf0;border-color:#d8ccb0;color:#1d1b17}.pautado .tab b{color:#8a5a0c}.pautado .tabl{color:#6b6253}
+.pautado .sg{background-image:repeating-linear-gradient(to bottom,rgba(70,58,35,.32) 0 1px,transparent 1px .24em);background-size:100% .97em;background-repeat:no-repeat;background-position:0 1.62em}
+.pautado .sg .c{margin-bottom:1.3em}.pautado .ac:hover{background:#ead9b0}
 .pfim{color:var(--cz);font-size:18px;margin-top:24px;border-top:1px solid var(--ln);padding-top:10px}.pfim b{color:var(--ink)}
 .pdica{position:fixed;inset:auto 0 0 0;text-align:center;font-size:12px;color:var(--cz);padding:4px;pointer-events:none;background:linear-gradient(transparent,var(--bg))}
 .voz h4{margin:12px 0 4px;font-size:15px}.voz .nt{font-weight:700;color:var(--ouro);min-width:64px;text-align:center}
@@ -537,12 +542,13 @@ function telaMusica(k){
   on("bSimp",()=>{pref.simp=!pref.simp;salvaPref();telaMusica(k)});
   const sc=document.getElementById("sCapo");if(sc)sc.onchange=()=>{pref.capo=+sc.value;salvaPref();telaMusica(k)};
   const di=document.getElementById("dur");if(di)di.onchange=()=>{const v=lerDur(di.value);if(v===null){toast("Use minutos:segundos, ex.: 3:40");di.value=du?fmtDur(du):"";return}if(v!==du)mudaDur(k,v)};
-  atualizaBarra(k);ligaChips(app);ligaPapel(app);
+  atualizaBarra(k);ligaChips(app);ligaPapel(app);marcaPauta();
   on("bPalco",entraPalco);on("bFolha",()=>baixarFolha([m.id]));
   app.querySelectorAll("[data-ens]").forEach(b=>b.onclick=()=>{const v=b.dataset.ens===ensDe(m.id)?"":b.dataset.ens;mudaCampo(k,{ensaio:v},v?"Ensaio: "+ENS[v][1]:"Marcação de ensaio tirada");telaMusica(k)});
   on("bNota",()=>{const v=document.getElementById("nota").value.trim().slice(0,1000);document.getElementById("nota").blur();mudaCampo(k,{nota:v},v?"Recado salvo":"Recado apagado");telaMusica(k)});
   // achar o tom pela voz
   on("bTab",()=>{pref.verTab=pref.verTab===false;salvaPref();toast(pref.verTab?"Tablatura aparecendo":"Tablatura escondida");telaMusica(k)});
+  on("bPauta",()=>{pref.pauta=!pref.pauta;salvaPref();telaMusica(k)});
   on("bPart",()=>{pref.verPart=!pref.verPart;salvaPref();toast(pref.verPart?"Partitura ligada: nas tablaturas e na janela do acorde":"Partitura desligada");telaMusica(k)});
   on("bVoz",()=>{pref.verVoz=!pref.verVoz;salvaPref();if(!pref.verVoz)paraMic(false);telaMusica(k)});
   on("vCad",()=>{const K=tomSoa(k);if(K)tocaBase(K)});
@@ -572,6 +578,7 @@ function extrasMusica(k,m,c){const e=ensDe(m.id);let h=`<div class="row" style="
   if(podeGravar&&!OFFLINE)h+=`<div class="nota"><label for="nota"><b>📝 Recados para a banda</b></label><textarea id="nota" maxlength="1000" placeholder="Ex.: cavaco começa sozinho · parada no 2º refrão · emenda direto na próxima">${esc(c?.nota||"")}</textarea><button id="bNota">Salvar recado</button></div>`;
   else if(c?.nota)h+=`<div class="nota"><b>📝 Recado:</b> ${esc(c.nota)}</div>`;
   return h}
+function marcaPauta(){app.querySelectorAll("pre.cifra").forEach(p=>p.classList.toggle("pautado",!!pref.pauta))}
 function chips(){if(!SECS.length)return "";const u=[];SECS.forEach(x=>{const e=u.find(y=>y.nome===x.nome);if(e)e.n++;else u.push({nome:x.nome,n:1})});
   return `<div class="secs" role="group" aria-label="Partes da música">${u.map(x=>`<button data-sec="${esc(x.nome)}">${esc(x.nome)}${x.n>1?` <small>×${x.n}</small>`:""}</button>`).join("")}</div>`}
 function irSecao(nome){const top=document.querySelector(".ptop,.top");const h=top?top.offsetHeight:0;
@@ -588,15 +595,18 @@ function saiPalco(render=true){palco=false;document.body.classList.remove("palco
   try{trPalco?.release()}catch(e){}trPalco=null;if(render)rota(false)}
 function telaPalco(k,c,dv,flat){const m=MUS[k],p=MUS[k+1];nav.hidden=true;
   app.innerHTML=`<div class="ptop"><span class="pt"><b>${esc(m.t)}</b> · <span class="tk">${esc(tomExibido(k))}</span> · ${k+1}/${MUS.length}</span>
-    <button id="pMenos" aria-label="Diminuir letra">A−</button><button id="pMais" aria-label="Aumentar letra">A+</button><button id="pSair">✕ Sair</button>${chips()}</div>
+    <button id="pRolar" class="pri">${rolando?"❚❚ Pausar":"▶ Rolar"}</button><span class="grp" aria-label="Velocidade da rolagem"><button id="pVm" aria-label="Rolar mais devagar">🐢</button><span class="lbl" id="pVel">${pref.vel}</span><button id="pVM" aria-label="Rolar mais rápido">🐇</button></span><span class="grp"><button id="pMenos" aria-label="Diminuir letra">A−</button><button id="pMais" aria-label="Aumentar letra">A+</button></span><button id="pSair">✕ Sair</button>${chips()}</div>
     ${c?.nota?`<div class="nota">📝 ${esc(c.nota)}</div>`:""}
     ${c?.texto?`<pre class="cifra" style="--fs:${pref.fsP}px">${renderCifra(c.texto,dv,flat)}</pre>`:`<div class="vazio">Essa música ainda não tem cifra.</div>`}
     <div class="pfim">${p?`Próxima: <b>${esc(p.t)}</b>${tomInfo(tomBase(k+1))?` · <span class="tk">${esc(tomExibido(k+1))}</span>`:""}`:"Fim do repertório"}</div>
-    <div class="pdica">Toque na metade de baixo para avançar · na de cima para voltar</div>`;
-  ligaChips(app);
+    <div class="pdica">Toque embaixo para avançar · em cima para voltar</div>`;
+  ligaChips(app);marcaPauta();
   document.getElementById("pMenos").onclick=()=>{pref.fsP=Math.max(14,pref.fsP-2);salvaPref();telaPalco(k,c,dv,flat)};
   document.getElementById("pMais").onclick=()=>{pref.fsP=Math.min(60,pref.fsP+2);salvaPref();telaPalco(k,c,dv,flat)};
-  document.getElementById("pSair").onclick=()=>saiPalco()}
+  document.getElementById("pSair").onclick=()=>saiPalco();
+  document.getElementById("pRolar").onclick=()=>rolando?parar():rolar();
+  const vel=dv2=>{pref.vel=Math.max(5,Math.min(120,pref.vel+dv2));salvaPref();document.getElementById("pVel").textContent=pref.vel};
+  document.getElementById("pVm").onclick=()=>vel(-5);document.getElementById("pVM").onclick=()=>vel(5)}
 document.addEventListener("click",e=>{if(!palco||idxAtual()<0)return;if(e.target.closest("button,a,select,input,textarea,#pop,.ptop"))return;
   const k=idxAtual(),fim=innerHeight+scrollY>=document.documentElement.scrollHeight-4;
   if(e.clientY>innerHeight/2){if(fim)ir(k+1);else scrollBy({top:innerHeight*.75,behavior:"smooth"})}
@@ -710,7 +720,7 @@ function diagBotao(a){const ins=instAtual();
   if(ins==="baixo"){const n=notasAc(a);return `<button class="bx" data-ac="${esc(a)}" data-n="1"><b class="tk">${esc(a)}</b><small>baixo: <b>${esc(n?n.baixo:"?")}</b>${n?" · "+n.nomes.map(esc).join(" "):""}</small></button>`}const fs=formas(a,ins);const n=fs.length;const i=n?(pref.alt[ins+"|"+a]||0)%n:0;
   return `<button data-ac="${esc(a)}" data-n="${Math.max(n,1)}" title="Toque para ver outra posição">${svgAcorde(esc(a),fs[i],ins)}${n>1?`<small>${i+1}/${n}</small>`:""}</button>`}
 function blocoAcordes(txt,d,flat,soa){
-  const bVoz=(temTab(txt)?`<button id="bTab" class="tg" aria-pressed="${pref.verTab!==false}">🎸 Tablatura</button>`:"")+`<button id="bPart" class="tg" aria-pressed="${!!pref.verPart}">𝄞 Partitura</button><button id="bVoz" class="tg" aria-pressed="${!!pref.verVoz}">🎤 Achar meu tom</button>`,pVoz=pref.verVoz?blocoVoz():"";
+  const bVoz=(temTab(txt)?`<button id="bTab" class="tg" aria-pressed="${pref.verTab!==false}">🎸 Tablatura</button>`:"")+`<button id="bPart" class="tg" aria-pressed="${!!pref.verPart}">𝄞 Partitura</button><button id="bPauta" class="tg" aria-pressed="${!!pref.pauta}">📜 Fundo de partitura</button><button id="bVoz" class="tg" aria-pressed="${!!pref.verVoz}">🎤 Achar meu tom</button>`,pVoz=pref.verVoz?blocoVoz():"";
   const lista=acordesDaCifra(txt,d,flat);if(!lista.length||soLetra())return `<div class="acbar">${bVoz}</div>`+pVoz;
   const capo=pref.capo||0;
   let h=`<div class="acbar"><button id="bVerAc" aria-expanded="${pref.verAc}">🎸 ${pref.verAc?"Esconder acordes":`Ver acordes (${lista.length})`}</button>
@@ -873,6 +883,7 @@ pre.cifra{font:10.5pt/1.42 'JetBrains Mono',Consolas,monospace;white-space:pre-w
 .tab{display:block;white-space:pre;font-size:.85em;line-height:1.3;border:1px solid #d6d0c4;border-radius:6px;padding:6px 8px;margin:6px 0;break-inside:avoid}
 .tab b{color:#9a6a12}.tabl{display:block;font:600 8pt Inter,Arial,sans-serif;color:#5a554c;margin-bottom:3px;white-space:normal}
 .pauta{display:block;break-inside:avoid;margin:6px 0}.anc{display:none}
+.pautado .sg{background-image:repeating-linear-gradient(to bottom,rgba(70,58,35,.45) 0 .6pt,transparent .6pt .24em);background-size:100% .97em;background-repeat:no-repeat;background-position:0 1.6em}.pautado .sg .c{margin-bottom:1.3em}
 .rod{margin-top:14px;border-top:1px solid #d6d0c4;padding-top:4px;font-size:8pt;color:#8a8478;display:flex;justify-content:space-between}
 .capa h1{font-size:28pt;margin-top:0}.capa tr{break-inside:avoid}.capa tr.bl{break-after:avoid}.capa table{width:100%;border-collapse:collapse;margin-top:3mm;font-size:9.5pt}
 .capa td{padding:0 6px;line-height:1.3;border-bottom:1px solid #e4dfd4}.capa td.n{width:8mm;color:#8a8478}.capa td.t{text-align:right;font-weight:700;width:18mm}.capa td.d{text-align:right;width:16mm;color:#5a554c}
@@ -892,7 +903,7 @@ function folhaMusica(k){const m=MUS[k],c=cifras[m.id];if(!c?.texto)return "";con
    <div class="info">${orig?`<span>${esc(orig)}</span>`:""}${du?`<span>Duração: <b>${fmtDur(du)}</b></span>`:""}<span>${esc(m.b)} · nº ${k+1} do repertório</span></div>
    ${secs.length?`<div class="est">${secs.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
    ${c.nota?`<div class="rec"><b>Recado:</b> ${esc(c.nota)}</div>`:""}
-   ${diag}<pre class="cifra">${corpo.replace(/ data-pop="[^"]*"/g,"")}</pre>
+   ${diag}<pre class="cifra${pref.pauta?" pautado":""}">${corpo.replace(/ data-pop="[^"]*"/g,"")}</pre>
    <div class="rod"><span>${esc(m.t)}${tomTxt?" · "+esc(tomTxt):""}</span><span>Caderno de Cifras</span></div></section>`}
 function folhaCapa(ids){let h=`<section class="fl capa"><h1>Repertório</h1><div class="art">Pagode &amp; Samba · ${ids.length} músicas</div><table>`;let bl="";
   MUS.forEach((m,k)=>{if(!ids.includes(m.id))return;if(m.b!==bl){bl=m.b;h+=`<tr class="bl"><td colspan="4">${esc(bl)}</td></tr>`}
@@ -958,9 +969,9 @@ const ir=k=>{if(k>=0&&k<MUS.length)location.hash="m-"+MUS[k].id};
 let rolando=false,ult=0,acc=0,trava=null;
 function passo(t){if(!rolando)return;const dt=ult?(t-ult)/1000:0;ult=t;acc+=pref.vel*dt;const px=Math.floor(acc);if(px){acc-=px;window.scrollBy(0,px)}
   if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2){parar();return}requestAnimationFrame(passo)}
-async function rolar(){rolando=true;ult=0;acc=0;document.getElementById("bRolar").textContent="❚❚ Pausar";requestAnimationFrame(passo);
+async function rolar(){rolando=true;ult=0;acc=0;document.getElementById("bRolar").textContent="❚❚ Pausar";const pr=document.getElementById("pRolar");if(pr)pr.textContent="❚❚ Pausar";requestAnimationFrame(passo);
   try{trava=await navigator.wakeLock?.request("screen")}catch(e){}}
-function parar(){rolando=false;const b=document.getElementById("bRolar");if(b)b.textContent="▶ Rolar";try{trava?.release()}catch(e){}trava=null}
+function parar(){rolando=false;const b=document.getElementById("bRolar");if(b)b.textContent="▶ Rolar";const pr=document.getElementById("pRolar");if(pr)pr.textContent="▶ Rolar";try{trava?.release()}catch(e){}trava=null}
 // fecha a janela do acorde tocando fora dela ou com Esc
 document.addEventListener("click",e=>{const pop=document.getElementById("pop");if(pop.hidden||!document.contains(e.target))return;if(e.target.closest("#pop .popin,[data-pop]"))return;abrePop(null)});
 addEventListener("keydown",e=>{if(e.key==="Escape")abrePop(null)});
