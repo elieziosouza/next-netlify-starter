@@ -23,9 +23,21 @@ const css=document.createElement("style");css.textContent=`
 #gvFim button{display:block;width:100%;min-height:48px;border-radius:10px;border:0;margin-top:10px;font:700 15px system-ui;cursor:pointer}`;
 document.head.appendChild(css);
 const avisa=m=>{const t=document.getElementById("toast");if(t){t.textContent=m;t.classList.add("on");clearTimeout(t._g);t._g=setTimeout(()=>t.classList.remove("on"),2600)}else console.log(m)};
+function erroCam(e){const n=e&&e.name||"";const pc=!/android|iphone|ipad|ipod/i.test(navigator.userAgent);
+  const m=n==="NotAllowedError"||n==="SecurityError"?(pc?"O navegador bloqueou a câmera. Clique no cadeado ao lado do endereço do site, deixe <b>Câmera</b> e <b>Microfone</b> em <b>Permitir</b> e recarregue a página.":"O celular bloqueou a câmera. Toque no cadeado ao lado do endereço, permita <b>Câmera</b> e <b>Microfone</b> e recarregue."):
+    n==="NotReadableError"||n==="AbortError"?"A câmera está sendo usada por outro programa (Zoom, Teams, Meet, WhatsApp, Câmera do Windows…). Feche esse programa e tente de novo.":
+    n==="NotFoundError"||n==="OverconstrainedError"?"Não encontrei nenhuma câmera ligada neste aparelho. Se for webcam USB, confira se está conectada.":
+    "Não consegui abrir a câmera ("+(n||"erro")+"). Tente recarregar a página.";
+  const o=document.createElement("div");o.id="gvFim";o.innerHTML=`<div><b style="color:#e2bd6a">Câmera não abriu</b><p style="margin:8px 0 0">${m}</p><button style="background:#e2bd6a;color:#14100c">Entendi</button></div>`;
+  o.querySelector("button").onclick=()=>o.remove();document.body.appendChild(o)}
 async function liga(){
-  try{fluxo=await navigator.mediaDevices.getUserMedia({video:{facingMode:frente?"user":"environment",width:{ideal:1920},height:{ideal:1440}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
-  catch(e){avisa("Não consegui abrir a câmera. Permita câmera e microfone para este site.");return false}
+  const vid={facingMode:frente?"user":"environment",width:{ideal:1920},height:{ideal:1440}};
+  const aud={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
+  const tentativas=[{video:vid,audio:aud},{video:true,audio:true},{video:true,audio:false}];
+  let ult=null;fluxo=null;
+  for(const c of tentativas){try{fluxo=await navigator.mediaDevices.getUserMedia(c);break}catch(e){ult=e;if(e.name==="NotAllowedError"&&c.audio===aud)continue}}
+  if(!fluxo){erroCam(ult);return false}
+  if(!fluxo.getAudioTracks().length)avisa("Sem microfone: o vídeo vai sair sem som");
   try{const tr=fluxo.getVideoTracks()[0],cp=tr.getCapabilities?.();if(cp&&cp.zoom)await tr.applyConstraints({advanced:[{zoom:cp.zoom.min}]})}catch(e){}
   const v=caixa.querySelector("video");v.srcObject=fluxo;v.muted=true;v.playsInline=true;try{await v.play()}catch(e){}
   caixa.classList.toggle("tras",!frente);return true}
@@ -78,13 +90,13 @@ async function salva(){
   const baixa=()=>{const a=document.createElement("a");a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove()};
   const podeEnviar=!!navigator.canShare?.({files:[f]});
   const o=document.createElement("div");o.id="gvFim";
-  o.innerHTML=`<div><video src="${url}" controls playsinline></video><b style="color:#e2bd6a">Vídeo pronto</b><br>${ext.toUpperCase()} · ${tela&&tela.width>tela.height?"16:9 (deitado)":"9:16 (em pé)"} · ${(blob.size/1048576).toFixed(1)} MB${ext==="webm"?`<br><span style="color:#ff8a7a">Este celular gravou em WebM. A galeria e o Instagram podem não abrir. Me avise.</span>`:""}<div style="clear:both"></div>
-  <button id="gvBaixa" style="background:#e2bd6a;color:#14100c">✅ Salvar na galeria</button>
+  o.innerHTML=`<div><video src="${url}" controls playsinline></video><b style="color:#e2bd6a">Vídeo pronto</b><br>${ext.toUpperCase()} · ${tela&&tela.width>tela.height?"16:9 (deitado)":"9:16 (em pé)"} · ${(blob.size/1048576).toFixed(1)} MB${ext==="webm"?`<br><span style="color:#ff8a7a">Este navegador gravou em WebM. Para Instagram, use o Chrome ou me avise.</span>`:""}<div style="clear:both"></div>
+  <button id="gvBaixa" style="background:#e2bd6a;color:#14100c">✅ ${/android|iphone|ipad|ipod/i.test(navigator.userAgent)?"Salvar na galeria":"Salvar no computador"}</button>
   ${podeEnviar?`<button id="gvEnv" style="background:#2a2420;color:#fff">📤 Enviar (Instagram, WhatsApp…)</button>`:""}
   <button id="gvOk" style="background:none;color:#ff8a7a;border:1px solid #ff8a7a88">🗑 Descartar</button></div>`;
   document.body.appendChild(o);
   let salvo=false;const fim=()=>{o.remove();setTimeout(()=>URL.revokeObjectURL(url),salvo?60000:0)};
-  o.querySelector("#gvBaixa").onclick=()=>{baixa();salvo=true;avisa("Vídeo salvo. Na galeria fica no álbum Download");fim()};
+  o.querySelector("#gvBaixa").onclick=()=>{baixa();salvo=true;avisa(/android|iphone|ipad|ipod/i.test(navigator.userAgent)?"Vídeo salvo. Na galeria fica no álbum Download":"Vídeo salvo na pasta Downloads do computador");fim()};
   o.querySelector("#gvOk").onclick=()=>{if(salvo){fim();return}confirmaDescarte(()=>{fim();avisa("Vídeo descartado")})};
   const env=o.querySelector("#gvEnv");if(env)env.onclick=async()=>{try{await navigator.share({files:[f],title:"Grupo Tom Certo"})}catch(e){}};
 }
