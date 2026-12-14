@@ -5,8 +5,10 @@ const pinVale=pin?post({op:"check"}).then(r=>{if(r.status===403){try{localStorag
 let estado=null;const ouv={cifras:[],config:[],live:[]},ult={};
 const snap=c=>({metadata:{fromCache:false},docs:Object.entries((estado&&estado[c])||{}).map(([id,v])=>({id,data:()=>v}))});
 const avisa=c=>{ult[c]=JSON.stringify((estado&&estado[c])||{});ouv[c].forEach(cb=>{try{cb(snap(c))}catch(e){console.error(e)}})};
-let puxando=false;
-async function puxa(){if(puxando)return;puxando=true;try{const r=await fetch("/api/db",{cache:"no-store"});if(r.ok){estado=await r.json();for(const c in ouv)if(JSON.stringify(estado[c]||{})!==ult[c])avisa(c)}}catch(e){}puxando=false}
+let puxando=false,minV=0,pend=0,fimEscrita=0,fila=Promise.resolve();
+async function puxa(){if(puxando)return;puxando=true;const ini=Date.now();try{const r=await fetch("/api/db",{cache:"no-store"});if(r.ok){const novo=await r.json();
+  // ignora resposta velha: chegou durante/antes de uma gravação deste aparelho ou com versão anterior à que gravamos
+  if(pend===0&&ini>=fimEscrita&&(novo._v||0)>=minV){estado=novo;for(const c in ouv)if(JSON.stringify(estado[c]||{})!==ult[c])avisa(c)}}}catch(e){}puxando=false}
 setInterval(()=>{if(!document.hidden)puxa()},5000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)puxa()});
 const pronto=puxa();
@@ -14,9 +16,12 @@ async function grava(op,path,data){
   const [c,id]=path.split("/");estado=estado||{};estado[c]=estado[c]||{};
   if(op==="set")estado[c][id]=JSON.parse(JSON.stringify(data));else if(op==="update")estado[c][id]={...(estado[c][id]||{}),...JSON.parse(JSON.stringify(data))};else delete estado[c][id];
   ult[c]=JSON.stringify(estado[c]);
-  const r=await post({op,path,data});
-  if(!r.ok){const e=new Error("sem permissão");e.code=r.status===403?"invalid_argument":"falha";throw e}
-}
+  pend++;
+  const vez=fila.then(()=>post({op,path,data})).then(async r=>{
+    if(!r.ok){const e=new Error("sem permissão");e.code=r.status===403?"invalid_argument":"falha";throw e}
+    try{const j=await r.json();if(j.v)minV=Math.max(minV,j.v)}catch(e){}
+  }).finally(()=>{pend--;fimEscrita=Date.now()});
+  fila=vez.catch(()=>{});return vez}
 const db={
   collection:c=>({onSnapshot(cb,err){ouv[c]=ouv[c]||[];ouv[c].push(cb);if(estado)cb(snap(c));else pronto.then(()=>{if(!ult[c])avisa(c)});return()=>{ouv[c]=ouv[c].filter(x=>x!==cb)}}}),
   doc:p=>({set:d=>grava("set",p,d),update:d=>grava("update",p,d),delete:()=>grava("delete",p)})

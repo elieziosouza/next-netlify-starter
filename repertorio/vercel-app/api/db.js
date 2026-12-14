@@ -13,7 +13,7 @@ const json = (o, status = 200) => new Response(JSON.stringify(o), {
 async function ler(fresco) {
   if (!fresco && cache && Date.now() - lidoEm < 3000) return cache;
   try {
-    const r = await get(ARQ, { access: 'private', useCache: !fresco, ifNoneMatch: (!fresco && cache && etag) || undefined });
+    const r = await get(ARQ, { access: 'private', useCache: false, ifNoneMatch: (!fresco && cache && etag) || undefined });
     if (!r) { cache = structuredClone(seed); etag = ''; }
     else if (r.statusCode === 304) { /* sem mudança */ }
     else { cache = JSON.parse(await new Response(r.stream).text()); etag = r.blob.etag; }
@@ -56,9 +56,10 @@ export async function POST(req) {
   else if (corpo.op === 'update') dados[col][id] = { ...(dados[col][id] || {}), ...corpo.data };
   else if (corpo.op === 'delete') delete dados[col][id];
   else return json({ erro: 'operação inválida' }, 400);
+  dados._v = (Number(cache?._v) || Number(dados._v) || 0) + 1;
   const texto = JSON.stringify(dados);
   if (texto.length > 3_000_000) return json({ erro: 'grande demais' }, 413);
   await put(ARQ, texto, { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' });
   cache = dados; etag = ''; lidoEm = Date.now();
-  return json({ ok: true });
+  return json({ ok: true, v: dados._v });
 }
