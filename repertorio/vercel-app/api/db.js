@@ -1,27 +1,33 @@
 import { get, put } from '@vercel/blob';
-import seed from './_seed.js';
+import seedGrupo from './_seed.js';
 
-const ARQ = 'repertorio/db.json';
+const REPS = {
+  grupo: { arq: 'repertorio/db.json', seed: seedGrupo },
+  vv: { arq: 'repertorio/voz-e-violao.json', seed: { cifras: {}, config: {}, live: { estado: { ativo: false, id: '', ts: 0 } } } }
+};
+const memo = {};
+const rep = req => { const r = new URL(req.url).searchParams.get('r'); return REPS[r] ? r : 'grupo'; };
 const COLS = ['cifras', 'config', 'live'];
-let cache = null, etag = '', lidoEm = 0;
 const erros = new Map();
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
 });
 
-async function ler(fresco) {
-  if (!fresco && cache && Date.now() - lidoEm < 3000) return cache;
+async function ler(r, fresco) {
+  const m = memo[r] || (memo[r] = { cache: null, etag: '', lidoEm: 0 });
+  const { arq, seed } = REPS[r];
+  if (!fresco && m.cache && Date.now() - m.lidoEm < 3000) return m.cache;
   try {
-    const r = await get(ARQ, { access: 'private', useCache: false, ifNoneMatch: (!fresco && cache && etag) || undefined });
-    if (!r) { cache = structuredClone(seed); etag = ''; }
-    else if (r.statusCode === 304) { /* sem mudança */ }
-    else { cache = JSON.parse(await new Response(r.stream).text()); etag = r.blob.etag; }
+    const res = await get(arq, { access: 'private', useCache: false, ifNoneMatch: (!fresco && m.cache && m.etag) || undefined });
+    if (!res) { m.cache = structuredClone(seed); m.etag = ''; }
+    else if (res.statusCode === 304) { /* sem mudança */ }
+    else { m.cache = JSON.parse(await new Response(res.stream).text()); m.etag = res.blob.etag; }
   } catch (e) {
-    if (!cache) cache = structuredClone(seed);
+    if (!m.cache) m.cache = structuredClone(seed);
   }
-  lidoEm = Date.now();
-  return cache;
+  m.lidoEm = Date.now();
+  return m.cache;
 }
 
 function pinOk(req) {
@@ -32,8 +38,8 @@ function pinOk(req) {
   return d === 0;
 }
 
-export async function GET() {
-  return json(await ler(false));
+export async function GET(req) {
+  return json(await ler(rep(req), false));
 }
 
 export async function POST(req) {
@@ -50,16 +56,17 @@ export async function POST(req) {
   if (corpo.op === 'check') return json({ ok: true });
   const [col, id] = String(corpo.path || '').split('/');
   if (!COLS.includes(col) || !id || id.length > 120) return json({ erro: 'caminho inválido' }, 400);
-  const dados = structuredClone(await ler(true));
+  const r = rep(req);
+  const dados = structuredClone(await ler(r, true));
   dados[col] = dados[col] || {};
   if (corpo.op === 'set') dados[col][id] = corpo.data;
   else if (corpo.op === 'update') dados[col][id] = { ...(dados[col][id] || {}), ...corpo.data };
   else if (corpo.op === 'delete') delete dados[col][id];
   else return json({ erro: 'operação inválida' }, 400);
-  dados._v = (Number(cache?._v) || Number(dados._v) || 0) + 1;
+  dados._v = (Number(dados._v) || 0) + 1;
   const texto = JSON.stringify(dados);
   if (texto.length > 3_000_000) return json({ erro: 'grande demais' }, 413);
-  await put(ARQ, texto, { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' });
-  cache = dados; etag = ''; lidoEm = Date.now();
+  await put(REPS[r].arq, texto, { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' });
+  memo[r] = { cache: dados, etag: '', lidoEm: Date.now() };
   return json({ ok: true, v: dados._v });
 }

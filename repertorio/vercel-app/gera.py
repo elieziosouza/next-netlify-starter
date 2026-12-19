@@ -17,3 +17,34 @@ s=s.replace('"Automática (o Claude sugere)"','"Automática (pelo artista)"')
 s=s.replace('toast("Não consegui consultar o Claude agora")','toast("A busca de voz só funciona no caderno do Claude. Escolha a voz à mão.")')
 open('index.html','w',encoding='utf-8').write(s)
 print('ok',len(s))
+
+# ---------- Repertório 2 · Voz e Violão (mesmo app, outra lista e outro arquivo na nuvem) ----------
+import json, os
+VV=[
+ ("Pop rock nacional",[("Só Hoje","Jota Quest"),("Do Seu Lado","Jota Quest"),("Pra Você Guardei o Amor","Nando Reis"),("All Star","Nando Reis"),("Por Onde Andei","Nando Reis"),("Tempo Perdido","Legião Urbana"),("Pais e Filhos","Legião Urbana"),("Epitáfio","Titãs"),("Vou Deixar","Skank"),("Lanterna dos Afogados","Paralamas do Sucesso"),("Dias de Luta, Dias de Glória","Charlie Brown Jr."),("Mulher de Fases","Raimundos")]),
+ ("MPB e acústico",[("Velha Infância","Tribalistas"),("Ainda Bem","Marisa Monte"),("Amor I Love You","Marisa Monte"),("Sozinho","Caetano Veloso"),("Anunciação","Alceu Valença"),("Exagerado","Cazuza"),("Fico Assim Sem Você","Adriana Calcanhotto"),("Shimbalaiê","Maria Gadú"),("Trem-Bala","Ana Vilela"),("O Sol","Vitor Kley"),("Mais Ninguém","Banda do Mar")]),
+ ("Romântico e sertanejo",[("Evidências","Chitãozinho & Xororó"),("Tocando em Frente","Almir Sater"),("Como É Grande o Meu Amor por Você","Roberto Carlos")]),
+ ("Samba no violão",[("Deixa Acontecer","Grupo Revelação"),("Ainda É Tempo pra Ser Feliz","Arlindo Cruz"),("O Show Tem Que Continuar","Fundo de Quintal"),("Trem das Onze","Adoniran Barbosa")]),
+]
+v=s
+i=v.index('const BLOCOS=[');j=v.index('];',i)+2
+v=v[:i]+'const BLOCOS='+json.dumps([[b,[[t,""] for t,a in ms]] for b,ms in VV],ensure_ascii=False)+';'+v[j:]
+arts={t:a for b,ms in VV for t,a in ms}
+v=v.replace('const ARTISTA={','const ARTISTA={'+json.dumps(arts,ensure_ascii=False)[1:-1]+',',1)
+v=v.replace('const LS="caderno-cifras-v1";','const LS="tomcerto-vv-v1";')
+v=v.replace('Repertório · Grupo Tom Certo','Repertório 2 · Voz e Violão')
+v=v.replace('<h1>Repertório <span style="opacity:.6;font-weight:400">·</span> Grupo Tom Certo</h1>','<h1>Repertório 2 <span style="opacity:.6;font-weight:400">·</span> Voz e Violão</h1>')
+v=v.replace('Pagode &amp; Samba','Voz e violão').replace('Pagode & Samba','Voz e violão').replace('pagode-e-samba','voz-e-violao')
+v=v.replace('<span>Grupo Tom Certo</span>','<span>Voz e Violão</span>').replace('Tons e tempos · Grupo Tom Certo','Tons e tempos · Voz e Violão')
+v=v.replace('<meta property="og:title" content="Repertório 2 · Voz e Violão">','<meta property="og:title" content="Repertório 2 · Voz e Violão">')
+v=v.replace('<meta name="description" content="Setlist e cifras do grupo">','<meta name="description" content="Repertório de voz e violão">').replace('content="Setlist e cifras do grupo"','content="Repertório de voz e violão"')
+v=v.replace('<meta property="og:url" content="https://grupo-tom-certo.vercel.app/">','<meta property="og:url" content="https://grupo-tom-certo.vercel.app/voz-e-violao/">')
+v=v.replace('<link rel="manifest" href="/manifest.webmanifest">','<link rel="manifest" href="/voz-e-violao/manifest.webmanifest">').replace('content="Tom Certo"><meta name="apple-mobile-web-app-status','content="Voz e Violão"><meta name="apple-mobile-web-app-status')
+v=v.replace('<script>(function(){\nconst API=','<script>window.TC_API="/api/db?r=vv";(function(){\nconst API=',1)
+v=v.replace('Instalar o app Tom Certo','Instalar o app Voz e Violão').replace('Repertório Grupo Tom Certo (sem internet)','Repertório 2 · Voz e Violão (sem internet)').replace('title:"Grupo Tom Certo"','title:"Voz e Violão"')
+os.makedirs('voz-e-violao',exist_ok=True)
+open('voz-e-violao/index.html','w',encoding='utf-8').write(v)
+man=json.load(open('manifest.webmanifest'))
+man.update({"name":"Repertório 2 · Voz e Violão","short_name":"Voz e Violão","description":"Repertório de voz e violão","id":"/voz-e-violao/","start_url":"/voz-e-violao/?app=1","scope":"/voz-e-violao/"})
+json.dump(man,open('voz-e-violao/manifest.webmanifest','w'),ensure_ascii=False,indent=2)
+print('vv ok',len(v),v.count('TC_API'))

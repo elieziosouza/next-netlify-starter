@@ -12,14 +12,16 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://grupo-tom-certo.vercel.app/capa.jpg">
 <link rel="icon" href="/icone-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#14100c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tom Certo"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>(function(){
+const API=window.TC_API||"/api/db";
+{const st=document.createElement("style");st.textContent="#app{padding-top:64px}";document.head.appendChild(st)}
 const PK="tomcerto-pin";let pin=null;try{pin=localStorage.getItem(PK)}catch(e){}
-const post=(corpo,p)=>fetch("/api/db",{method:"POST",headers:{"Content-Type":"application/json","x-pin":p||pin||""},body:JSON.stringify(corpo)});
+const post=(corpo,p)=>fetch(API,{method:"POST",headers:{"Content-Type":"application/json","x-pin":p||pin||""},body:JSON.stringify(corpo)});
 const pinVale=pin?post({op:"check"}).then(r=>{if(r.status===403){try{localStorage.removeItem(PK)}catch(e){}pin=null;return false}return r.ok}).catch(()=>!!pin):Promise.resolve(false);
 let estado=null;const ouv={cifras:[],config:[],live:[]},ult={};
 const snap=c=>({metadata:{fromCache:false},docs:Object.entries((estado&&estado[c])||{}).map(([id,v])=>({id,data:()=>v}))});
 const avisa=c=>{ult[c]=JSON.stringify((estado&&estado[c])||{});ouv[c].forEach(cb=>{try{cb(snap(c))}catch(e){console.error(e)}})};
 let puxando=false,minV=0,pend=0,fimEscrita=0,fila=Promise.resolve();
-async function puxa(){if(puxando)return;puxando=true;const ini=Date.now();try{const r=await fetch("/api/db",{cache:"no-store"});if(r.ok){const novo=await r.json();
+async function puxa(){if(puxando)return;puxando=true;const ini=Date.now();try{const r=await fetch(API,{cache:"no-store"});if(r.ok){const novo=await r.json();
   // ignora resposta velha: chegou durante/antes de uma gravação deste aparelho ou com versão anterior à que gravamos
   if(pend===0&&ini>=fimEscrita&&(novo._v||0)>=minV){estado=novo;for(const c in ouv)if(JSON.stringify(estado[c]||{})!==ult[c])avisa(c)}}}catch(e){}puxando=false}
 setInterval(()=>{if(!document.hidden)puxa()},5000);
