@@ -1,0 +1,22 @@
+// (inserido dentro do script do caderno) sugestão de tom para a voz do cantor
+const MINHA="baixo-barítono";
+// quanto mudar (em semitons) partindo do tom original, para um baixo-barítono
+const AJ={"tenor":[-4,-3,-5],"barítono":[-2,-1,-3],"baixo-barítono":[0,-1,1],"baixo":[2,1,3],
+ "contralto":[0,-1,2,"cantando uma oitava abaixo"],"mezzo-soprano":[-3,-2,-5,"cantando uma oitava abaixo"],"soprano":[-5,-4,-7,"cantando uma oitava abaixo"]};
+const st=n=>`${Math.abs(n)} ${Math.abs(n)===1?"semitom":"semitons"}`;
+function sugVoz(k,m){try{
+  if(!cantor())return "";
+  const vz=(vozM(m)||"").trim();if(!vz)return `<div class="lbl" style="margin-top:6px">🎤 Voz do cantor original ainda não marcada. Marque em <b>✎ Nome e artista</b> para receber a sugestão de tom.</div>`;
+  const tipo=vz.replace("?",""),incerto=vz.includes("?"),aj=AJ[tipo];
+  const can=(CAT[m.id]&&CAT[m.id].can)||(window.CANTOR_EXTRA||{})[artDe(m)]||"";
+  const quem=`${can?esc(can)+" · ":""}${esc(tipo)}${incerto?" (aproximado)":""}`;
+  if(!aj)return `<div class="lbl" style="margin-top:6px">🎤 Voz original: ${quem}. Cada parte é cantada por uma voz diferente: teste pelo ouvido ou use <b>🎤 Achar meu tom</b>.</div>`;
+  const [s,a,b2,obs]=aj,b=tomInfo(tomBase(k)),atual=deslDe(m.id);
+  const faixa=a===b2?"":` (teste entre ${a<0?"−":"+"}${Math.abs(a)} e ${b2<0?"−":"+"}${Math.abs(b2)})`;
+  const dir=s===0?"fique no tom original":`${s<0?"desça":"suba"} cerca de ${st(s)}`;
+  const alvo=b?` → <b class="tk">${esc(nomeTom(b.pc+s,b.m))}</b>`:" (cole a cifra para ver o tom)";
+  const botao=b&&s!==atual?` <button data-sugs="${s}" class="pri" style="min-height:32px;padding:2px 10px;font-size:13px">Usar esse tom</button>`:(b&&s===atual?" <span class=\"lbl\">É o tom que já está aqui.</span>":"");
+  return `<div class="lbl" style="margin-top:6px;line-height:1.5">🎤 Voz original: ${quem}. Para a sua voz (${MINHA}): ${dir}${obs?", "+obs:""}${faixa}${alvo}.${botao}</div>`;
+ }catch(e){console.warn(e);return ""}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sugs]");if(!b)return;
+  try{mudaDesl(idxAtual(),+b.dataset.sugs);toast("Tom ajustado para a sua voz. Teste e ajuste no −½ / +½")}catch(x){console.warn(x)}});

@@ -261,6 +261,39 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;mostra();setT
 addEventListener("appinstalled",()=>{["tcInst","tcFaixa"].forEach(i=>{const b=document.getElementById(i);if(b)b.remove()})});
 if(/android|iphone|ipad|ipod/i.test(navigator.userAgent))addEventListener("load",()=>{mostra();setTimeout(faixa,2500)});
 })();
+
+// Sugestão de tom para a voz do cantor (baixo-barítono), a partir da voz do cantor original.
+// Valores aproximados: servem de ponto de partida para testar, não substituem o ouvido.
+(function(){
+// artista -> classificação vocal de quem canta a gravação mais conhecida ("?" = menos certeza)
+window.VOZ_EXTRA={
+ "Jota Quest":"tenor","Nando Reis":"barítono","Legião Urbana":"barítono","Titãs":"barítono","Skank":"tenor",
+ "Paralamas do Sucesso":"barítono?","Charlie Brown Jr.":"barítono?","Raimundos":"tenor?","Tribalistas":"vozes variadas",
+ "Marisa Monte":"mezzo-soprano","Caetano Veloso":"tenor","Alceu Valença":"tenor","Cazuza":"barítono",
+ "Adriana Calcanhotto":"contralto?","Maria Gadú":"contralto","Ana Vilela":"mezzo-soprano?","Vitor Kley":"tenor",
+ "Banda do Mar":"mezzo-soprano?","Chitãozinho & Xororó":"tenor","Almir Sater":"barítono","Roberto Carlos":"tenor?",
+ "Grupo Revelação":"tenor","Arlindo Cruz":"barítono","Fundo de Quintal":"vozes variadas","Adoniran Barbosa":"barítono?",
+ "Djavan":"tenor","Milton Nascimento":"tenor","Gilberto Gil":"tenor","Chico Buarque":"barítono","Tim Maia":"barítono",
+ "Ed Motta":"barítono","Seu Jorge":"baixo-barítono","Lulu Santos":"tenor","Kid Abelha":"mezzo-soprano?","Capital Inicial":"barítono?",
+ "Engenheiros do Hawaii":"tenor?","Barão Vermelho":"barítono?","Frejat":"barítono?","Zeca Baleiro":"barítono","Lenine":"barítono?",
+ "Jorge Vercillo":"tenor","Fábio Jr.":"tenor?","Zé Ramalho":"baixo-barítono","Fagner":"tenor","Belchior":"barítono",
+ "Renato Teixeira":"barítono","Sérgio Reis":"baixo-barítono?","Zezé Di Camargo & Luciano":"tenor","Leonardo":"barítono?",
+ "Bruno & Marrone":"tenor","Jorge & Mateus":"tenor","Henrique & Juliano":"tenor","Gusttavo Lima":"tenor","Luan Santana":"tenor",
+ "Marília Mendonça":"contralto?","Anavitória":"mezzo-soprano?","Melim":"tenor?","Armandinho":"tenor?","Natiruts":"tenor?",
+ "Cidade Negra":"barítono?","O Rappa":"barítono?","Los Hermanos":"barítono?","Pitty":"mezzo-soprano?","Rita Lee":"mezzo-soprano?",
+ "Elis Regina":"mezzo-soprano","Gal Costa":"soprano","Maria Bethânia":"contralto","Cássia Eller":"contralto","Ivete Sangalo":"mezzo-soprano",
+ "Zeca Pagodinho":"barítono","Jorge Aragão":"barítono","Péricles":"tenor","Thiaguinho":"tenor","Exaltasamba":"tenor","Sorriso Maroto":"tenor",
+ "Raça Negra":"tenor","Só Pra Contrariar":"tenor","Alcione":"contralto","Beth Carvalho":"contralto","Diogo Nogueira":"barítono",
+ "Paulinho da Viola":"barítono","Martinho da Vila":"baixo-barítono","Benito di Paula":"barítono?","Vinicius de Moraes":"barítono?",
+ "Tom Jobim":"barítono","João Gilberto":"barítono?","Toquinho":"barítono?","Emílio Santiago":"barítono","Agepê":"tenor?"
+};
+window.CANTOR_EXTRA={"Jota Quest":"Rogério Flausino","Legião Urbana":"Renato Russo","Titãs":"Sérgio Britto","Skank":"Samuel Rosa",
+ "Paralamas do Sucesso":"Herbert Vianna","Charlie Brown Jr.":"Chorão","Raimundos":"Digão","Banda do Mar":"Mallu Magalhães",
+ "Grupo Revelação":"Xande de Pilares","Chitãozinho & Xororó":"Xororó","Exaltasamba":"Péricles","Só Pra Contrariar":"Alexandre Pires",
+ "Raça Negra":"Luiz Carlos","Capital Inicial":"Dinho Ouro Preto","Engenheiros do Hawaii":"Humberto Gessinger","Barão Vermelho":"Frejat",
+ "Kid Abelha":"Paula Toller","Cidade Negra":"Toni Garrido","O Rappa":"Falcão","Los Hermanos":"Marcelo Camelo","Melim":"Rodrigo Melim",
+ "Sorriso Maroto":"Bruno Cardoso","Natiruts":"Alexandre Carlo"};
+})();
 </script>
 
 
@@ -403,7 +436,30 @@ a.btn.yt{background:#c4302b;border-color:#c4302b;color:#fff}.ytp{font-size:12px}
 const BLOCOS=[["Pop rock nacional", [["Só Hoje", ""], ["Do Seu Lado", ""], ["Pra Você Guardei o Amor", ""], ["All Star", ""], ["Por Onde Andei", ""], ["Tempo Perdido", ""], ["Pais e Filhos", ""], ["Epitáfio", ""], ["Vou Deixar", ""], ["Lanterna dos Afogados", ""], ["Dias de Luta, Dias de Glória", ""], ["Mulher de Fases", ""]]], ["MPB e acústico", [["Velha Infância", ""], ["Ainda Bem", ""], ["Amor I Love You", ""], ["Sozinho", ""], ["Anunciação", ""], ["Exagerado", ""], ["Fico Assim Sem Você", ""], ["Shimbalaiê", ""], ["Trem-Bala", ""], ["O Sol", ""], ["Mais Ninguém", ""]]], ["Romântico e sertanejo", [["Evidências", ""], ["Tocando em Frente", ""], ["Como É Grande o Meu Amor por Você", ""]]], ["Samba no violão", [["Deixa Acontecer", ""], ["Ainda É Tempo pra Ser Feliz", ""], ["O Show Tem Que Continuar", ""], ["Trem das Onze", ""]]]];
 const ARTISTA={"Só Hoje": "Jota Quest", "Do Seu Lado": "Jota Quest", "Pra Você Guardei o Amor": "Nando Reis", "All Star": "Nando Reis", "Por Onde Andei": "Nando Reis", "Tempo Perdido": "Legião Urbana", "Pais e Filhos": "Legião Urbana", "Epitáfio": "Titãs", "Vou Deixar": "Skank", "Lanterna dos Afogados": "Paralamas do Sucesso", "Dias de Luta, Dias de Glória": "Charlie Brown Jr.", "Mulher de Fases": "Raimundos", "Velha Infância": "Tribalistas", "Ainda Bem": "Marisa Monte", "Amor I Love You": "Marisa Monte", "Sozinho": "Caetano Veloso", "Anunciação": "Alceu Valença", "Exagerado": "Cazuza", "Fico Assim Sem Você": "Adriana Calcanhotto", "Shimbalaiê": "Maria Gadú", "Trem-Bala": "Ana Vilela", "O Sol": "Vitor Kley", "Mais Ninguém": "Banda do Mar", "Evidências": "Chitãozinho & Xororó", "Tocando em Frente": "Almir Sater", "Como É Grande o Meu Amor por Você": "Roberto Carlos", "Deixa Acontecer": "Grupo Revelação", "Ainda É Tempo pra Ser Feliz": "Arlindo Cruz", "O Show Tem Que Continuar": "Fundo de Quintal", "Trem das Onze": "Adoniran Barbosa","Liberdade sonhada":"Katinguelê","Oa oa (Canção do amor)":"Art Popular","24 horas de amor":"Exaltasamba","Se a fila andar":"Toninho Geraes","Batucada dos nossos tantãs": "Fundo de Quintal", "Conselho": "Almir Guineto", "Domingo": "Só Pra Contrariar", "Ponta de dor": "Jorge Aragão", "Minta pra mim": "Jorge Aragão", "Fim da tristeza": "Arlindo Cruz", "Sempre acesa": "Galocantô", "Coisa de pele": "Jorge Aragão", "Eu e você sempre": "Jorge Aragão", "Te amo princesa": "Negritude Jr.", "Santa Luzia": "Soweto", "Farol das estrelas": "Soweto", "Deixa acontecer": "Revelação", "Vejo a lua": "Exaltasamba", "Maria da Cruz": "Exaltasamba", "Deixa a vida me levar": "Zeca Pagodinho", "Revivendo a janela": "Jorge Aragão", "Amizade": "Fundo de Quintal", "Cheia de manias": "Raça Negra", "É tarde demais": "Raça Negra", "Cigana": "Raça Negra", "Sozinho": "Raça Negra", "Essa tal liberdade": "Só Pra Contrariar", "Depois do prazer": "Só Pra Contrariar", "Mineirinho": "Só Pra Contrariar", "Que se chama amor": "Só Pra Contrariar"};
 const VOZ={"Katinguelê":"tenor","Art Popular":"tenor","Exaltasamba":"tenor","Toninho Geraes":"barítono","Fundo de Quintal":"vozes variadas","Almir Guineto":"barítono","Só Pra Contrariar":"tenor","Jorge Aragão":"barítono","Arlindo Cruz":"barítono","Galocantô":"tenor","Negritude Jr.":"tenor","Soweto":"tenor","Revelação":"barítono","Zeca Pagodinho":"barítono","Raça Negra":"tenor"};
-const vozDe=a=>VOZ[a]||"";
+const vozDe=a=>VOZ[a]||(window.VOZ_EXTRA||{})[a]||"";
+// (inserido dentro do script do caderno) sugestão de tom para a voz do cantor
+const MINHA="baixo-barítono";
+// quanto mudar (em semitons) partindo do tom original, para um baixo-barítono
+const AJ={"tenor":[-4,-3,-5],"barítono":[-2,-1,-3],"baixo-barítono":[0,-1,1],"baixo":[2,1,3],
+ "contralto":[0,-1,2,"cantando uma oitava abaixo"],"mezzo-soprano":[-3,-2,-5,"cantando uma oitava abaixo"],"soprano":[-5,-4,-7,"cantando uma oitava abaixo"]};
+const st=n=>`${Math.abs(n)} ${Math.abs(n)===1?"semitom":"semitons"}`;
+function sugVoz(k,m){try{
+  if(!cantor())return "";
+  const vz=(vozM(m)||"").trim();if(!vz)return `<div class="lbl" style="margin-top:6px">🎤 Voz do cantor original ainda não marcada. Marque em <b>✎ Nome e artista</b> para receber a sugestão de tom.</div>`;
+  const tipo=vz.replace("?",""),incerto=vz.includes("?"),aj=AJ[tipo];
+  const can=(CAT[m.id]&&CAT[m.id].can)||(window.CANTOR_EXTRA||{})[artDe(m)]||"";
+  const quem=`${can?esc(can)+" · ":""}${esc(tipo)}${incerto?" (aproximado)":""}`;
+  if(!aj)return `<div class="lbl" style="margin-top:6px">🎤 Voz original: ${quem}. Cada parte é cantada por uma voz diferente: teste pelo ouvido ou use <b>🎤 Achar meu tom</b>.</div>`;
+  const [s,a,b2,obs]=aj,b=tomInfo(tomBase(k)),atual=deslDe(m.id);
+  const faixa=a===b2?"":` (teste entre ${a<0?"−":"+"}${Math.abs(a)} e ${b2<0?"−":"+"}${Math.abs(b2)})`;
+  const dir=s===0?"fique no tom original":`${s<0?"desça":"suba"} cerca de ${st(s)}`;
+  const alvo=b?` → <b class="tk">${esc(nomeTom(b.pc+s,b.m))}</b>`:" (cole a cifra para ver o tom)";
+  const botao=b&&s!==atual?` <button data-sugs="${s}" class="pri" style="min-height:32px;padding:2px 10px;font-size:13px">Usar esse tom</button>`:(b&&s===atual?" <span class=\"lbl\">É o tom que já está aqui.</span>":"");
+  return `<div class="lbl" style="margin-top:6px;line-height:1.5">🎤 Voz original: ${quem}. Para a sua voz (${MINHA}): ${dir}${obs?", "+obs:""}${faixa}${alvo}.${botao}</div>`;
+ }catch(e){console.warn(e);return ""}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sugs]");if(!b)return;
+  try{mudaDesl(idxAtual(),+b.dataset.sugs);toast("Tom ajustado para a sua voz. Teste e ajuste no −½ / +½")}catch(x){console.warn(x)}});
+
 const slug=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const MUS=[];BLOCOS.forEach(([b,ms])=>ms.forEach(([t,k,id])=>MUS.push({b,t,k,id:id||slug(t)})));
 const VOZES=["tenor","barítono","baixo-barítono","baixo","contralto","mezzo-soprano","soprano","vozes variadas"];
@@ -786,7 +842,7 @@ function telaMusica(k){
      ${podeGravar?`<button id="bEd">✎ ${c?.texto?"Editar":"Colar cifra"}</button>`:""}${lider()?`<button id="bNome">✎ Nome e artista</button>`:""}
    </div>
    ${b?`<div class="lbl">${d?`Tom original da cifra: ${esc(nomeTom(b.pc,b.m))} · ${d>0?"+":""}${d} ${Math.abs(d)===1?"semitom":"semitons"}`:`Tom da cifra: ${esc(nomeTom(b.pc,b.m))} (original)`}${cantor()?` <button id="tZero" style="min-height:32px;padding:2px 10px;font-size:13px">↺ voltar ao tom original</button>`:""}${m.k&&m.k!==nomeTom(b.pc+d,b.m)?` · no repertório: ${esc(m.k)}`:""}</div>`:""}
-   ${chips()}
+   ${chips()}${sugVoz(k,m)}
   </div>`+extrasMusica(k,m,c);
   if(editando){
     const opts=["",...TOMS].map(t=>`<option ${t===(c?.tom||"")?"selected":""} value="${t}">${t||"detectar sozinho"}</option>`).join("");
