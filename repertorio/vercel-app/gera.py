@@ -26,6 +26,7 @@ s=troca(s,'${renderCifra(c.texto,dv,flat)}</pre>','${renderCifraTela(c.texto,dv,
 s=troca(s,'if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2){parar();return}','if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2){if(voltaPula()){ult=0;acc=0;requestAnimationFrame(passo);return}parar();return}')
 s=troca(s,'if(e.clientY>innerHeight/2){if(fim)ir(k+1);','if(e.clientY>innerHeight/2){if(fim){if(!voltaPula())ir(k+1)}')
 s=troca(s,'if(ENS[v.ensaio])o.ensaio=v.ensaio;nuvem[d.id]=o','if(ENS[v.ensaio])o.ensaio=v.ensaio;if(v.volta&&Number.isInteger(v.volta.l)&&v.volta.l>=0)o.volta={l:v.volta.l,n:v.volta.n===2?2:1};nuvem[d.id]=o')
+s=troca(s,'["dur","nota","ensaio"].forEach(x=>{if(ant[x])novo[x]=ant[x]});','["dur","nota","ensaio"].forEach(x=>{if(ant[x])novo[x]=ant[x]});{const vv=voltaAoSalvar(ant,txt);if(vv)novo.volta=vv}')
 s=troca(s,'async function rolar(){rolando=true;','async function rolar(){if(scrollY<5)V_N=0;rolando=true;')
 s=s.replace('podeGravar=true,conectado','podeGravar=!!window.TC_PIN_SALVO,conectado')
 s=s.replace('"Automática (o Claude sugere)"','"Automática (pelo artista)"')

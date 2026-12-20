@@ -1,6 +1,5 @@
 import { get, put } from '@vercel/blob';
 import seedGrupo from './_seed.js';
-import { migraVolta1 } from './_migra.js';
 
 const REPS = {
   grupo: { arq: 'repertorio/db.json', seed: seedGrupo },
@@ -40,15 +39,6 @@ function pinOk(req) {
 }
 
 export async function GET(req) {
-  if (new URL(req.url).searchParams.get('migra') === 'volta1' && rep(req) === 'grupo') {
-    const dados = structuredClone(await ler('grupo', true));
-    const res = migraVolta1(dados);
-    if (res.ja) return json(res);
-    dados._v = (Number(dados._v) || 0) + 1;
-    await put(REPS.grupo.arq, JSON.stringify(dados), { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' });
-    memo.grupo = { cache: dados, etag: '', lidoEm: Date.now() };
-    return json({ ...res, v: dados._v });
-  }
   return json(await ler(rep(req), false));
 }
 

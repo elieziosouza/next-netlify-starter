@@ -41,3 +41,20 @@ document.addEventListener("click",e=>{
 .vmark.pisca{animation:vpisca 1.6s ease 2}@keyframes vpisca{50%{box-shadow:0 0 0 6px #e2bd6a66}}
 .vfim{display:block;min-height:55vh;padding-top:18px;color:#a39a8a;font:600 14px Inter,system-ui,sans-serif;text-align:center}
 body.vmarcando pre.cifra{outline:2px dashed #e2bd6a;outline-offset:6px;cursor:crosshair}`;document.head.appendChild(s)})();
+// regra para cifras novas: cifra escrita uma vez só → volta na primeira linha cantada;
+// cifra que já traz a repetição (alguma parte aparece duas vezes) → sem volta
+function voltaAuto(txt){try{
+  const nomes=secoesDe(txt).map(x=>x.nome.toLowerCase());if(nomes.some((n,i)=>nomes.indexOf(n)!==i))return null;
+  const L=limpaTxt(txt).split("\n");let vis=false;
+  for(let i=0;i<L.length;i++){const l=L[i];
+    if(linhaDeAcordes(l)){vis=true;continue}
+    if(!vis||!l.trim()||TABL.test(l)||SECRE.test(l)||/^\s*tom\s*:/i.test(l)||/^\s*introdu[cç][aã]o/i.test(l))continue;
+    return {l:(i>0&&linhaDeAcordes(L[i-1])&&!/\[/.test(L[i-1]))?i-1:i,n:1}}
+  return null}catch(e){return null}}
+// ao salvar a cifra: mantém a volta já marcada (seguindo a mesma linha se o texto mudou); cifra nova ganha a volta automática
+function voltaAoSalvar(ant,txt){
+  if(ant&&ant.volta&&ant.volta.l!=null){if(ant.texto===txt)return ant.volta;
+    const vel=limpaTxt(ant.texto).split("\n")[ant.volta.l],NL=txt.split("\n");const j=vel!=null&&vel.trim()?NL.indexOf(vel):-1;
+    if(j>=0)return {l:j,n:ant.volta.n||1}}
+  if(!ant||!ant.texto)return voltaAuto(txt);
+  return null}
