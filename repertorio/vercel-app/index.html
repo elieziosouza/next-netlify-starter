@@ -14,7 +14,7 @@
 <script>(function(){
 const API=window.TC_API||"/api/db";
 {const st=document.createElement("style");st.textContent="#app{padding-top:64px}";document.head.appendChild(st)}
-const PK="tomcerto-pin";let pin=null;try{pin=localStorage.getItem(PK)}catch(e){}
+const PK="tomcerto-pin";let pin=null;try{pin=localStorage.getItem(PK)}catch(e){}window.TC_PIN_SALVO=!!pin;
 const post=(corpo,p)=>fetch(API,{method:"POST",headers:{"Content-Type":"application/json","x-pin":p||pin||""},body:JSON.stringify(corpo)});
 const pinVale=pin?post({op:"check"}).then(r=>{if(r.status===403){try{localStorage.removeItem(PK)}catch(e){}pin=null;return false}return r.ok}).catch(()=>!!pin):Promise.resolve(false);
 let estado=null;const ouv={cifras:[],config:[],live:[]},ult={};
@@ -730,7 +730,7 @@ const OFFLINE=!!window.CIFRAS_EMBUTIDAS;
 let cifras={...(window.CIFRAS_EMBUTIDAS||{}),...local}; // id -> {texto,tom}
 let pref={fs:19,vel:25,desl:{},inst:"violao",alt:{},verAc:false,capo:0,simp:false,seguir:true,conduzir:false,papel:"tudo",fsP:28,faixa:{},ext:null,verTab:true,verPart:false};if(window.PREF_EMBUTIDA)Object.assign(pref,window.PREF_EMBUTIDA);try{Object.assign(pref,JSON.parse(localStorage.getItem(LS+"-pref")||"{}"))}catch(e){}
 const salvaPref=()=>{try{localStorage.setItem(LS+"-pref",JSON.stringify(pref))}catch(e){}};
-let dl=null,db=null,podeGravar=true,conectado=false,editando=false,filtro="",vivo=null,ultVivo="",reord=false,soFalta=false,palco=false,arrastando=false,SECS=[];
+let dl=null,db=null,podeGravar=!!window.TC_PIN_SALVO,conectado=false,editando=false,filtro="",vivo=null,ultVivo="",reord=false,soFalta=false,palco=false,arrastando=false,SECS=[];
 function guardaOrd(){try{localStorage.setItem(LS+"-ordem",JSON.stringify(ORD));localStorage.setItem(LS+"-cat",JSON.stringify(catNuvem()))}catch(e){}}
 try{aplicaOrdem(window.ORDEM_EMBUTIDA||JSON.parse(localStorage.getItem(LS+"-ordem")||"null"),window.CAT_EMBUTIDO||JSON.parse(localStorage.getItem(LS+"-cat")||"null"))}catch(e){}
 const app=document.getElementById("app"),nav=document.getElementById("nav");

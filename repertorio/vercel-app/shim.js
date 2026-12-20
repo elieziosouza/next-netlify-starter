@@ -1,7 +1,7 @@
 (function(){
 const API=window.TC_API||"/api/db";
 {const st=document.createElement("style");st.textContent="#app{padding-top:64px}";document.head.appendChild(st)}
-const PK="tomcerto-pin";let pin=null;try{pin=localStorage.getItem(PK)}catch(e){}
+const PK="tomcerto-pin";let pin=null;try{pin=localStorage.getItem(PK)}catch(e){}window.TC_PIN_SALVO=!!pin;
 const post=(corpo,p)=>fetch(API,{method:"POST",headers:{"Content-Type":"application/json","x-pin":p||pin||""},body:JSON.stringify(corpo)});
 const pinVale=pin?post({op:"check"}).then(r=>{if(r.status===403){try{localStorage.removeItem(PK)}catch(e){}pin=null;return false}return r.ok}).catch(()=>!!pin):Promise.resolve(false);
 let estado=null;const ouv={cifras:[],config:[],live:[]},ult={};
