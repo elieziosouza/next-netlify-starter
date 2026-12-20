@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Repertório 2 · Voz e Violão</title>
+<title>Voz e Violão Eliezio</title>
 <meta name="description" content="Repertório de voz e violão">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Grupo Tom Certo">
-<meta property="og:title" content="Repertório 2 · Voz e Violão"><meta property="og:description" content="Repertório de voz e violão">
+<meta property="og:title" content="Voz e Violão Eliezio"><meta property="og:description" content="Repertório de voz e violão">
 <meta property="og:url" content="https://grupo-tom-certo.vercel.app/voz-e-violao/">
 <meta property="og:image" content="https://grupo-tom-certo.vercel.app/capa.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://grupo-tom-certo.vercel.app/capa.jpg">
-<link rel="icon" href="/icone-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/voz-e-violao/manifest.webmanifest"><meta name="theme-color" content="#14100c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Voz e Violão"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="/icone-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/voz-e-violao/manifest.webmanifest"><meta name="theme-color" content="#14100c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Voz e Violão Eliezio"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>window.TC_API="/api/db?r=vv";(function(){
 const API=window.TC_API||"/api/db";
 {const st=document.createElement("style");st.textContent="#app{padding-top:64px}";document.head.appendChild(st)}
@@ -223,7 +223,7 @@ async function salva(){
   let salvo=false;const fim=()=>{o.remove();setTimeout(()=>URL.revokeObjectURL(url),salvo?60000:0)};
   o.querySelector("#gvBaixa").onclick=()=>{baixa();salvo=true;avisa(/android|iphone|ipad|ipod/i.test(navigator.userAgent)?"Vídeo salvo. Na galeria fica no álbum Download":"Vídeo salvo na pasta Downloads do computador");fim()};
   o.querySelector("#gvOk").onclick=()=>{if(salvo){fim();return}confirmaDescarte(()=>{fim();avisa("Vídeo descartado")})};
-  const env=o.querySelector("#gvEnv");if(env)env.onclick=async()=>{try{await navigator.share({files:[f],title:"Voz e Violão"})}catch(e){}};
+  const env=o.querySelector("#gvEnv");if(env)env.onclick=async()=>{try{await navigator.share({files:[f],title:"Voz e Violão Eliezio"})}catch(e){}};
 }
 function confirmaDescarte(ok){const c=document.createElement("div");c.id="gvFim";c.style.zIndex=95;c.innerHTML=`<div style="text-align:center"><b>Descartar este vídeo?</b><br>Ele não fica salvo em lugar nenhum.<button id="gvSim" style="background:#d33;color:#fff">Sim, descartar</button><button id="gvNao" style="background:#2a2420;color:#fff">Não, voltar</button></div>`;document.body.appendChild(c);
   c.querySelector("#gvSim").onclick=()=>{c.remove();ok()};c.querySelector("#gvNao").onclick=()=>c.remove()}
@@ -247,12 +247,12 @@ b.onclick=instala;
 document.body.appendChild(b);const pos=()=>{const pin=[...document.body.children].find(x=>x!==b&&x.tagName==="BUTTON"&&/cantor/i.test(x.textContent));if(pin)b.style.right=(pin.offsetWidth+18)+"px"};pos();setTimeout(pos,800);setTimeout(pos,2500)}
 function ajuda(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);const inapp=/instagram|fban|fbav|whatsapp|line\//i.test(navigator.userAgent);const o=document.createElement("div");
 o.style.cssText="position:fixed;inset:0;z-index:9999;overflow:auto;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px";
-o.innerHTML=`<div style="background:#1d1610;color:#fff;border:1px solid #e2bd6a66;border-radius:16px;padding:22px;width:min(360px,100%);font:16px/1.5 system-ui,sans-serif"><p style="margin:0 0 10px;font-weight:700;color:#e2bd6a">Instalar o app Voz e Violão</p>${ios?(inapp?"<p style='margin:0 0 10px;color:#ffcf7a'>Você abriu o link por dentro de outro app. Primeiro toque em <b>⋯</b> ou no ícone de bússola e escolha <b>Abrir no Safari</b>.</p>":"")+"<p style='margin:0'>No Safari:<br>1. Toque em <b>Compartilhar</b> (quadrado com seta para cima).<br>2. Escolha <b>Adicionar à Tela de Início</b>.<br>3. Toque em <b>Adicionar</b>.</p>":"<p style='margin:0 0 10px;color:#ffcf7a'>Se você abriu o link pelo WhatsApp ou Instagram, ele abre numa janela que não instala. Toque em <b>Abrir no Chrome</b> abaixo e depois em Instalar de novo.</p><a href='intent://"+location.host+"/#Intent;scheme=https;package=com.android.chrome;end' style='display:block;text-align:center;padding:11px;border-radius:10px;border:1px solid #e2bd6a;color:#e2bd6a;text-decoration:none;font-weight:700;margin-bottom:12px'>Abrir no Chrome</a><p style='margin:0'>Já no Chrome:<br>1. Toque nos <b>3 pontinhos</b> (canto de cima).<br>2. Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.<br>3. Confirme.</p><p style='margin:10px 0 0;font-size:13px;color:#c9bfae'>No navegador Samsung: menu <b>≡</b> → <b>Adicionar página a</b> → <b>Tela inicial</b>.</p>"}<button style="margin-top:16px;width:100%;text-align:center;min-height:44px;border-radius:10px;border:0;background:#e2bd6a;color:#14100c;font-weight:700">Entendi</button></div>`;
+o.innerHTML=`<div style="background:#1d1610;color:#fff;border:1px solid #e2bd6a66;border-radius:16px;padding:22px;width:min(360px,100%);font:16px/1.5 system-ui,sans-serif"><p style="margin:0 0 10px;font-weight:700;color:#e2bd6a">Instalar o app Voz e Violão Eliezio</p>${ios?(inapp?"<p style='margin:0 0 10px;color:#ffcf7a'>Você abriu o link por dentro de outro app. Primeiro toque em <b>⋯</b> ou no ícone de bússola e escolha <b>Abrir no Safari</b>.</p>":"")+"<p style='margin:0'>No Safari:<br>1. Toque em <b>Compartilhar</b> (quadrado com seta para cima).<br>2. Escolha <b>Adicionar à Tela de Início</b>.<br>3. Toque em <b>Adicionar</b>.</p>":"<p style='margin:0 0 10px;color:#ffcf7a'>Se você abriu o link pelo WhatsApp ou Instagram, ele abre numa janela que não instala. Toque em <b>Abrir no Chrome</b> abaixo e depois em Instalar de novo.</p><a href='intent://"+location.host+"/#Intent;scheme=https;package=com.android.chrome;end' style='display:block;text-align:center;padding:11px;border-radius:10px;border:1px solid #e2bd6a;color:#e2bd6a;text-decoration:none;font-weight:700;margin-bottom:12px'>Abrir no Chrome</a><p style='margin:0'>Já no Chrome:<br>1. Toque nos <b>3 pontinhos</b> (canto de cima).<br>2. Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.<br>3. Confirme.</p><p style='margin:10px 0 0;font-size:13px;color:#c9bfae'>No navegador Samsung: menu <b>≡</b> → <b>Adicionar página a</b> → <b>Tela inicial</b>.</p>"}<button style="margin-top:16px;width:100%;text-align:center;min-height:44px;border-radius:10px;border:0;background:#e2bd6a;color:#14100c;font-weight:700">Entendi</button></div>`;
 o.onclick=e=>{if(e.target===o||e.target.tagName==="BUTTON")o.remove()};document.body.appendChild(o)}
 function faixa(){if(document.getElementById("tcFaixa"))return;const t=+localStorage.getItem("tomcerto-inst-nao")||0;if(Date.now()-t<3*864e5)return;
 const f=document.createElement("div");f.id="tcFaixa";
 f.style.cssText="position:fixed;left:10px;right:10px;bottom:12px;z-index:9998;display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#1d1610;border:1px solid #e2bd6a88;box-shadow:0 8px 30px rgba(0,0,0,.6);font:15px/1.3 system-ui,sans-serif;color:#fff";
-f.innerHTML='<img src="/icone-192.png" width="48" height="48" style="border-radius:12px;flex:none"><div style="flex:1"><b style="color:#e2bd6a">Instalar o app Voz e Violão?</b><br><span style="font-size:13px;color:#c9bfae">Abre direto da tela inicial, em tela cheia.</span></div><div style="display:flex;flex-direction:column;gap:6px"><button class="s" style="min-height:38px;padding:0 14px;border-radius:10px;border:0;background:#e2bd6a;color:#14100c;font-weight:700">Instalar</button><button class="n" style="min-height:30px;border-radius:10px;border:0;background:none;color:#c9bfae;font-size:13px">Agora não</button></div>';
+f.innerHTML='<img src="/icone-192.png" width="48" height="48" style="border-radius:12px;flex:none"><div style="flex:1"><b style="color:#e2bd6a">Instalar o app Voz e Violão Eliezio?</b><br><span style="font-size:13px;color:#c9bfae">Abre direto da tela inicial, em tela cheia.</span></div><div style="display:flex;flex-direction:column;gap:6px"><button class="s" style="min-height:38px;padding:0 14px;border-radius:10px;border:0;background:#e2bd6a;color:#14100c;font-weight:700">Instalar</button><button class="n" style="min-height:30px;border-radius:10px;border:0;background:none;color:#c9bfae;font-size:13px">Agora não</button></div>';
 f.querySelector(".s").onclick=()=>{f.remove();instala()};
 f.querySelector(".n").onclick=()=>{localStorage.setItem("tomcerto-inst-nao",Date.now());f.remove()};
 document.body.appendChild(f)}
@@ -422,7 +422,7 @@ a.btn.yt{background:#c4302b;border-color:#c4302b;color:#fff}.ytp{font-size:12px}
 </style>
 </head>
 <body>
-<div class="wrap" id="app"><h1>Repertório 2 · Voz e Violão</h1><p class="sub">Carregando…</p></div>
+<div class="wrap" id="app"><h1>Voz e Violão Eliezio</h1><p class="sub">Carregando…</p></div>
 <div class="nav" id="nav" hidden><div class="in">
   <button id="bAnt">◀ <span class="hide-s">Anterior</span></button>
   <button class="mid" id="bIdx">☰ Índice</button>
@@ -784,7 +784,7 @@ function telaIndice(){
   if(reord&&lider())return telaReord();reord=false;
   const feitas=MUS.filter(m=>cifras[m.id]?.texto).length;
   const tot=somaDur(MUS.map((_,k)=>k));
-  let html=`<h1>Repertório 2 <span style="opacity:.6;font-weight:400">·</span> Voz e Violão</h1><p class="sub">Voz e violão · ${MUS.length} músicas · ${feitas} com cifra${conectado?" · salvo na nuvem":""}${OFFLINE?` · versão sem internet de ${esc(window.CIFRAS_DATA||"")}`:""}</p>
+  let html=`<h1>Voz e Violão <span style="opacity:.6;font-weight:400">·</span> Eliezio</h1><p class="sub">Voz e violão · ${MUS.length} músicas · ${feitas} com cifra${conectado?" · salvo na nuvem":""}${OFFLINE?` · versão sem internet de ${esc(window.CIFRAS_DATA||"")}`:""}</p>
   <p class="sub">⏱ Show: <b style="color:var(--ink)">${txtDur(tot)}</b>${tot.f?` · ${tot.f} música(s) sem tempo marcado, contadas como ${fmtDur(MEDIA)}`:""}</p>
   ${vivo&&vivo.id&&!lider()?`<p><a class="btn vivo" href="#m-${esc(vivo.id)}">🔴 Banda ao vivo: abrir a música do líder</a></p>`:""}
   ${(()=>{const c={pronta:0,quase:0,nova:0,sem:0};MUS.forEach(m=>{const e=ensDe(m.id);c[e||"sem"]++});
@@ -1262,7 +1262,7 @@ async function baixarOffline(){
     const corpo=`<div class="wrap" id="app"></div>
 <div class="nav" id="nav" hidden><div class="in"><button id="bAnt">◀ <span class="hide-s">Anterior</span></button><button class="mid" id="bIdx">☰ Índice</button><button class="mid" id="bRolar">▶ Rolar</button><button id="bProx"><span class="hide-s">Próxima</span> ▶</button></div></div>
 <div class="pop" id="pop" hidden></div><div class="toast" id="toast"></div>`;
-    const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Repertório 2 · Voz e Violão (sem internet)</title>${css}</head><body>${corpo}<script>window.CIFRAS_EMBUTIDAS=${j(cifras)};window.PREF_EMBUTIDA=${j(pref)};window.ORDEM_EMBUTIDA=${j(ORD)};window.CAT_EMBUTIDO=${j(catNuvem())};window.CIFRAS_DATA=${j(data)};<\/script><script>${js}<\/script></body></html>`;
+    const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voz e Violão Eliezio (sem internet)</title>${css}</head><body>${corpo}<script>window.CIFRAS_EMBUTIDAS=${j(cifras)};window.PREF_EMBUTIDA=${j(pref)};window.ORDEM_EMBUTIDA=${j(ORD)};window.CAT_EMBUTIDO=${j(catNuvem())};window.CIFRAS_DATA=${j(data)};<\/script><script>${js}<\/script></body></html>`;
     await dl.save({filename:`caderno-de-cifras-${data.replace(/\//g,"-")}.html`,data:html});
     toast("Arquivo salvo");
   }catch(e){toast("Download cancelado")}
@@ -1307,7 +1307,7 @@ function folhaMusica(k){const m=MUS[k],c=cifras[m.id];if(!c?.texto)return "";con
    ${secs.length?`<div class="est">${secs.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
    ${c.nota?`<div class="rec"><b>Recado:</b> ${esc(c.nota)}</div>`:""}
    ${diag}<pre class="cifra${pref.pauta?" pautado":""}">${corpo.replace(/ data-pop="[^"]*"/g,"")}</pre>
-   <div class="rod"><span>${esc(m.t)}${tomTxt?" · "+esc(tomTxt):""}</span><span>Voz e Violão</span></div></section>`}
+   <div class="rod"><span>${esc(m.t)}${tomTxt?" · "+esc(tomTxt):""}</span><span>Voz e Violão Eliezio</span></div></section>`}
 function folhaCapa(ids){let h=`<section class="fl capa"><h1>Repertório</h1><div class="art">Voz e violão · ${ids.length} músicas</div><table>`;let bl="";
   MUS.forEach((m,k)=>{if(!ids.includes(m.id))return;if(m.b!==bl){bl=m.b;h+=`<tr class="bl"><td colspan="4">${esc(bl)}</td></tr>`}
     const t=tomInfo(tomBase(k))?tomExibido(k):"",du=durDe(m.id);h+=`<tr><td class="n">${k+1}</td><td>${esc(m.t)}${artDe(m)?` <span style="color:#8a8478">· ${esc(artDe(m))}${vozTag(m)}</span>`:""}</td><td class="d">${du?fmtDur(du):""}</td><td class="t">${esc(t)}</td></tr>`});
@@ -1346,7 +1346,7 @@ async function cartaz(){
           const tt=corta(m.t,mx);g.fillText(tt,xt,y);const wt=g.measureText(tt).width;
           const art=artDe(m)?artDe(m)+(vozM(m)?" ("+vozM(m)+")":""):"";if(art&&tt===m.t){g.fillStyle=CZ;g.font=`400 ${Math.round(lh*.38)}px ${SANS}`;const sobra=mx-wt-12;if(sobra>60)g.fillText(corta(art,sobra),xt+wt+12,y)}})})});
     const hoje=new Date(),data=`${String(hoje.getDate()).padStart(2,"0")}/${String(hoje.getMonth()+1).padStart(2,"0")}/${hoje.getFullYear()}`;
-    g.textAlign="center";g.fillStyle=CZ;g.font=`400 20px ${SANS}`;g.fillText(`Tons e tempos · Voz e Violão · ${data}${tot.f?` · ${tot.f} música(s) com tempo estimado`:""}`,W/2,H-74);
+    g.textAlign="center";g.fillStyle=CZ;g.font=`400 20px ${SANS}`;g.fillText(`Tons e tempos · Voz e Violão Eliezio · ${data}${tot.f?` · ${tot.f} música(s) com tempo estimado`:""}`,W/2,H-74);
     const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const nome=`repertorio-${data.replace(/\//g,"-")}.png`;
     if(dl){await dl.save({filename:nome,data:blob});toast("Cartaz salvo")}
     else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove()}
