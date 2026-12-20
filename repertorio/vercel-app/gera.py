@@ -45,9 +45,25 @@ v=v.replace('<meta property="og:url" content="https://grupo-tom-certo.vercel.app
 v=v.replace('<link rel="manifest" href="/manifest.webmanifest">','<link rel="manifest" href="/voz-e-violao/manifest.webmanifest">').replace('content="Tom Certo"><meta name="apple-mobile-web-app-status','content="Voz e Violão Eliezio"><meta name="apple-mobile-web-app-status')
 v=v.replace('<script>(function(){\nconst API=','<script>window.TC_API="/api/db?r=vv";(function(){\nconst API=',1)
 v=v.replace('Instalar o app Tom Certo','Instalar o app Voz e Violão Eliezio').replace('Repertório Grupo Tom Certo (sem internet)','Voz e Violão Eliezio (sem internet)').replace('title:"Grupo Tom Certo"','title:"Voz e Violão Eliezio"')
+# trabalho solo: sem nada de banda/grupo
+def tira(v,a,b):
+    assert a in v,a
+    return v.replace(a,b)
+v=tira(v,'function botaoBanda(){','function botaoBanda(){return "";')
+v=tira(v,'${vivo&&vivo.id&&!lider()?`','${false?`')
+v=tira(v,'📝 Recados para a banda','📝 Anotações')
+v=tira(v,'Ex.: cavaco começa sozinho · parada no 2º refrão · emenda direto na próxima','Ex.: capotraste na 2ª casa · dedilhado na introdução · emenda direto na próxima')
+v=tira(v,'Salvar recado</button>','Salvar anotação</button>')
+v=tira(v,'"Recado salvo"','"Anotação salva"').replace('"Recado apagado"','"Anotação apagada"')
+v=tira(v,'<img src="/icone-192.png" width="48"','<img src="/voz-e-violao/icone-192.png" width="48"')
+v=tira(v,'<b>📝 Recado:</b>','<b>📝 Anotação:</b>').replace('<b>Recado:</b>','<b>Anotação:</b>')
+v=tira(v,'Não aparecem para a banda.','Ficam fora do repertório.')
+v=tira(v,'const PAPEIS=[["tudo","Tudo (cifra completa)"],["violao","Violão"],["cavaco","Cavaco"],["baixo","Baixo"],["voz","Voz / percussão (só a letra)"]];','const PAPEIS=[["tudo","Cifra completa"],["voz","Só a letra"]];')
+v=tira(v,'<link rel="icon" href="/icone-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">','<link rel="icon" href="/voz-e-violao/icone-192.png"><link rel="apple-touch-icon" href="/voz-e-violao/apple-touch-icon.png">')
 os.makedirs('voz-e-violao',exist_ok=True)
 open('voz-e-violao/index.html','w',encoding='utf-8').write(v)
 man=json.load(open('manifest.webmanifest'))
 man.update({"name":"Voz e Violão Eliezio","short_name":"Voz e Violão Eliezio","description":"Repertório de voz e violão","id":"/voz-e-violao/","start_url":"/voz-e-violao/?app=1","scope":"/voz-e-violao/"})
+for i in man.get("icons",[]): i["src"]="/voz-e-violao"+i["src"]
 json.dump(man,open('voz-e-violao/manifest.webmanifest','w'),ensure_ascii=False,indent=2)
 print('vv ok',len(v),v.count('TC_API'))

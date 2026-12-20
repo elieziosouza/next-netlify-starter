@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://grupo-tom-certo.vercel.app/voz-e-violao/">
 <meta property="og:image" content="https://grupo-tom-certo.vercel.app/capa.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://grupo-tom-certo.vercel.app/capa.jpg">
-<link rel="icon" href="/icone-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/voz-e-violao/manifest.webmanifest"><meta name="theme-color" content="#14100c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Voz e Violão Eliezio"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="/voz-e-violao/icone-192.png"><link rel="apple-touch-icon" href="/voz-e-violao/apple-touch-icon.png"><link rel="manifest" href="/voz-e-violao/manifest.webmanifest"><meta name="theme-color" content="#14100c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Voz e Violão Eliezio"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>window.TC_API="/api/db?r=vv";(function(){
 const API=window.TC_API||"/api/db";
 {const st=document.createElement("style");st.textContent="#app{padding-top:64px}";document.head.appendChild(st)}
@@ -252,7 +252,7 @@ o.onclick=e=>{if(e.target===o||e.target.tagName==="BUTTON")o.remove()};document.
 function faixa(){if(document.getElementById("tcFaixa"))return;const t=+localStorage.getItem("tomcerto-inst-nao")||0;if(Date.now()-t<3*864e5)return;
 const f=document.createElement("div");f.id="tcFaixa";
 f.style.cssText="position:fixed;left:10px;right:10px;bottom:12px;z-index:9998;display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#1d1610;border:1px solid #e2bd6a88;box-shadow:0 8px 30px rgba(0,0,0,.6);font:15px/1.3 system-ui,sans-serif;color:#fff";
-f.innerHTML='<img src="/icone-192.png" width="48" height="48" style="border-radius:12px;flex:none"><div style="flex:1"><b style="color:#e2bd6a">Instalar o app Voz e Violão Eliezio?</b><br><span style="font-size:13px;color:#c9bfae">Abre direto da tela inicial, em tela cheia.</span></div><div style="display:flex;flex-direction:column;gap:6px"><button class="s" style="min-height:38px;padding:0 14px;border-radius:10px;border:0;background:#e2bd6a;color:#14100c;font-weight:700">Instalar</button><button class="n" style="min-height:30px;border-radius:10px;border:0;background:none;color:#c9bfae;font-size:13px">Agora não</button></div>';
+f.innerHTML='<img src="/voz-e-violao/icone-192.png" width="48" height="48" style="border-radius:12px;flex:none"><div style="flex:1"><b style="color:#e2bd6a">Instalar o app Voz e Violão Eliezio?</b><br><span style="font-size:13px;color:#c9bfae">Abre direto da tela inicial, em tela cheia.</span></div><div style="display:flex;flex-direction:column;gap:6px"><button class="s" style="min-height:38px;padding:0 14px;border-radius:10px;border:0;background:#e2bd6a;color:#14100c;font-weight:700">Instalar</button><button class="n" style="min-height:30px;border-radius:10px;border:0;background:none;color:#c9bfae;font-size:13px">Agora não</button></div>';
 f.querySelector(".s").onclick=()=>{f.remove();instala()};
 f.querySelector(".n").onclick=()=>{localStorage.setItem("tomcerto-inst-nao",Date.now());f.remove()};
 document.body.appendChild(f)}
@@ -748,7 +748,7 @@ function mudaCampo(k,patch,msg){const m=MUS[k];const c={...(cifras[m.id]||{texto
 const mudaDur=(k,sec)=>mudaCampo(k,{dur:sec},sec?"Tempo salvo: "+fmtDur(sec):"Tempo apagado");
 const ENS={pronta:["✓ Pronta","pronta"],quase:["~ Quase","quase pronta"],nova:["✗ Falta ensaiar","falta ensaiar"]};
 const ensDe=id=>ENS[cifras[id]?.ensaio]?cifras[id].ensaio:"";
-const PAPEIS=[["tudo","Tudo (cifra completa)"],["violao","Violão"],["cavaco","Cavaco"],["baixo","Baixo"],["voz","Voz / percussão (só a letra)"]];
+const PAPEIS=[["tudo","Cifra completa"],["voz","Só a letra"]];
 const selPapel=()=>`<label class="lbl">Eu toco <select id="sPapel">${PAPEIS.map(([v,n])=>`<option value="${v}" ${papel()===v?"selected":""}>${n}</option>`).join("")}</select></label>`;
 function ligaPapel(raiz){const s=raiz.querySelector("#sPapel");if(!s)return;s.onchange=()=>{const v=s.value;pref.papel=v;
   if(v==="violao"||v==="cavaco"){pref.inst=v;pref.verAc=true}else if(v==="baixo"){pref.inst="baixo";pref.verAc=true}
@@ -763,7 +763,7 @@ function conduzir(on){pref.conduzir=on;salvaPref();ultVivo="";
   else{db.doc("live/estado").set({ativo:false,id:"",ts:Date.now()}).catch(()=>{});toast("Banda ao vivo desligado")}
   rota(false)}
 function seguirLider(){if(!vivo||!vivo.id||pref.conduzir||!pref.seguir||editando)return;const k=MUS.findIndex(m=>m.id===vivo.id);if(k>=0&&k!==idxAtual())location.hash="m-"+vivo.id}
-function botaoBanda(){
+function botaoBanda(){return "";
   if(lider())return `<button id="bBanda" class="tg ${pref.conduzir?"vivo":""}" aria-pressed="${!!pref.conduzir}">📡 ${pref.conduzir?"Ao vivo · conduzindo":"Conduzir a banda"}</button>`;
   if(vivo)return `<button id="bBanda" class="tg" aria-pressed="${!!pref.seguir}">🔗 ${pref.seguir?"Seguindo o líder":"Seguir o líder"}</button>`;
   return ""}
@@ -786,7 +786,7 @@ function telaIndice(){
   const tot=somaDur(MUS.map((_,k)=>k));
   let html=`<h1>Voz e Violão <span style="opacity:.6;font-weight:400">·</span> Eliezio</h1><p class="sub">Voz e violão · ${MUS.length} músicas · ${feitas} com cifra${conectado?" · salvo na nuvem":""}${OFFLINE?` · versão sem internet de ${esc(window.CIFRAS_DATA||"")}`:""}</p>
   <p class="sub">⏱ Show: <b style="color:var(--ink)">${txtDur(tot)}</b>${tot.f?` · ${tot.f} música(s) sem tempo marcado, contadas como ${fmtDur(MEDIA)}`:""}</p>
-  ${vivo&&vivo.id&&!lider()?`<p><a class="btn vivo" href="#m-${esc(vivo.id)}">🔴 Banda ao vivo: abrir a música do líder</a></p>`:""}
+  ${false?`<p><a class="btn vivo" href="#m-${esc(vivo.id)}">🔴 Banda ao vivo: abrir a música do líder</a></p>`:""}
   ${(()=>{const c={pronta:0,quase:0,nova:0,sem:0};MUS.forEach(m=>{const e=ensDe(m.id);c[e||"sem"]++});
      return `<p class="sub">🎯 Ensaio: <b style="color:var(--ink)">${c.pronta}</b> prontas · ${c.quase} quase · ${c.nova} falta ensaiar${c.sem?` · ${c.sem} sem marcação`:""}
      <button id="bFalta" class="tg" aria-pressed="${soFalta}" style="min-height:34px;padding:2px 12px;font-size:13px;margin-left:4px">${soFalta?"✓ Só o que falta":"Ver só o que falta"}</button></p>`})()}
@@ -879,7 +879,7 @@ function telaMusica(k){
   atualizaBarra(k);ligaChips(app);ligaPapel(app);marcaPauta();
   on("bPalco",entraPalco);on("bNome",()=>editaMus(m.id));on("bFolha",()=>baixarFolha([m.id]));
   app.querySelectorAll("[data-ens]").forEach(b=>b.onclick=()=>{const v=b.dataset.ens===ensDe(m.id)?"":b.dataset.ens;mudaCampo(k,{ensaio:v},v?"Ensaio: "+ENS[v][1]:"Marcação de ensaio tirada");telaMusica(k)});
-  on("bNota",()=>{const v=document.getElementById("nota").value.trim().slice(0,1000);document.getElementById("nota").blur();mudaCampo(k,{nota:v},v?"Recado salvo":"Recado apagado");telaMusica(k)});
+  on("bNota",()=>{const v=document.getElementById("nota").value.trim().slice(0,1000);document.getElementById("nota").blur();mudaCampo(k,{nota:v},v?"Anotação salva":"Anotação apagada");telaMusica(k)});
   // achar o tom pela voz
   on("bTab",()=>{pref.verTab=pref.verTab===false;salvaPref();toast(pref.verTab?"Tablatura aparecendo":"Tablatura escondida");telaMusica(k)});
   on("bPauta",()=>{pref.pauta=!pref.pauta;salvaPref();telaMusica(k)});
@@ -909,8 +909,8 @@ function telaMusica(k){
 function extrasMusica(k,m,c){const e=ensDe(m.id);let h=`<div class="row" style="margin-top:10px">${selPapel()}<button id="bPalco">⛶ Modo palco</button>${dl&&c?.texto?`<button id="bFolha">🖨 Folha para imprimir</button>`:""}</div>`;
   if(podeGravar&&!OFFLINE)h+=`<div class="row ens" style="margin-top:8px" role="group" aria-label="Situação no ensaio"><span class="lbl">Ensaio:</span>${Object.entries(ENS).map(([v,[n]])=>`<button data-ens="${v}" aria-pressed="${e===v}">${n}</button>`).join("")}</div>`;
   else if(e)h+=`<div class="lbl" style="margin-top:8px">Ensaio: <span class="eb ${e}">${ENS[e][1]}</span></div>`;
-  if(podeGravar&&!OFFLINE)h+=`<div class="nota"><label for="nota"><b>📝 Recados para a banda</b></label><textarea id="nota" maxlength="1000" placeholder="Ex.: cavaco começa sozinho · parada no 2º refrão · emenda direto na próxima">${esc(c?.nota||"")}</textarea><button id="bNota">Salvar recado</button></div>`;
-  else if(c?.nota)h+=`<div class="nota"><b>📝 Recado:</b> ${esc(c.nota)}</div>`;
+  if(podeGravar&&!OFFLINE)h+=`<div class="nota"><label for="nota"><b>📝 Anotações</b></label><textarea id="nota" maxlength="1000" placeholder="Ex.: capotraste na 2ª casa · dedilhado na introdução · emenda direto na próxima">${esc(c?.nota||"")}</textarea><button id="bNota">Salvar anotação</button></div>`;
+  else if(c?.nota)h+=`<div class="nota"><b>📝 Anotação:</b> ${esc(c.nota)}</div>`;
   return h}
 function marcaPauta(){app.querySelectorAll("pre.cifra").forEach(p=>p.classList.toggle("pautado",!!pref.pauta))}
 function chips(){if(!SECS.length)return "";const u=[];SECS.forEach(x=>{const e=u.find(y=>y.nome===x.nome);if(e)e.n++;else u.push({nome:x.nome,n:1})});
@@ -1022,7 +1022,7 @@ function telaReord(){nav.hidden=true;
   ORD.forEach((B,bi)=>{h+=`<div class="bh rb"><span>${esc(B.nome)}</span><span><button data-bn="${bi}" aria-label="Renomear o bloco ${esc(B.nome)}">✎</button><button data-bx="${bi}" aria-label="Excluir o bloco ${esc(B.nome)}">🗑</button><button data-bm="${bi}" data-d="-1" aria-label="Subir o bloco ${esc(B.nome)}" ${bi?"":"disabled"}>↑</button><button data-bm="${bi}" data-d="1" aria-label="Descer o bloco ${esc(B.nome)}" ${bi<ORD.length-1?"":"disabled"}>↓</button></span></div>
    <div class="rlist" data-b="${bi}" style="min-height:10px">`+B.ids.map(id=>`<div class="rr" data-id="${esc(id)}"><span class="hd" title="Arraste para mudar de lugar">☰</span><span class="rt">${rtom(id)}<span>${esc(CAT[id].t)}${CAT[id].art?`<small>${esc(CAT[id].art)}${vozM({id})?` · ${CAT[id].can?esc(CAT[id].can)+", ":""}${esc(vozM({id}).replace("?"," (a conferir)"))}`:""}</small>`:""}</span></span><button data-mv="${esc(id)}" data-d="-1" aria-label="Subir ${esc(CAT[id].t)}">↑</button><button data-mv="${esc(id)}" data-d="1" aria-label="Descer ${esc(CAT[id].t)}">↓</button><button data-me="${esc(id)}" aria-label="Editar ${esc(CAT[id].t)}">✎</button><button data-mx="${esc(id)}" aria-label="Excluir ${esc(CAT[id].t)}">🗑</button></div>`).join("")+`</div><button class="rnova" data-na="${bi}">＋ Incluir música em ${esc(B.nome)}</button>`});
   const exc=Object.keys(CAT).filter(id=>CAT[id].x);
-  if(exc.length)h+=`<div class="bh"><span>Músicas excluídas</span><small>${exc.length}</small></div><p class="lbl">Não aparecem para a banda. Toque em ↩ para trazer de volta.</p>`+exc.map(id=>`<div class="rr rx"><span></span><span class="rt">${rtom(id)}<span>${esc(CAT[id].t)}${CAT[id].art?`<small>${esc(CAT[id].art)}</small>`:""}</span></span><button data-rs="${esc(id)}" aria-label="Trazer de volta ${esc(CAT[id].t)}">↩ Trazer de volta</button></div>`).join("");
+  if(exc.length)h+=`<div class="bh"><span>Músicas excluídas</span><small>${exc.length}</small></div><p class="lbl">Ficam fora do repertório. Toque em ↩ para trazer de volta.</p>`+exc.map(id=>`<div class="rr rx"><span></span><span class="rt">${rtom(id)}<span>${esc(CAT[id].t)}${CAT[id].art?`<small>${esc(CAT[id].art)}</small>`:""}</span></span><button data-rs="${esc(id)}" aria-label="Trazer de volta ${esc(CAT[id].t)}">↩ Trazer de volta</button></div>`).join("");
   h+=`<div class="row" style="margin-top:18px"><button id="bResetR">Voltar à ordem original</button></div>`;
   app.innerHTML=h;
   document.getElementById("bFimR").onclick=()=>{reord=false;telaIndice();scrollTo(0,0)};
@@ -1305,7 +1305,7 @@ function folhaMusica(k){const m=MUS[k],c=cifras[m.id];if(!c?.texto)return "";con
   return `<section class="fl"><div class="cab"><div><h1>${esc(m.t)}</h1>${art?`<div class="art">${esc(art)}${vozTag(m)}</div>`:""}</div>${tomTxt?`<div class="tom">Tom<b>${esc(tomTxt)}</b></div>`:""}</div>
    <div class="info">${orig?`<span>${esc(orig)}</span>`:""}${du?`<span>Duração: <b>${fmtDur(du)}</b></span>`:""}<span>${esc(m.b)} · nº ${k+1} do repertório</span></div>
    ${secs.length?`<div class="est">${secs.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}
-   ${c.nota?`<div class="rec"><b>Recado:</b> ${esc(c.nota)}</div>`:""}
+   ${c.nota?`<div class="rec"><b>Anotação:</b> ${esc(c.nota)}</div>`:""}
    ${diag}<pre class="cifra${pref.pauta?" pautado":""}">${corpo.replace(/ data-pop="[^"]*"/g,"")}</pre>
    <div class="rod"><span>${esc(m.t)}${tomTxt?" · "+esc(tomTxt):""}</span><span>Voz e Violão Eliezio</span></div></section>`}
 function folhaCapa(ids){let h=`<section class="fl capa"><h1>Repertório</h1><div class="art">Voz e violão · ${ids.length} músicas</div><table>`;let bl="";
