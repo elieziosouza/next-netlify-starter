@@ -30,6 +30,7 @@ s=troca(s,'["dur","nota","ensaio"].forEach(x=>{if(ant[x])novo[x]=ant[x]});','["d
 s=troca(s,'const mesmo=cifras[m.id]?.texto===txt&&(cifras[m.id]?.tom||"")===tom;','const _ca=cifras[m.id]||{};const mesmo=!!_ca.texto&&(_ca.tom||primeiroAcorde(_ca.texto)||m.k||"")===(tom||primeiroAcorde(txt)||m.k||"");')
 s=troca(s,'const novo={texto:txt,tom,desl:mesmo?deslDe(m.id):0,video};','const _dp=mesmo?null:deslPronta(m,_ca,txt,tom);const _sd=mesmo||_dp!=null||ensDe(m.id)==="pronta"?null:sugDeslDe(m);const novo={texto:txt,tom,desl:mesmo?deslDe(m.id):(_dp!=null?_dp:(_sd||0)),video};if(_sd)avisaSug(k,_sd);')
 s=troca(s,'const vozM=m=>{const c=CAT[m.id];if(c&&c.voz==="-")return "";return (c&&c.voz)||vozDe(artDe(m))};','const vozM=m=>{const c=CAT[m.id];if(c&&c.voz==="-")return "";return (c&&c.voz)||vozDe(artDe(m))||(window.VOZ_ID||{})[m.id]||vozDe(((cifras[m.id]&&cifras[m.id].texto||"").replace(/[\\u200B-\\u200D\\uFEFF]/g,"").split("\\n")[1]||"").trim())};')
+s=troca(s,'<span class="grp"><button id="pMenos" aria-label="Diminuir letra">','${tomPalco(k)}<span class="grp"><button id="pMenos" aria-label="Diminuir letra">')
 s=troca(s,'async function rolar(){rolando=true;','async function rolar(){if(scrollY<5)V_N=0;rolando=true;')
 s=s.replace('podeGravar=true,conectado','podeGravar=!!window.TC_PIN_SALVO,conectado')
 s=s.replace('"Automática (o Claude sugere)"','"Automática (pelo artista)"')

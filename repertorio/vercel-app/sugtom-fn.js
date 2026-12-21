@@ -30,3 +30,7 @@ function deslPronta(m,ant,txt,tom){try{
   if(ensDe(m.id)!=="pronta"||!ant||!ant.texto)return null;
   const a=tomInfo(ant.tom||primeiroAcorde(ant.texto)||m.k||""),n=tomInfo(tom||primeiroAcorde(txt)||m.k||"");if(!a||!n)return deslDe(m.id);
   let d=((a.pc+deslDe(m.id)-n.pc)%12+12)%12;if(d>6)d-=12;return d}catch(e){return null}}
+// modo palco: botões de tom (só o cantor)
+const tomPalco=k=>cantor()&&tomInfo(tomBase(k))?`<span class="grp" aria-label="Tom"><button data-ptom="-1" aria-label="Descer meio tom">−½</button><span class="lbl" style="min-width:34px;text-align:center;font-weight:700;color:var(--ouro)">${esc(tomExibido(k))}</span><button data-ptom="1" aria-label="Subir meio tom">+½</button></span>`:"";
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ptom]");if(!b)return;e.stopPropagation();
+  const k=idxAtual();if(k<0)return;const y=scrollY;mudaDesl(k,deslDe(MUS[k].id)+(+b.dataset.ptom));scrollTo(0,y)},true);

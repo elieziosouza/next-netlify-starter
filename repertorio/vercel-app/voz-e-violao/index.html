@@ -537,6 +537,10 @@ function deslPronta(m,ant,txt,tom){try{
   if(ensDe(m.id)!=="pronta"||!ant||!ant.texto)return null;
   const a=tomInfo(ant.tom||primeiroAcorde(ant.texto)||m.k||""),n=tomInfo(tom||primeiroAcorde(txt)||m.k||"");if(!a||!n)return deslDe(m.id);
   let d=((a.pc+deslDe(m.id)-n.pc)%12+12)%12;if(d>6)d-=12;return d}catch(e){return null}}
+// modo palco: botões de tom (só o cantor)
+const tomPalco=k=>cantor()&&tomInfo(tomBase(k))?`<span class="grp" aria-label="Tom"><button data-ptom="-1" aria-label="Descer meio tom">−½</button><span class="lbl" style="min-width:34px;text-align:center;font-weight:700;color:var(--ouro)">${esc(tomExibido(k))}</span><button data-ptom="1" aria-label="Subir meio tom">+½</button></span>`:"";
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ptom]");if(!b)return;e.stopPropagation();
+  const k=idxAtual();if(k<0)return;const y=scrollY;mudaDesl(k,deslDe(MUS[k].id)+(+b.dataset.ptom));scrollTo(0,y)},true);
 
 const slug=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const MUS=[];BLOCOS.forEach(([b,ms])=>ms.forEach(([t,k,id])=>MUS.push({b,t,k,id:id||slug(t)})));
@@ -1007,7 +1011,7 @@ function saiPalco(render=true){palco=false;document.body.classList.remove("palco
   try{trPalco?.release()}catch(e){}trPalco=null;if(render)rota(false)}
 function telaPalco(k,c,dv,flat){const m=MUS[k],p=MUS[k+1];nav.hidden=true;
   app.innerHTML=`<div class="ptop"><span class="pt"><b>${esc(m.t)}</b> · <span class="tk">${esc(tomExibido(k))}</span> · ${k+1}/${MUS.length}</span>
-    <button id="pRolar" class="pri">${rolando?"❚❚ Pausar":"▶ Rolar"}</button><span class="grp" aria-label="Velocidade da rolagem"><button id="pVm" aria-label="Rolar mais devagar">🐢</button><span class="lbl" id="pVel">${pref.vel}</span><button id="pVM" aria-label="Rolar mais rápido">🐇</button></span><span class="grp"><button id="pMenos" aria-label="Diminuir letra">A−</button><button id="pMais" aria-label="Aumentar letra">A+</button></span><button id="pSair">✕ Sair</button>${chips()}</div>
+    <button id="pRolar" class="pri">${rolando?"❚❚ Pausar":"▶ Rolar"}</button><span class="grp" aria-label="Velocidade da rolagem"><button id="pVm" aria-label="Rolar mais devagar">🐢</button><span class="lbl" id="pVel">${pref.vel}</span><button id="pVM" aria-label="Rolar mais rápido">🐇</button></span>${tomPalco(k)}<span class="grp"><button id="pMenos" aria-label="Diminuir letra">A−</button><button id="pMais" aria-label="Aumentar letra">A+</button></span><button id="pSair">✕ Sair</button>${chips()}</div>
     ${c?.nota?`<div class="nota">📝 ${esc(c.nota)}</div>`:""}
     ${c?.texto?`<pre class="cifra" style="--fs:${pref.fsP}px">${renderCifraTela(c.texto,dv,flat)}</pre>`:`<div class="vazio">Essa música ainda não tem cifra.</div>`}
     <div class="pfim">${p?`Próxima: <b>${esc(p.t)}</b>${tomInfo(tomBase(k+1))?` · <span class="tk">${esc(tomExibido(k+1))}</span>`:""}`:"Fim do repertório"}</div>
