@@ -1420,7 +1420,7 @@ async function cartaz(){
   if(b)b.disabled=false;
 }
 async function salvar(k,texto,tom,video=""){
-  const m=MUS[k];const txt=limpaTxt(texto).replace(/\s+$/,"");const mesmo=cifras[m.id]?.texto===txt&&(cifras[m.id]?.tom||"")===tom;
+  const m=MUS[k];const txt=limpaTxt(texto).replace(/\s+$/,"");const _ca=cifras[m.id]||{};const mesmo=!!_ca.texto&&(_ca.tom||primeiroAcorde(_ca.texto)||m.k||"")===(tom||primeiroAcorde(txt)||m.k||"");
   const novo={texto:txt,tom,desl:mesmo?deslDe(m.id):0,video};if(!mesmo){delete pref.desl[m.id];salvaPref()}
   const ant=cifras[m.id]||{};["dur","nota","ensaio"].forEach(x=>{if(ant[x])novo[x]=ant[x]});{const vv=voltaAoSalvar(ant,txt);if(vv)novo.volta=vv}
   if(vazio(novo)){delete cifras[m.id]}else cifras[m.id]=novo;

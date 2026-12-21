@@ -39,6 +39,20 @@ function pinOk(req) {
 }
 
 export async function GET(req) {
+  // conserto único (será removido): devolve o tom e a volta de "Ponta de Dor", perdidos ao salvar o link do YouTube
+  if (new URL(req.url).searchParams.get('conserta') === 'ponta1' && rep(req) === 'grupo') {
+    const dados = structuredClone(await ler('grupo', true));
+    const c = dados.cifras && dados.cifras['ponta-de-dor'];
+    dados._migra = dados._migra || {};
+    if (!c || dados._migra.ponta1) return json({ ja: true });
+    if (!c.desl) c.desl = -13;
+    if (!c.volta && /^F\s/.test(String(c.texto || '').split('\n')[9] || '')) c.volta = { l: 9, n: 1 };
+    dados._migra.ponta1 = Date.now();
+    dados._v = (Number(dados._v) || 0) + 1;
+    await put(REPS.grupo.arq, JSON.stringify(dados), { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' });
+    memo.grupo = { cache: dados, etag: '', lidoEm: Date.now() };
+    return json({ ok: true, desl: c.desl, volta: c.volta || null, v: dados._v });
+  }
   return json(await ler(rep(req), false));
 }
 
