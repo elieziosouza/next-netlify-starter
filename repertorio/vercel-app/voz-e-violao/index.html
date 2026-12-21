@@ -531,6 +531,12 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 function sugDeslDe(m){try{if(!cantor())return null;const vz=(vozM(m)||"").replace("?","").trim();const aj=AJ[vz];return aj&&aj[0]?aj[0]:null}catch(e){return null}}
 function avisaSug(k,s){setTimeout(()=>{try{const b=tomInfo(tomBase(k));const de=b?nomeTom(b.pc,b.m):"",para=b?nomeTom(b.pc+s,b.m):"";
   toast(`🎤 Tom ajustado para a sua voz: ${s<0?"desci":"subi"} ${st(s)}${b?` (${de} → ${para})`:""}. Teste e ajuste no −½ / +½`)}catch(e){}},2000)}
+// música marcada como "Pronta" no ensaio: o tom já foi testado, nada de ajuste automático.
+// se colar outra cifra dela em outro tom, o tom que você canta continua o mesmo.
+function deslPronta(m,ant,txt,tom){try{
+  if(ensDe(m.id)!=="pronta"||!ant||!ant.texto)return null;
+  const a=tomInfo(ant.tom||primeiroAcorde(ant.texto)||m.k||""),n=tomInfo(tom||primeiroAcorde(txt)||m.k||"");if(!a||!n)return deslDe(m.id);
+  let d=((a.pc+deslDe(m.id)-n.pc)%12+12)%12;if(d>6)d-=12;return d}catch(e){return null}}
 
 const slug=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const MUS=[];BLOCOS.forEach(([b,ms])=>ms.forEach(([t,k,id])=>MUS.push({b,t,k,id:id||slug(t)})));
@@ -1427,7 +1433,7 @@ async function cartaz(){
 }
 async function salvar(k,texto,tom,video=""){
   const m=MUS[k];const txt=limpaTxt(texto).replace(/\s+$/,"");const _ca=cifras[m.id]||{};const mesmo=!!_ca.texto&&(_ca.tom||primeiroAcorde(_ca.texto)||m.k||"")===(tom||primeiroAcorde(txt)||m.k||"");
-  const _sd=mesmo?null:sugDeslDe(m);const novo={texto:txt,tom,desl:mesmo?deslDe(m.id):(_sd||0),video};if(_sd)avisaSug(k,_sd);if(!mesmo){delete pref.desl[m.id];salvaPref()}
+  const _dp=mesmo?null:deslPronta(m,_ca,txt,tom);const _sd=mesmo||_dp!=null||ensDe(m.id)==="pronta"?null:sugDeslDe(m);const novo={texto:txt,tom,desl:mesmo?deslDe(m.id):(_dp!=null?_dp:(_sd||0)),video};if(_sd)avisaSug(k,_sd);if(!mesmo){delete pref.desl[m.id];salvaPref()}
   const ant=cifras[m.id]||{};["dur","nota","ensaio"].forEach(x=>{if(ant[x])novo[x]=ant[x]});{const vv=voltaAoSalvar(ant,txt);if(vv)novo.volta=vv}
   if(vazio(novo)){delete cifras[m.id]}else cifras[m.id]=novo;
   try{localStorage.setItem(LS,JSON.stringify(cifras))}catch(e){}

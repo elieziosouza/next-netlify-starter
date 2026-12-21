@@ -24,3 +24,9 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 function sugDeslDe(m){try{if(!cantor())return null;const vz=(vozM(m)||"").replace("?","").trim();const aj=AJ[vz];return aj&&aj[0]?aj[0]:null}catch(e){return null}}
 function avisaSug(k,s){setTimeout(()=>{try{const b=tomInfo(tomBase(k));const de=b?nomeTom(b.pc,b.m):"",para=b?nomeTom(b.pc+s,b.m):"";
   toast(`🎤 Tom ajustado para a sua voz: ${s<0?"desci":"subi"} ${st(s)}${b?` (${de} → ${para})`:""}. Teste e ajuste no −½ / +½`)}catch(e){}},2000)}
+// música marcada como "Pronta" no ensaio: o tom já foi testado, nada de ajuste automático.
+// se colar outra cifra dela em outro tom, o tom que você canta continua o mesmo.
+function deslPronta(m,ant,txt,tom){try{
+  if(ensDe(m.id)!=="pronta"||!ant||!ant.texto)return null;
+  const a=tomInfo(ant.tom||primeiroAcorde(ant.texto)||m.k||""),n=tomInfo(tom||primeiroAcorde(txt)||m.k||"");if(!a||!n)return deslDe(m.id);
+  let d=((a.pc+deslDe(m.id)-n.pc)%12+12)%12;if(d>6)d-=12;return d}catch(e){return null}}
