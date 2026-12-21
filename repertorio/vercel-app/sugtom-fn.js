@@ -20,3 +20,7 @@ function sugVoz(k,m){try{
  }catch(e){console.warn(e);return ""}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sugs]");if(!b)return;
   try{mudaDesl(idxAtual(),+b.dataset.sugs);toast("Tom ajustado para a sua voz. Teste e ajuste no −½ / +½")}catch(x){console.warn(x)}});
+// ao colar uma cifra (no tom original), já ajusta o tom para a voz do cantor
+function sugDeslDe(m){try{if(!cantor())return null;const vz=(vozM(m)||"").replace("?","").trim();const aj=AJ[vz];return aj&&aj[0]?aj[0]:null}catch(e){return null}}
+function avisaSug(k,s){setTimeout(()=>{try{const b=tomInfo(tomBase(k));const de=b?nomeTom(b.pc,b.m):"",para=b?nomeTom(b.pc+s,b.m):"";
+  toast(`🎤 Tom ajustado para a sua voz: ${s<0?"desci":"subi"} ${st(s)}${b?` (${de} → ${para})`:""}. Teste e ajuste no −½ / +½`)}catch(e){}},2000)}

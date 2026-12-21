@@ -30,3 +30,11 @@ window.CANTOR_EXTRA={"Jota Quest":"Rogério Flausino","Legião Urbana":"Renato R
  "Kid Abelha":"Paula Toller","Cidade Negra":"Toni Garrido","O Rappa":"Falcão","Los Hermanos":"Marcelo Camelo","Melim":"Rodrigo Melim",
  "Sorriso Maroto":"Bruno Cardoso","Natiruts":"Alexandre Carlo"};
 })();
+
+// voz por música (quando o artista não está no catálogo); "?" = aproximado
+window.VOZ_ID=Object.assign(window.VOZ_ID||{},{"sonho-meu":"contralto?","lucidez":"barítono","coisinha-do-pai":"barítono","camarao-que-dorme":"barítono",
+ "nascente":"tenor?","mar-de-carinho":"tenor?","meiguice-descarada":"tenor?","samba-de-arere":"tenor","sentimento-nu":"tenor?","sentinela-eu-era-feliz":"tenor?",
+ "mina-de-fe":"tenor?","chua-chua-fui-passear-no-norte-moema-morenou":"vozes variadas"});
+Object.assign(window.VOZ_EXTRA,{"Dona Ivone Lara":"contralto?","Reynaldo":"tenor?","Reinaldo":"tenor?","Sem Compromisso":"tenor?","Sem compromisso":"tenor?",
+ "Grupo Sensação":"tenor?","Sensação":"tenor?","Art Popular":"tenor?","Grupo Malícia":"tenor?","Grupo Malicia":"tenor?","Os Morenos":"tenor?","Os morenos":"tenor?",
+ "Grupo Fundo de Quintal":"vozes variadas","Almir Guineto":"barítono?"});

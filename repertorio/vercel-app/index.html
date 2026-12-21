@@ -294,6 +294,14 @@ window.CANTOR_EXTRA={"Jota Quest":"Rogério Flausino","Legião Urbana":"Renato R
  "Kid Abelha":"Paula Toller","Cidade Negra":"Toni Garrido","O Rappa":"Falcão","Los Hermanos":"Marcelo Camelo","Melim":"Rodrigo Melim",
  "Sorriso Maroto":"Bruno Cardoso","Natiruts":"Alexandre Carlo"};
 })();
+
+// voz por música (quando o artista não está no catálogo); "?" = aproximado
+window.VOZ_ID=Object.assign(window.VOZ_ID||{},{"sonho-meu":"contralto?","lucidez":"barítono","coisinha-do-pai":"barítono","camarao-que-dorme":"barítono",
+ "nascente":"tenor?","mar-de-carinho":"tenor?","meiguice-descarada":"tenor?","samba-de-arere":"tenor","sentimento-nu":"tenor?","sentinela-eu-era-feliz":"tenor?",
+ "mina-de-fe":"tenor?","chua-chua-fui-passear-no-norte-moema-morenou":"vozes variadas"});
+Object.assign(window.VOZ_EXTRA,{"Dona Ivone Lara":"contralto?","Reynaldo":"tenor?","Reinaldo":"tenor?","Sem Compromisso":"tenor?","Sem compromisso":"tenor?",
+ "Grupo Sensação":"tenor?","Sensação":"tenor?","Art Popular":"tenor?","Grupo Malícia":"tenor?","Grupo Malicia":"tenor?","Os Morenos":"tenor?","Os morenos":"tenor?",
+ "Grupo Fundo de Quintal":"vozes variadas","Almir Guineto":"barítono?"});
 </script>
 
 
@@ -525,6 +533,10 @@ function sugVoz(k,m){try{
  }catch(e){console.warn(e);return ""}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sugs]");if(!b)return;
   try{mudaDesl(idxAtual(),+b.dataset.sugs);toast("Tom ajustado para a sua voz. Teste e ajuste no −½ / +½")}catch(x){console.warn(x)}});
+// ao colar uma cifra (no tom original), já ajusta o tom para a voz do cantor
+function sugDeslDe(m){try{if(!cantor())return null;const vz=(vozM(m)||"").replace("?","").trim();const aj=AJ[vz];return aj&&aj[0]?aj[0]:null}catch(e){return null}}
+function avisaSug(k,s){setTimeout(()=>{try{const b=tomInfo(tomBase(k));const de=b?nomeTom(b.pc,b.m):"",para=b?nomeTom(b.pc+s,b.m):"";
+  toast(`🎤 Tom ajustado para a sua voz: ${s<0?"desci":"subi"} ${st(s)}${b?` (${de} → ${para})`:""}. Teste e ajuste no −½ / +½`)}catch(e){}},2000)}
 
 const slug=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const MUS=[];BLOCOS.forEach(([b,ms])=>ms.forEach(([t,k,id])=>MUS.push({b,t,k,id:id||slug(t)})));
@@ -533,7 +545,7 @@ const VOZES=["tenor","barítono","baixo-barítono","baixo","contralto","mezzo-so
 const CAT0={};BLOCOS.forEach(([b,ms])=>ms.forEach(([t,k,id])=>{CAT0[id||slug(t)]={t,k,b,art:ARTISTA[t]||"",voz:""}}));
 let CAT={};for(const id in CAT0)CAT[id]={...CAT0[id]};
 const artDe=m=>(CAT[m.id]&&CAT[m.id].art)||"";
-const vozM=m=>{const c=CAT[m.id];if(c&&c.voz==="-")return "";return (c&&c.voz)||vozDe(artDe(m))};
+const vozM=m=>{const c=CAT[m.id];if(c&&c.voz==="-")return "";return (c&&c.voz)||vozDe(artDe(m))||(window.VOZ_ID||{})[m.id]||vozDe(((cifras[m.id]&&cifras[m.id].texto||"").replace(/[\u200B-\u200D\uFEFF]/g,"").split("\n")[1]||"").trim())};
 const vozTag=m=>vozM(m)?` <small class="voz">(${esc(vozM(m))})</small>`:"";
 function montaCat(cat){CAT={};for(const id in CAT0)CAT[id]={...CAT0[id]};
   if(cat&&typeof cat==="object")for(const id in cat){const c=cat[id];if(!c||typeof c!=="object"||typeof c.t!=="string"||!c.t.trim()||!/^[a-z0-9-]{1,80}$/.test(id))continue;const v=CAT[id]||{b:"",k:"",art:"",voz:""};
@@ -1421,7 +1433,7 @@ async function cartaz(){
 }
 async function salvar(k,texto,tom,video=""){
   const m=MUS[k];const txt=limpaTxt(texto).replace(/\s+$/,"");const _ca=cifras[m.id]||{};const mesmo=!!_ca.texto&&(_ca.tom||primeiroAcorde(_ca.texto)||m.k||"")===(tom||primeiroAcorde(txt)||m.k||"");
-  const novo={texto:txt,tom,desl:mesmo?deslDe(m.id):0,video};if(!mesmo){delete pref.desl[m.id];salvaPref()}
+  const _sd=mesmo?null:sugDeslDe(m);const novo={texto:txt,tom,desl:mesmo?deslDe(m.id):(_sd||0),video};if(_sd)avisaSug(k,_sd);if(!mesmo){delete pref.desl[m.id];salvaPref()}
   const ant=cifras[m.id]||{};["dur","nota","ensaio"].forEach(x=>{if(ant[x])novo[x]=ant[x]});{const vv=voltaAoSalvar(ant,txt);if(vv)novo.volta=vv}
   if(vazio(novo)){delete cifras[m.id]}else cifras[m.id]=novo;
   try{localStorage.setItem(LS,JSON.stringify(cifras))}catch(e){}
