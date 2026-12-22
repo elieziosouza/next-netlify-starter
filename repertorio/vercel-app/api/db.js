@@ -39,6 +39,19 @@ function pinOk(req) {
 }
 
 export async function GET(req) {
+  // conserto único (será removido): Domingo passa para Mi (meio tom abaixo do original), a pedido do cantor
+  if (new URL(req.url).searchParams.get('conserta') === 'domingo1' && rep(req) === 'grupo') {
+    const dados = structuredClone(await ler('grupo', true));
+    const c = dados.cifras && dados.cifras['domingo'];
+    dados._migra = dados._migra || {};
+    if (!c || dados._migra.domingo1) return json({ ja: true });
+    c.desl = -1;
+    dados._migra.domingo1 = Date.now();
+    dados._v = (Number(dados._v) || 0) + 1;
+    await put(REPS.grupo.arq, JSON.stringify(dados), { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' });
+    memo.grupo = { cache: dados, etag: '', lidoEm: Date.now() };
+    return json({ ok: true, desl: c.desl, ensaio: c.ensaio || null, v: dados._v });
+  }
   return json(await ler(rep(req), false));
 }
 
