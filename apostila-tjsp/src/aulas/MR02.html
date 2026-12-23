@@ -1,0 +1,357 @@
+<div class="aula-topo" id="a-MR02">
+ <div class="rot">Matemática e Raciocínio Lógico · Aula MR02 · Sábado, 02/01/2027</div>
+ <h2>Raciocínio lógico: estruturas lógicas, argumentação e diagramas</h2>
+ <div class="meta"><b>Base no edital:</b> Matemática, item 14 (estruturas lógicas, lógica de argumentação e diagramas lógicos) &nbsp;·&nbsp; <b>Tempo:</b> 90 min &nbsp;·&nbsp; <b>Questões:</b> 2 resolvidas + 10 de fixação</div>
+</div>
+
+<div class="etapa"><span class="n">1</span>Introdução ao assunto</div>
+<p>Raciocínio lógico assusta quem nunca estudou, mas a VUNESP repete muito os mesmos tipos de questão:</p>
+<ul>
+<li><b>negação</b> de frases com “e”, “ou”, “se... então”, “todo”, “algum”;</li>
+<li><b>equivalência</b> (“é o mesmo que dizer...”), principalmente da frase “se... então”;</li>
+<li><b>argumentos</b>: dadas algumas afirmações verdadeiras, o que se conclui;</li>
+<li><b>diagramas</b> (conjuntos) com “todo”, “algum” e “nenhum”.</li>
+</ul>
+<p>Com cinco ou seis regras bem decoradas, você acerta a maior parte. A MR05 tratará de sequências e de problemas de relações (quem é quem, quem senta onde).</p>
+
+<div class="etapa"><span class="n">2</span>Explicação para iniciantes</div>
+
+<h3><span class="num">2.1</span>Proposição</h3>
+<p><b>Proposição</b> é uma frase declarativa que pode ser classificada como <b>verdadeira (V) ou falsa (F)</b>, nunca as duas ao mesmo tempo.</p>
+<table>
+<thead><tr><th style="width:50%">É proposição</th><th>Não é proposição</th></tr></thead>
+<tbody>
+<tr><td>“O fórum fica na Praça da Sé.”</td><td>“Que horas são?” (pergunta)</td></tr>
+<tr><td>“2 + 2 = 5.” (é falsa, mas é proposição)</td><td>“Cumpra o mandado!” (ordem)</td></tr>
+<tr><td>“Todo oficial é servidor.”</td><td>“Que dia lindo!” (exclamação)</td></tr>
+<tr><td></td><td>“x + 3 = 7” (sentença aberta: depende de x)</td></tr>
+<tr><td></td><td>“Esta frase é falsa.” (paradoxo)</td></tr>
+</tbody></table>
+
+<h3><span class="num">2.2</span>Conectivos e tabela-verdade</h3>
+<p>Usaremos <b>p</b> e <b>q</b> para duas proposições. Os conectivos formam proposições compostas:</p>
+<table>
+<thead><tr><th style="width:22%">Conectivo</th><th style="width:14%">Símbolo</th><th>Quando é VERDADEIRA</th><th style="width:28%">Regra de bolso</th></tr></thead>
+<tbody>
+<tr><td>Negação: “não p”</td><td>~p</td><td>Quando p é falsa</td><td>Inverte o valor</td></tr>
+<tr><td>Conjunção: “p e q”</td><td>p ∧ q</td><td>Só quando <b>as duas</b> são V</td><td>Uma F derruba tudo</td></tr>
+<tr><td>Disjunção: “p ou q”</td><td>p ∨ q</td><td>Quando <b>pelo menos uma</b> é V</td><td>Só é F se as duas forem F</td></tr>
+<tr><td>Disjunção exclusiva: “ou p, ou q”</td><td>p ⊻ q</td><td>Quando <b>exatamente uma</b> é V</td><td>Valores diferentes</td></tr>
+<tr><td>Condicional: “se p, então q”</td><td>p → q</td><td>Sempre, <b>exceto</b> quando p é V e q é F</td><td>A única linha falsa é V → F</td></tr>
+<tr><td>Bicondicional: “p se e somente se q”</td><td>p ↔ q</td><td>Quando p e q têm o <b>mesmo valor</b></td><td>Valores iguais</td></tr>
+</tbody></table>
+<table>
+<thead><tr><th class="c">p</th><th class="c">q</th><th class="c">p ∧ q</th><th class="c">p ∨ q</th><th class="c">p ⊻ q</th><th class="c">p → q</th><th class="c">p ↔ q</th></tr></thead>
+<tbody>
+<tr><td class="c">V</td><td class="c">V</td><td class="c">V</td><td class="c">V</td><td class="c">F</td><td class="c">V</td><td class="c">V</td></tr>
+<tr><td class="c">V</td><td class="c">F</td><td class="c">F</td><td class="c">V</td><td class="c">V</td><td class="c"><b>F</b></td><td class="c">F</td></tr>
+<tr><td class="c">F</td><td class="c">V</td><td class="c">F</td><td class="c">V</td><td class="c">V</td><td class="c">V</td><td class="c">F</td></tr>
+<tr><td class="c">F</td><td class="c">F</td><td class="c">F</td><td class="c">F</td><td class="c">F</td><td class="c">V</td><td class="c">V</td></tr>
+</tbody></table>
+<div class="box dica"><span class="t">Entendendo o “se... então”</span>
+<p>“Se o réu pagar, então o processo será extinto.” Essa promessa só é <b>quebrada</b> (falsa) se o réu <b>pagar</b> e o processo <b>não</b> for extinto. Se o réu não pagar, a promessa não foi testada e, por convenção, é considerada verdadeira, aconteça o que acontecer com o processo.</p>
+<p>Na condicional p → q, p é o <b>antecedente</b> (condição suficiente) e q é o <b>consequente</b> (condição necessária).</p></div>
+
+<h3><span class="num">2.3</span>Negações: as que mais caem</h3>
+<table>
+<thead><tr><th style="width:36%">Frase</th><th>Negação</th></tr></thead>
+<tbody>
+<tr><td>p <b>e</b> q</td><td>~p <b>ou</b> ~q (nega as duas e troca “e” por “ou”)</td></tr>
+<tr><td>p <b>ou</b> q</td><td>~p <b>e</b> ~q (nega as duas e troca “ou” por “e”)</td></tr>
+<tr><td><b>Se</b> p, <b>então</b> q</td><td><b>p e ~q</b> (mantém a primeira, <b>e</b>, nega a segunda)</td></tr>
+<tr><td>p <b>se e somente se</b> q</td><td>ou p, ou q (disjunção exclusiva), ou ainda (p e ~q) ou (~p e q)</td></tr>
+<tr><td><b>Todo</b> A é B</td><td><b>Algum</b> A <b>não</b> é B</td></tr>
+<tr><td><b>Algum</b> A é B</td><td><b>Nenhum</b> A é B</td></tr>
+<tr><td><b>Nenhum</b> A é B</td><td><b>Algum</b> A é B</td></tr>
+</tbody></table>
+<div class="box atencao"><span class="t">A pegadinha número 1</span>
+<p>A negação de “Todos os mandados foram cumpridos” <b>não</b> é “Nenhum mandado foi cumprido”. Basta <b>um</b> mandado não cumprido para a frase original ser falsa. A negação correta é: “<b>Algum</b> mandado <b>não</b> foi cumprido” (ou “Pelo menos um mandado não foi cumprido”, ou “Nem todos os mandados foram cumpridos”).</p></div>
+<div class="box atencao"><span class="t">A pegadinha número 2</span>
+<p>A negação de “Se p, então q” <b>não</b> é outra frase com “se... então”. É sempre uma frase com <b>“e”</b>: “p <b>e</b> não q”. Macete: “<b>MA-NE</b>”: <b>MA</b>ntém a primeira e <b>NE</b>ga a segunda, ligando com “e”.</p></div>
+
+<h3><span class="num">2.4</span>Equivalências da condicional</h3>
+<p>Duas proposições são <b>equivalentes</b> quando têm sempre o mesmo valor lógico. A frase “Se p, então q” tem duas equivalências que caem sempre:</p>
+<table>
+<thead><tr><th style="width:36%">Equivalência</th><th>Como montar</th><th style="width:34%">Exemplo (p: “chove”; q: “a rua molha”)</th></tr></thead>
+<tbody>
+<tr><td><b>Contrapositiva</b><br>~q → ~p</td><td><b>Inverte</b> a ordem e <b>nega</b> as duas</td><td>“Se a rua não molha, então não chove.”</td></tr>
+<tr><td><b>Com “ou”</b><br>~p ∨ q</td><td><b>Nega a primeira</b>, troca “se... então” por <b>“ou”</b> e mantém a segunda (macete: <b>nega, “ou”, mantém</b>)</td><td>“Não chove ou a rua molha.”</td></tr>
+</tbody></table>
+<div class="box vunesp"><span class="t">O que NÃO é equivalente</span>
+<p>“Se a rua molha, então chove” (q → p, a <b>recíproca</b>) e “Se não chove, então a rua não molha” (~p → ~q, a <b>inversa</b>) <b>não</b> são equivalentes a “Se chove, então a rua molha”. A rua pode ter molhado porque alguém lavou a calçada. A VUNESP costuma colocar essas duas como distratores.</p></div>
+
+<h3><span class="num">2.5</span>Argumentos válidos e falácias</h3>
+<p>Um <b>argumento</b> tem premissas (afirmações dadas como verdadeiras) e uma conclusão. Ele é <b>válido</b> quando, se as premissas forem verdadeiras, a conclusão <b>tem de</b> ser verdadeira.</p>
+<table>
+<thead><tr><th style="width:24%">Forma</th><th>Estrutura</th><th style="width:40%">Exemplo</th></tr></thead>
+<tbody>
+<tr><td><b>Modus ponens</b> ✔</td><td>p → q; p; logo q</td><td>Se foi citado, o prazo corre. Foi citado. Logo, o prazo corre.</td></tr>
+<tr><td><b>Modus tollens</b> ✔</td><td>p → q; ~q; logo ~p</td><td>Se foi citado, o prazo corre. O prazo não corre. Logo, não foi citado.</td></tr>
+<tr><td><b>Silogismo hipotético</b> ✔</td><td>p → q; q → r; logo p → r</td><td>Se chove, há trânsito. Se há trânsito, atraso. Logo, se chove, atraso.</td></tr>
+<tr><td><b>Silogismo disjuntivo</b> ✔</td><td>p ∨ q; ~p; logo q</td><td>Ou está no fórum ou em casa. Não está no fórum. Logo, está em casa.</td></tr>
+<tr><td>Afirmar o consequente ✘</td><td>p → q; q; logo p</td><td>Se chove, a rua molha. A rua molhou. Logo, choveu. (inválido)</td></tr>
+<tr><td>Negar o antecedente ✘</td><td>p → q; ~p; logo ~q</td><td>Se chove, a rua molha. Não choveu. Logo, a rua não molhou. (inválido)</td></tr>
+</tbody></table>
+<div class="box dica"><span class="t">Técnica para questões de “conclui-se que”</span>
+<ol>
+<li>Procure uma premissa <b>simples</b> (sem conectivo), como “Lia não foi ao fórum”. Ela é verdadeira.</li>
+<li>Use-a para “destravar” as condicionais e disjunções, aplicando modus ponens, modus tollens e o silogismo disjuntivo.</li>
+<li>Siga a cadeia até descobrir o valor de todas as proposições simples.</li>
+<li>Só então leia as alternativas.</li>
+</ol></div>
+
+<h3><span class="num">2.6</span>Diagramas lógicos (todo, algum, nenhum)</h3>
+<table>
+<thead><tr><th style="width:24%">Frase</th><th>Desenho</th><th style="width:36%">O que garante</th></tr></thead>
+<tbody>
+<tr><td><b>Todo A é B</b></td><td>Círculo A <b>dentro</b> do círculo B</td><td>Quem é A é B. Não garante que todo B seja A.</td></tr>
+<tr><td><b>Algum A é B</b></td><td>Círculos A e B <b>com interseção</b> (pelo menos um elemento em comum)</td><td>Existe pelo menos um A que é B (e, portanto, algum B é A).</td></tr>
+<tr><td><b>Nenhum A é B</b></td><td>Círculos A e B <b>separados</b></td><td>Nenhum elemento em comum (e nenhum B é A).</td></tr>
+<tr><td><b>Algum A não é B</b></td><td>Parte de A <b>fora</b> de B</td><td>Existe pelo menos um A que não é B.</td></tr>
+</tbody></table>
+<div class="box oficial"><span class="t">Exemplo de diagramas</span>
+<p>“Todo oficial de justiça é servidor público. Nenhum servidor público é estagiário.” Desenho: o círculo “oficiais” dentro de “servidores”; o círculo “estagiários” separado de “servidores”. Conclusão segura: <b>nenhum oficial de justiça é estagiário</b>. Não dá para concluir, por exemplo, que “todo servidor é oficial”.</p></div>
+
+<div class="etapa"><span class="n">3</span>Exemplos práticos</div>
+<div class="box oficial"><span class="t">A lógica da certidão negativa</span>
+<p>Regra do mandado: “Se o réu for encontrado, então será citado.” O Oficial certificou que o réu <b>não foi citado</b>. Pelo modus tollens, conclui-se que o réu <b>não foi encontrado</b> (desde que a regra tenha sido cumprida). Mas, se o réu foi citado, não se pode concluir com certeza que ele foi “encontrado no endereço do mandado”, porque ele pode ter sido citado em outro lugar. Concluir isso seria afirmar o consequente.</p></div>
+<div class="box pratica"><span class="t">Negação no dia a dia</span>
+<p>O chefe diz: “Você entregou todos os mandados”. Para desmenti-lo, basta mostrar <b>um</b> mandado que não foi entregue. É exatamente a negação “algum mandado não foi entregue”.</p></div>
+
+<div class="etapa"><span class="n">4</span>Fundamentação: definições e regras</div>
+<div class="lei"><span class="fonte">Resumo das regras</span>
+<p><b>Valores:</b> “e” só é V com V e V; “ou” só é F com F e F; “se... então” só é F com V → F; “se e somente se” é V com valores iguais; “ou... ou” é V com valores diferentes.</p>
+<p><b>Negações (Leis de De Morgan e outras):</b> ~(p ∧ q) = ~p ∨ ~q; ~(p ∨ q) = ~p ∧ ~q; ~(p → q) = p ∧ ~q.</p>
+<p><b>Equivalências da condicional:</b> p → q ≡ ~q → ~p ≡ ~p ∨ q.</p>
+<p><b>Quantificadores:</b> ~(todo A é B) = algum A não é B; ~(algum A é B) = nenhum A é B.</p>
+<p><b>Argumentos válidos:</b> modus ponens, modus tollens, silogismo hipotético, silogismo disjuntivo.</p>
+<p><b>Falácias:</b> afirmar o consequente; negar o antecedente.</p></div>
+<div class="explica"><p>Também valem estas formas: “p somente se q”, “p é condição suficiente para q” e “q é condição necessária para p” significam todas <b>p → q</b>. Exemplo: “Ser oficial de justiça é condição suficiente para ser servidor” = “Se é oficial, então é servidor”.</p></div>
+
+<div class="etapa"><span class="n">5</span>Como a VUNESP cobra o assunto</div>
+<div class="box vunesp"><span class="t">Pegadinhas prováveis</span><ul>
+<li>Negar “todo” com “nenhum” (o certo é “algum... não”).</li>
+<li>Negar “se p, então q” com outra condicional (“se p, então não q”, “se não p, então não q”). O certo é “p e não q”.</li>
+<li>Negar “p e q” mantendo o “e” (“não p e não q”). O certo é “não p <b>ou</b> não q”.</li>
+<li>Oferecer a <b>recíproca</b> (q → p) ou a <b>inversa</b> (~p → ~q) como equivalentes.</li>
+<li>Argumento que “afirma o consequente” apresentado como válido.</li>
+<li>Diagramas: concluir “todo B é A” a partir de “todo A é B”.</li>
+<li>Confundir o “ou” comum (pelo menos um) com o “ou... ou” exclusivo (exatamente um).</li>
+</ul></div>
+
+<div class="etapa"><span class="n">6</span>Exemplos resolvidos</div>
+<div class="questao"><div class="cab">Exemplo 1 <span class="nivel f">fácil</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Uma negação lógica para a afirmação “O oficial foi ao endereço ou telefonou para o réu” é:</p>
+<ol class="alt">
+<li><span class="l">(A)</span>O oficial não foi ao endereço ou não telefonou para o réu.</li>
+<li><span class="l">(B)</span>O oficial foi ao endereço e telefonou para o réu.</li>
+<li><span class="l">(C)</span>O oficial não foi ao endereço e não telefonou para o réu.</li>
+<li><span class="l">(D)</span>Se o oficial foi ao endereço, então não telefonou para o réu.</li>
+<li><span class="l">(E)</span>O oficial foi ao endereço e não telefonou para o réu.</li>
+</ol>
+<div class="comentario"><span class="res">Resposta: C.</span> ~(p ∨ q) = ~p ∧ ~q: nega as duas e troca “ou” por “e”.</div></div>
+
+<div class="questao"><div class="cab">Exemplo 2 <span class="nivel m">médio</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Considere verdadeiras as afirmações: “Se Marta é oficial de justiça, então Marta trabalha no fórum” e “Marta não trabalha no fórum”. Conclui-se corretamente que</p>
+<ol class="alt">
+<li><span class="l">(A)</span>Marta é oficial de justiça.</li>
+<li><span class="l">(B)</span>Marta não é oficial de justiça.</li>
+<li><span class="l">(C)</span>Marta trabalha no fórum.</li>
+<li><span class="l">(D)</span>Marta é oficial de justiça e não trabalha no fórum.</li>
+<li><span class="l">(E)</span>nada se pode concluir.</li>
+</ol>
+<div class="comentario"><span class="res">Resposta: B.</span> Modus tollens: p → q e ~q, logo ~p. (D) tornaria a condicional falsa.</div></div>
+
+<div class="etapa"><span class="n">7</span>Exercícios de fixação</div>
+<p class="small">Questões autorais no estilo VUNESP. Tempo sugerido: 25 minutos. Use rascunho e desenhe os diagramas.</p>
+
+<div class="questao"><div class="cab">Questão 1 <span class="nivel f">fácil</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Assinale a alternativa que contém uma proposição.</p>
+<ol class="alt">
+<li><span class="l">(A)</span>Entregue o mandado no cartório!</li>
+<li><span class="l">(B)</span>O fórum fecha às 19 horas.</li>
+<li><span class="l">(C)</span>Que horas o fórum fecha?</li>
+<li><span class="l">(D)</span>x + 5 = 12.</li>
+<li><span class="l">(E)</span>Que trabalho difícil!</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 2 <span class="nivel f">fácil</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Uma negação lógica de “O oficial cumpriu o mandado e redigiu a certidão” é:</p>
+<ol class="alt">
+<li><span class="l">(A)</span>O oficial não cumpriu o mandado e não redigiu a certidão.</li>
+<li><span class="l">(B)</span>O oficial cumpriu o mandado ou redigiu a certidão.</li>
+<li><span class="l">(C)</span>Se o oficial cumpriu o mandado, então redigiu a certidão.</li>
+<li><span class="l">(D)</span>O oficial cumpriu o mandado e não redigiu a certidão.</li>
+<li><span class="l">(E)</span>O oficial não cumpriu o mandado ou não redigiu a certidão.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 3 <span class="nivel f">fácil</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Uma negação lógica de “Se chover, então a audiência será adiada” é:</p>
+<ol class="alt">
+<li><span class="l">(A)</span>Se não chover, então a audiência não será adiada.</li>
+<li><span class="l">(B)</span>Se chover, então a audiência não será adiada.</li>
+<li><span class="l">(C)</span>Chove e a audiência não será adiada.</li>
+<li><span class="l">(D)</span>Não chove e a audiência será adiada.</li>
+<li><span class="l">(E)</span>Não chove ou a audiência será adiada.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 4 <span class="nivel m">médio</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Uma afirmação logicamente equivalente a “Se o réu foi citado, então o prazo começou a correr” é:</p>
+<ol class="alt">
+<li><span class="l">(A)</span>Se o prazo não começou a correr, então o réu não foi citado.</li>
+<li><span class="l">(B)</span>Se o prazo começou a correr, então o réu foi citado.</li>
+<li><span class="l">(C)</span>Se o réu não foi citado, então o prazo não começou a correr.</li>
+<li><span class="l">(D)</span>O réu foi citado e o prazo não começou a correr.</li>
+<li><span class="l">(E)</span>O réu foi citado e o prazo começou a correr.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 5 <span class="nivel m">médio</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Uma afirmação logicamente equivalente a “Se Ana é oficial de justiça, então Ana é servidora pública” é:</p>
+<ol class="alt">
+<li><span class="l">(A)</span>Ana é oficial de justiça e é servidora pública.</li>
+<li><span class="l">(B)</span>Ana é oficial de justiça ou não é servidora pública.</li>
+<li><span class="l">(C)</span>Se Ana é servidora pública, então Ana é oficial de justiça.</li>
+<li><span class="l">(D)</span>Ana não é oficial de justiça ou é servidora pública.</li>
+<li><span class="l">(E)</span>Ana não é oficial de justiça e não é servidora pública.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 6 <span class="nivel m">médio</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Uma negação lógica de “Todos os mandados da semana foram cumpridos” é:</p>
+<ol class="alt">
+<li><span class="l">(A)</span>Nenhum mandado da semana foi cumprido.</li>
+<li><span class="l">(B)</span>Todos os mandados da semana não foram cumpridos.</li>
+<li><span class="l">(C)</span>Algum mandado da semana não foi cumprido.</li>
+<li><span class="l">(D)</span>Algum mandado da semana foi cumprido.</li>
+<li><span class="l">(E)</span>Nenhum mandado da semana deixou de ser cumprido.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 7 <span class="nivel m">médio</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Considere verdadeiras as afirmações: “Se João estuda todos os dias, então ele é aprovado” e “João não foi aprovado”. Conclui-se corretamente que</p>
+<ol class="alt">
+<li><span class="l">(A)</span>João não estuda todos os dias.</li>
+<li><span class="l">(B)</span>João estuda todos os dias.</li>
+<li><span class="l">(C)</span>João foi aprovado.</li>
+<li><span class="l">(D)</span>João estuda todos os dias e não foi aprovado.</li>
+<li><span class="l">(E)</span>nada se pode concluir sobre os estudos de João.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 8 <span class="nivel d">difícil</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Sabe-se que é <b>falsa</b> a afirmação “Se Carla é juíza, então Bruno é promotor”. Com base nisso, é necessariamente verdade que</p>
+<ol class="alt">
+<li><span class="l">(A)</span>Carla não é juíza.</li>
+<li><span class="l">(B)</span>Bruno é promotor.</li>
+<li><span class="l">(C)</span>Carla não é juíza e Bruno é promotor.</li>
+<li><span class="l">(D)</span>Carla não é juíza ou Bruno é promotor.</li>
+<li><span class="l">(E)</span>Carla é juíza e Bruno não é promotor.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 9 <span class="nivel d">difícil</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Considere verdadeiras as afirmações: “Todo oficial de justiça é servidor público” e “Nenhum servidor público é estagiário”. A partir delas, é necessariamente verdade que</p>
+<ol class="alt">
+<li><span class="l">(A)</span>algum estagiário é oficial de justiça.</li>
+<li><span class="l">(B)</span>todo servidor público é oficial de justiça.</li>
+<li><span class="l">(C)</span>algum servidor público não é oficial de justiça.</li>
+<li><span class="l">(D)</span>nenhum oficial de justiça é estagiário.</li>
+<li><span class="l">(E)</span>nenhum servidor público é oficial de justiça.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 10 <span class="nivel d">difícil</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Considere verdadeiras as três afirmações a seguir.</p>
+<p>I. Ou Pedro vai ao fórum, ou Pedro vai ao cartório (mas não aos dois).<br>
+II. Se Pedro vai ao cartório, então Lia vai ao fórum.<br>
+III. Lia não vai ao fórum.</p>
+<p>Conclui-se corretamente que</p>
+<ol class="alt">
+<li><span class="l">(A)</span>Pedro vai ao cartório e Lia vai ao fórum.</li>
+<li><span class="l">(B)</span>Pedro vai ao fórum e não vai ao cartório.</li>
+<li><span class="l">(C)</span>Pedro não vai ao fórum nem ao cartório.</li>
+<li><span class="l">(D)</span>Pedro vai ao fórum e ao cartório.</li>
+<li><span class="l">(E)</span>Pedro vai ao cartório e não vai ao fórum.</li>
+</ol></div>
+
+<div class="etapa"><span class="n">8</span>Gabarito comentado</div>
+<table style="width:60%"><thead><tr><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th><th class="c">6</th><th class="c">7</th><th class="c">8</th><th class="c">9</th><th class="c">10</th></tr></thead>
+<tbody><tr><td class="c">B</td><td class="c">E</td><td class="c">C</td><td class="c">A</td><td class="c">D</td><td class="c">C</td><td class="c">A</td><td class="c">E</td><td class="c">D</td><td class="c">B</td></tr></tbody></table>
+
+<div class="gab-item"><div class="h">Questão 1 <span class="ok">B</span></div><ul>
+<li>(A) Errada: ordem.</li>
+<li><b>(B) Correta:</b> frase declarativa que pode ser V ou F.</li>
+<li>(C) Errada: pergunta.</li>
+<li>(D) Errada: sentença aberta (depende de x).</li>
+<li>(E) Errada: exclamação.</li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 2 <span class="ok">E</span></div><ul>
+<li>(A) Errada: manteve o “e”; o correto é trocar por “ou”.</li>
+<li>(B) e (C) Erradas: não negam a frase.</li>
+<li>(D) Errada: é apenas um dos casos em que a frase original é falsa; não é a negação completa.</li>
+<li><b>(E) Correta:</b> ~(p ∧ q) = ~p ∨ ~q.</li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 3 <span class="ok">C</span></div><ul>
+<li>(A) e (B) Erradas: a negação de uma condicional não é outra condicional.</li>
+<li><b>(C) Correta:</b> ~(p → q) = p ∧ ~q (mantém a primeira, nega a segunda).</li>
+<li>(D) Errada: negou a primeira, e não a segunda.</li>
+<li>(E) Errada: é equivalente à frase original, não sua negação.</li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 4 <span class="ok">A</span></div><ul>
+<li><b>(A) Correta:</b> contrapositiva (~q → ~p).</li>
+<li>(B) Errada: recíproca, não equivalente.</li>
+<li>(C) Errada: inversa, não equivalente.</li>
+<li>(D) Errada: é a negação.</li>
+<li>(E) Errada: não equivale à condicional.</li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 5 <span class="ok">D</span></div><ul>
+<li>(A), (B) e (E) Erradas: não têm a mesma tabela-verdade.</li>
+<li>(C) Errada: recíproca.</li>
+<li><b>(D) Correta:</b> p → q ≡ ~p ∨ q.</li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 6 <span class="ok">C</span></div><ul>
+<li>(A) e (B) Erradas: “nenhum” é exagero; basta um não cumprido.</li>
+<li><b>(C) Correta:</b> ~(todo A é B) = algum A não é B.</li>
+<li>(D) Errada: não contradiz a original.</li>
+<li>(E) Errada: tem o mesmo sentido da original.</li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 7 <span class="ok">A</span></div><ul>
+<li><b>(A) Correta:</b> modus tollens.</li>
+<li>(B) e (D) Erradas: tornariam a primeira premissa falsa.</li>
+<li>(C) Errada: contraria a segunda premissa.</li>
+<li>(E) Errada: há conclusão válida.</li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 8 <span class="ok">E</span></div><ul>
+<li>A condicional só é falsa quando o antecedente é V e o consequente é F. Logo, “Carla é juíza” é V e “Bruno é promotor” é F.</li>
+<li>(A), (B), (C) e (D) Erradas: contrariam esses valores; (D) é equivalente à condicional, que é falsa.</li>
+<li><b>(E) Correta.</b></li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 9 <span class="ok">D</span></div><ul>
+<li>Oficiais dentro de servidores; estagiários fora de servidores. Logo, estagiários fora de oficiais.</li>
+<li>(A) Errada: impossível pelo diagrama.</li>
+<li>(B) e (E) Erradas: não decorrem das premissas.</li>
+<li>(C) Errada: possível, mas não necessária (todos os servidores poderiam ser oficiais).</li>
+<li><b>(D) Correta.</b></li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 10 <span class="ok">B</span></div><ul>
+<li>III: Lia não vai ao fórum (V).</li>
+<li>II + III (modus tollens): Pedro não vai ao cartório.</li>
+<li>I (exatamente um): como não vai ao cartório, Pedro vai ao fórum.</li>
+<li><b>(B) Correta.</b></li>
+<li>(A), (C), (D) e (E) Erradas: contrariam a cadeia de deduções.</li></ul></div>
+
+<div class="etapa"><span class="n">9</span>Revisão da aula</div>
+<div class="mapa">
+ <div class="raiz">Lógica proposicional e diagramas</div>
+ <div class="ramos">
+  <div class="ramo"><b>Valores</b><ul><li>e: só V com V e V</li><li>ou: só F com F e F</li><li>se... então: só F em V → F</li><li>se e somente se: iguais</li><li>ou... ou: diferentes</li></ul></div>
+  <div class="ramo"><b>Negações</b><ul><li>~(p e q) = ~p ou ~q</li><li>~(p ou q) = ~p e ~q</li><li>~(p → q) = p e ~q</li><li>~todo = algum não</li><li>~algum = nenhum</li></ul></div>
+  <div class="ramo"><b>Equivalências de p → q</b><ul><li>~q → ~p (contrapositiva)</li><li>~p ou q</li><li>Recíproca e inversa NÃO</li></ul></div>
+  <div class="ramo"><b>Argumentos</b><ul><li>Modus ponens e tollens</li><li>Silogismo hipotético e disjuntivo</li><li>Falácias: afirmar consequente, negar antecedente</li><li>Diagramas: dentro, interseção, separados</li></ul></div>
+ </div>
+</div>
+<div class="revisao"><span class="t">Pontos que você não pode esquecer</span><ol>
+<li>Proposição: frase declarativa que é <strong>V ou F</strong>.</li>
+<li>“Se p, então q” só é falsa quando <strong>p é V e q é F</strong>.</li>
+<li>Negação de “e” vira “ou”, e vice-versa, negando as partes (<strong>De Morgan</strong>).</li>
+<li>Negação de “se p, então q”: <strong>p e não q</strong>.</li>
+<li>Equivalentes de “se p, então q”: <strong>se não q, então não p</strong> e <strong>não p ou q</strong>.</li>
+<li>Negação de “todo”: <strong>algum... não</strong>. Negação de “algum”: <strong>nenhum</strong>.</li>
+<li>Modus tollens: p → q, não q, logo <strong>não p</strong>.</li>
+<li>Comece as deduções pela <strong>premissa simples</strong>.</li>
+</ol></div>
