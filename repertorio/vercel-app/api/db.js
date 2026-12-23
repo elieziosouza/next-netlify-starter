@@ -39,23 +39,6 @@ function pinOk(req) {
 }
 
 export async function GET(req) {
-  // conserto único (será removido): título e tom de "Regras do Amor", a pedido do cantor
-  if (new URL(req.url).searchParams.get('conserta') === 'regras1' && rep(req) === 'grupo') {
-    const dados = structuredClone(await ler('grupo', true));
-    const c = dados.cifras && dados.cifras['regraa-do-amor'];
-    dados._migra = dados._migra || {};
-    if (!c || dados._migra.regras1) return json({ ja: true });
-    c.titulo = 'Regras do Amor';
-    c.tom = 'G';
-    c.texto = String(c.texto || '').replace(/^Tom: C$/m, 'Tom: G');
-    const cat = dados.config && dados.config.ordem && dados.config.ordem.cat && dados.config.ordem.cat['regraa-do-amor'];
-    if (cat) cat.t = 'Regras do Amor';
-    dados._migra.regras1 = Date.now();
-    dados._v = (Number(dados._v) || 0) + 1;
-    await put(REPS.grupo.arq, JSON.stringify(dados), { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' });
-    memo.grupo = { cache: dados, etag: '', lidoEm: Date.now() };
-    return json({ ok: true, titulo: c.titulo, tom: c.tom, cat: cat ? cat.t : null, cab: (c.texto.match(/^Tom: .*$/m) || [''])[0], desl: c.desl, v: dados._v });
-  }
   return json(await ler(rep(req), false));
 }
 
