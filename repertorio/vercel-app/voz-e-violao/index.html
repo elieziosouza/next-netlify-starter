@@ -1452,7 +1452,7 @@ async function cartaz(){
 }
 async function salvar(k,texto,tom,video=""){
   const m=MUS[k];const txt=limpaTxt(texto).replace(/\s+$/,"");const _ca=cifras[m.id]||{};const mesmo=!!_ca.texto&&(_ca.tom||primeiroAcorde(_ca.texto)||m.k||"")===(tom||primeiroAcorde(txt)||m.k||"");
-  const _dp=mesmo?null:deslPronta(m,_ca,txt,tom);const _sd=mesmo||_dp!=null||ensDe(m.id)==="pronta"?null:sugDeslDe(m);const novo={texto:txt,tom,desl:mesmo?deslDe(m.id):(_dp!=null?_dp:(_sd||0)),video};if(_sd)avisaSug(k,_sd);if(!mesmo){delete pref.desl[m.id];salvaPref()}
+  const _dp=mesmo?null:deslPronta(m,_ca,txt,tom);const _sd=null;/* ajuste automático para a voz desligado a pedido do cantor: a cifra entra no tom em que foi colada */const novo={texto:txt,tom,desl:mesmo?deslDe(m.id):(_dp!=null?_dp:(_sd||0)),video};if(_sd)avisaSug(k,_sd);if(!mesmo){delete pref.desl[m.id];salvaPref()}
   const ant=cifras[m.id]||{};["dur","nota","ensaio"].forEach(x=>{if(ant[x])novo[x]=ant[x]});{const vv=voltaAoSalvar(ant,txt);if(vv)novo.volta=vv}
   if(vazio(novo)){delete cifras[m.id]}else cifras[m.id]=novo;
   try{localStorage.setItem(LS,JSON.stringify(cifras))}catch(e){}
