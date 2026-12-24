@@ -181,23 +181,13 @@ function ezpl_area( $titulo, $campo ) {
 	return preg_match( '~[1-9]~', $campo ) && mb_strlen( $campo ) < 20 ? $campo . ' m²' : '';
 }
 
-/** Resumo de todos os imóveis publicados, guardado por 1 hora. */
-function ezpl_indice() {
-	$idx = get_transient( 'ezpl_indice' );
-	if ( is_array( $idx ) && isset( $idx['v'] ) && EZPL_VERSAO === $idx['v'] ) {
-		return $idx['l'];
+/** Bairros usados no cadastro, dos nomes mais longos para os mais curtos. */
+function ezpl_conhecidos() {
+	static $conhecidos = null;
+	if ( null !== $conhecidos ) {
+		return $conhecidos;
 	}
-	$c     = ezpl_config();
-	$zonas = ezpl_zonas();
-	$posts = get_posts( array(
-		'post_type'        => $c['tipo'],
-		'post_status'      => 'publish',
-		'numberposts'      => -1,
-		'orderby'          => 'date',
-		'order'            => 'DESC',
-		'suppress_filters' => true,
-		'has_password'     => false,
-	) );
+	$c = ezpl_config();
 	$conhecidos = array();
 	foreach ( get_terms( array( 'taxonomy' => $c['tax_local'], 'hide_empty' => true ) ) as $t ) {
 		$s = sanitize_title( $t->name );
@@ -208,57 +198,85 @@ function ezpl_indice() {
 	uksort( $conhecidos, function ( $a, $b ) {
 		return strlen( $b ) - strlen( $a );
 	} );
+	return $conhecidos;
+}
+
+/** Resumo de um imóvel. */
+function ezpl_item( $p ) {
+	$c     = ezpl_config();
+	$zonas = ezpl_zonas();
+	$termos = function ( $tax ) use ( $p ) {
+		$t = get_the_terms( $p->ID, $tax );
+		return is_array( $t ) ? $t : array();
+	};
+	$status = wp_list_pluck( $termos( $c['tax_etapa'] ), 'slug' );
+	$vendido = array_intersect( array( 'vendido', 'vendida', 'alugado', 'alugada' ), $status ) || preg_match( '~\bvendid[oa]\b~iu', $p->post_title ) ;
+	$zona = '';
+	foreach ( $termos( $c['tax_zona'] ) as $t ) {
+		if ( isset( $zonas[ $t->slug ] ) ) {
+			$zona = $t->slug;
+		}
+	}
+	$bairro = '';
+	foreach ( $c['tax_local'] as $tax ) {
+		foreach ( $termos( $tax ) as $t ) {
+			$s = sanitize_title( $t->name );
+			if ( ! isset( $zonas[ $s ] ) && 'sao-paulo' !== $s ) {
+				$bairro = $t->name;
+			}
+		}
+	}
+	$titulo = html_entity_decode( wp_strip_all_tags( $p->post_title ), ENT_QUOTES, 'UTF-8' );
+	if ( ! $bairro ) {
+		// Sem bairro no cadastro: usa o que estiver escrito no título.
+		$ts = '-' . sanitize_title( $titulo ) . '-';
+		foreach ( ezpl_conhecidos() as $s => $nome ) {
+			if ( false !== strpos( $ts, '-' . $s . '-' ) ) {
+				$bairro = $nome;
+				break;
+			}
+		}
+	}
+	// Slug pelo nome junta bairros cadastrados em dobro (Butantã / Butantã-2).
+	$bslug  = sanitize_title( $bairro );
+	$partes = preg_split( '~\s*[|:]\s*|\s+[–—-]\s+|,\s+~u', $titulo, 2 );
+	return array(
+		'id'     => $p->ID,
+		'nome'   => $partes[0],
+		'resto'  => isset( $partes[1] ) ? $partes[1] : '',
+		'bairro' => $bairro,
+		'bs'     => $bslug,
+		'zona'   => $zona ? $zona : ezpl_zona_do_bairro( $bslug ),
+		'etapa'  => ezpl_etapa( $status ),
+		'd'      => ezpl_dorms( $titulo, get_post_meta( $p->ID, $c['m_dorms'], true ) ),
+		'area'   => ezpl_area( $titulo, get_post_meta( $p->ID, $c['m_area'], true ) ),
+		'vendido' => (bool) $vendido,
+		'busca'  => str_replace( '-', ' ', sanitize_title( $titulo . ' ' . $bairro ) ),
+	);
+}
+
+/** Resumo de todos os imóveis publicados, guardado por 1 hora. */
+function ezpl_indice() {
+	$idx = get_transient( 'ezpl_indice' );
+	if ( is_array( $idx ) && isset( $idx['v'] ) && EZPL_VERSAO === $idx['v'] ) {
+		return $idx['l'];
+	}
+	$c     = ezpl_config();
+	$posts = get_posts( array(
+		'post_type'        => $c['tipo'],
+		'post_status'      => 'publish',
+		'numberposts'      => -1,
+		'orderby'          => 'date',
+		'order'            => 'DESC',
+		'suppress_filters' => true,
+		'has_password'     => false,
+	) );
 	$lista = array();
 	foreach ( $posts as $p ) {
-		$termos = function ( $tax ) use ( $p ) {
-			$t = get_the_terms( $p->ID, $tax );
-			return is_array( $t ) ? $t : array();
-		};
-		$status = wp_list_pluck( $termos( $c['tax_etapa'] ), 'slug' );
-		if ( array_intersect( array( 'vendido', 'vendida', 'alugado', 'alugada' ), $status ) || preg_match( '~\bvendid[oa]\b~iu', $p->post_title ) ) {
-			continue;
+		$i = ezpl_item( $p );
+		if ( ! $i['vendido'] ) {
+			$lista[] = $i;
 		}
-		$zona = '';
-		foreach ( $termos( $c['tax_zona'] ) as $t ) {
-			if ( isset( $zonas[ $t->slug ] ) ) {
-				$zona = $t->slug;
-			}
-		}
-		$bairro = '';
-		foreach ( $c['tax_local'] as $tax ) {
-			foreach ( $termos( $tax ) as $t ) {
-				$s = sanitize_title( $t->name );
-				if ( ! isset( $zonas[ $s ] ) && 'sao-paulo' !== $s ) {
-					$bairro = $t->name;
-				}
-			}
-		}
-		$titulo = html_entity_decode( wp_strip_all_tags( $p->post_title ), ENT_QUOTES, 'UTF-8' );
-		if ( ! $bairro ) {
-			// Sem bairro no cadastro: usa o que estiver escrito no título.
-			$ts = '-' . sanitize_title( $titulo ) . '-';
-			foreach ( $conhecidos as $s => $nome ) {
-				if ( false !== strpos( $ts, '-' . $s . '-' ) ) {
-					$bairro = $nome;
-					break;
-				}
-			}
-		}
-		// Slug pelo nome junta bairros cadastrados em dobro (Butantã / Butantã-2).
-		$bslug  = sanitize_title( $bairro );
-		$partes = preg_split( '~\s*[|:]\s*|\s+[–—-]\s+|,\s+~u', $titulo, 2 );
-		$lista[] = array(
-			'id'     => $p->ID,
-			'nome'   => $partes[0],
-			'resto'  => isset( $partes[1] ) ? $partes[1] : '',
-			'bairro' => $bairro,
-			'bs'     => $bslug,
-			'zona'   => $zona ? $zona : ezpl_zona_do_bairro( $bslug ),
-			'etapa'  => ezpl_etapa( $status ),
-			'd'      => ezpl_dorms( $titulo, get_post_meta( $p->ID, $c['m_dorms'], true ) ),
-			'area'   => ezpl_area( $titulo, get_post_meta( $p->ID, $c['m_area'], true ) ),
-			'busca'  => str_replace( '-', ' ', sanitize_title( $titulo . ' ' . $bairro ) ),
-		);
 	}
 	set_transient( 'ezpl_indice', array( 'v' => EZPL_VERSAO, 'l' => $lista ), HOUR_IN_SECONDS );
 	return $lista;
@@ -317,4 +335,172 @@ function ezpl_inicio( $args = array() ) {
 
 function ezpl_url( $caminho ) {
 	return 0 === strpos( $caminho, 'http' ) || 0 === strpos( $caminho, '#' ) ? $caminho : home_url( $caminho );
+}
+
+function ezpl_ola() {
+	$c = ezpl_config();
+	return 'ez' === $c['site'] ? 'Olá! Vim pelo site da EZ Brokers e quero ajuda para encontrar um imóvel.' : 'Olá! Vim pelo site e quero ajuda para encontrar um imóvel.';
+}
+
+/** Endereço de um post, mantendo a prévia do administrador. */
+function ezpl_pl( $id ) {
+	$u = get_permalink( $id );
+	return ezpl_previa() ? add_query_arg( 'ez_previa', '1', $u ) : $u;
+}
+
+/** Bairros com quantidade, do maior para o menor. */
+function ezpl_bairros() {
+	$b = array();
+	foreach ( ezpl_indice() as $i ) {
+		if ( $i['bs'] ) {
+			$b[ $i['bs'] ]['nome'] = $i['bairro'];
+			$b[ $i['bs'] ]['n']    = isset( $b[ $i['bs'] ]['n'] ) ? $b[ $i['bs'] ]['n'] + 1 : 1;
+		}
+	}
+	uasort( $b, function ( $x, $y ) {
+		return $y['n'] - $x['n'];
+	} );
+	return $b;
+}
+
+/**
+ * Região ou bairro: usa a página própria do site (que o Google conhece) quando
+ * ela tem praticamente todos os imóveis; se não, usa a busca.
+ */
+function ezpl_link_local( $campo, $slug, $n ) {
+	$c   = ezpl_config();
+	$tax = 'regiao' === $campo ? $c['tax_zona'] : $c['tax_local'][0];
+	if ( ezpl_imoveis_no_ar() || ezpl_previa() ) {
+		$t = get_term_by( 'slug', $slug, $tax );
+		if ( $t && $t->count >= 0.9 * $n ) {
+			$u = get_term_link( $t );
+			if ( ! is_wp_error( $u ) ) {
+				return ezpl_previa() ? add_query_arg( 'ez_previa', '1', $u ) : $u;
+			}
+		}
+	}
+	return ezpl_link( array( $campo => $slug ) );
+}
+
+/** Tudo o que a página de um imóvel mostra, lido do cadastro de cada tema. */
+function ezpl_imovel( $id ) {
+	$ez = 'ez' === ezpl_config()['site'];
+	$m  = function ( $k ) use ( $id ) {
+		$v = get_post_meta( $id, $k, true );
+		return is_scalar( $v ) ? trim( (string) $v ) : '';
+	};
+	$lista = function ( $k ) use ( $id ) {
+		$v = get_post_meta( $id, $k, true );
+		return is_array( $v ) ? array_values( $v ) : array();
+	};
+	$plantas = array();
+	$fotos   = array();
+	if ( $ez ) {
+		$fotos    = get_post_meta( $id, 'REAL_HOMES_property_images', false );
+		$endereco = $m( 'REAL_HOMES_property_address' );
+		$banhos   = $m( 'REAL_HOMES_property_bathrooms' );
+		$vagas    = $m( 'REAL_HOMES_property_garage' );
+		$preco    = $m( 'REAL_HOMES_property_price' );
+		$local    = explode( ',', $m( 'REAL_HOMES_property_location' ) );
+		$video    = $m( 'REAL_HOMES_tour_video_url' );
+		$grupo    = $lista( 'inspiry_video_group' );
+		if ( ! $video && isset( $grupo[0]['inspiry_video_group_url'] ) ) {
+			$video = (string) $grupo[0]['inspiry_video_group_url'];
+		}
+		foreach ( $lista( 'inspiry_floor_plans' ) as $p ) {
+			$g = function ( $k ) use ( $p ) {
+				return isset( $p[ 'inspiry_floor_plan_' . $k ] ) && is_scalar( $p[ 'inspiry_floor_plan_' . $k ] ) ? trim( (string) $p[ 'inspiry_floor_plan_' . $k ] ) : '';
+			};
+			$plantas[] = array( 'nome' => $g( 'name' ), 'texto' => $g( 'descr' ), 'img' => $g( 'image' ) );
+		}
+		$tax_car = 'property-feature';
+		$agente  = 0;
+		$ags     = get_post_meta( $id, 'REAL_HOMES_agents', false );
+		array_walk_recursive( $ags, function ( $a ) use ( &$agente ) {
+			$agente = $agente ? $agente : (int) $a;
+		} );
+	} else {
+		$fotos = $lista( 'wpestate_property_gallery' );
+		if ( ! $fotos ) {
+			$fotos = array_filter( explode( ',', $m( 'image_to_attach' ) ) );
+		}
+		$titulos = $lista( 'plan_title' );
+		$textos  = $lista( 'plan_description' );
+		$imgs    = $lista( 'plan_image' );
+		$anexos  = $lista( 'plan_image_attach' );
+		foreach ( $titulos as $n => $t ) {
+			$plantas[] = array(
+				'nome'  => (string) $t,
+				'texto' => isset( $textos[ $n ] ) ? (string) $textos[ $n ] : '',
+				'img'   => ! empty( $anexos[ $n ] ) && wp_get_attachment_url( (int) $anexos[ $n ] ) ? wp_get_attachment_url( (int) $anexos[ $n ] ) : ( isset( $imgs[ $n ] ) ? (string) $imgs[ $n ] : '' ),
+			);
+		}
+		if ( ! $fotos ) {
+			// Cadastros antigos: as fotos são os anexos do imóvel.
+			$fora = array_map( 'intval', $anexos );
+			foreach ( get_attached_media( 'image', $id ) as $a ) {
+				if ( ! in_array( $a->ID, $fora, true ) && ! preg_match( '~planta|implantacao~i', $a->post_name ) ) {
+					$fotos[] = $a->ID;
+				}
+			}
+		}
+		$endereco = $m( 'property_address' );
+		$banhos   = $m( 'property_bathrooms' );
+		$vagas    = $m( 'property-garage' );
+		$valor    = (float) $m( 'property_price' );
+		$preco    = trim( $m( 'property_label_before' ) . ' ' . ( $valor > 0 ? 'R$ ' . number_format( $valor, 0, ',', '.' ) : '' ) . ' ' . $m( 'property_label' ) );
+		$local    = array( $m( 'property_latitude' ), $m( 'property_longitude' ) );
+		$video    = '';
+		if ( $m( 'embed_video_id' ) ) {
+			$video = ( 'vimeo' === $m( 'embed_video_type' ) ? 'https://vimeo.com/' : 'https://www.youtube.com/watch?v=' ) . rawurlencode( $m( 'embed_video_id' ) );
+		}
+		$tax_car = 'property_features';
+		$agente  = (int) $m( 'property_agent' );
+	}
+	if ( $ez && is_numeric( $preco ) ) {
+		$preco = (float) $preco > 0 ? 'R$ ' . number_format( (float) $preco, 0, ',', '.' ) : '';
+	}
+	$fotos = array_map( 'intval', array_filter( $fotos, 'is_scalar' ) );
+	array_unshift( $fotos, (int) get_post_thumbnail_id( $id ) );
+	$fotos = array_values( array_filter( array_unique( $fotos ), function ( $f ) {
+		return $f && wp_attachment_is_image( $f );
+	} ) );
+	$car = get_the_terms( $id, $tax_car );
+	return array(
+		'fotos'    => array_slice( $fotos, 0, 30 ),
+		'plantas'  => array_filter( $plantas, function ( $p ) {
+			return $p['nome'] || $p['img'];
+		} ),
+		'endereco' => $endereco,
+		'banhos'   => preg_match( '~^[1-9]~', $banhos ) ? $banhos : '',
+		'vagas'    => preg_match( '~^[1-9]~', $vagas ) ? $vagas : '',
+		'preco'    => $preco ? $preco : 'Consulte um corretor',
+		'mapa'     => isset( $local[1] ) && is_numeric( trim( $local[0] ) ) && is_numeric( trim( $local[1] ) ) && (float) $local[0] ? trim( $local[0] ) . ',' . trim( $local[1] ) : '',
+		'video'    => $video,
+		'extras'   => is_array( $car ) ? wp_list_pluck( $car, 'name' ) : array(),
+		'agente'   => $agente && 'publish' === get_post_status( $agente ) ? get_the_title( $agente ) : '',
+	);
+}
+
+/** Troca os números antigos pelo WhatsApp escolhido, só na tela (o texto salvo não muda). */
+function ezpl_trocar_fone( $html ) {
+	if ( '1' !== get_option( 'ezpl_trocar', '1' ) ) {
+		return $html;
+	}
+	$n = ezpl_config()['whats'];
+	return preg_replace(
+		array( '~(phone=|wa\.me/|tel:\+?)55119(?:40873190|42766861)~', '~\(?11\)?[\s-]*9(?:4087[\s-]?3190|4276[\s-]?6861)~' ),
+		array( '${1}55' . $n, ezpl_fone( $n ) ),
+		$html
+	);
+}
+
+/** Texto do imóvel. */
+function ezpl_texto( $post ) {
+	$h = apply_filters( 'the_content', $post->post_content );
+	$h = str_replace( ']]>', ']]&gt;', $h );
+	$h = preg_replace( '~<(/?)h1\b~i', '<$1h2', $h );
+	$h = preg_replace( '~<table\b~i', '<div class="rola"><table', $h );
+	$h = preg_replace( '~</table>~i', '</table></div>', $h );
+	return ezpl_trocar_fone( $h );
 }

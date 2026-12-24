@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: EZ Página Limpa
- * Description: Página inicial e busca de imóveis mais simples, para eliezioimoveis.com.br (WPResidence) e ezbrokers.com.br (RealHomes). Só aparece para os visitantes depois de ativada em Configurações > Página Limpa. Não altera páginas, imóveis nem o tema.
- * Version: 1.0.0
+ * Description: Página inicial, busca, listas e páginas de imóvel mais simples, para eliezioimoveis.com.br (WPResidence) e ezbrokers.com.br (RealHomes). Só aparece para os visitantes depois de ativada em Configurações > Página Limpa. Não altera páginas, imóveis nem o tema.
+ * Version: 1.1.0
  * Author: Eliezio Souza
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -12,12 +12,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EZPL_VERSAO', '1.0.0' );
+define( 'EZPL_VERSAO', '1.1.0' );
 define( 'EZPL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EZPL_URL', plugin_dir_url( __FILE__ ) );
 define( 'EZPL_POR_PAGINA', 18 );
 
 require_once EZPL_DIR . 'dados.php';
+require_once EZPL_DIR . 'partes.php';
+require_once EZPL_DIR . 'contatos.php';
 require_once EZPL_DIR . 'admin.php';
 
 /** A página nova está no ar para os visitantes? */
@@ -30,15 +32,39 @@ function ezpl_previa() {
 	return isset( $_GET['ez_previa'] ) && current_user_can( 'manage_options' );
 }
 
-function ezpl_deve_mostrar() {
-	if ( is_admin() || is_feed() || ! is_front_page() || is_customize_preview() ) {
-		return false;
+/** Páginas de imóvel e listas: ligadas à parte da página inicial. */
+function ezpl_imoveis_no_ar() {
+	return '1' === get_option( 'ezpl_imoveis', '0' );
+}
+
+/** Qual tela nova cabe neste endereço: pagina, imovel, lista ou nada (vazio). */
+function ezpl_qual() {
+	if ( is_admin() || is_feed() || is_embed() || is_customize_preview() || null === ezpl_config() ) {
+		return '';
 	}
-	// Não interfere quando a página inicial está sendo editada no Elementor.
+	// Não interfere quando a página está sendo editada.
 	if ( isset( $_GET['elementor-preview'] ) || isset( $_GET['preview_id'] ) || isset( $_GET['preview'] ) ) {
-		return false;
+		return '';
 	}
-	return null !== ezpl_config() && ( ezpl_no_ar() || ezpl_previa() );
+	$c = ezpl_config();
+	if ( is_front_page() ) {
+		return ezpl_no_ar() || ezpl_previa() ? 'pagina' : '';
+	}
+	if ( ! ezpl_imoveis_no_ar() && ! ezpl_previa() ) {
+		return '';
+	}
+	if ( is_singular( $c['tipo'] ) ) {
+		$id = get_queried_object_id();
+		// Páginas montadas à mão no Elementor ou com senha ficam como estão.
+		if ( 'builder' === get_post_meta( $id, '_elementor_edit_mode', true ) || post_password_required( $id ) ) {
+			return '';
+		}
+		return 'imovel';
+	}
+	if ( ! is_search() && ( is_post_type_archive( $c['tipo'] ) || is_tax( get_object_taxonomies( $c['tipo'] ) ) ) ) {
+		return 'lista';
+	}
+	return '';
 }
 
 /** Filtros da busca, já validados. */
@@ -61,11 +87,12 @@ function ezpl_buscando() {
 }
 
 /**
- * Troca só o arquivo que desenha a página inicial. Se algo der errado na
+ * Troca só o arquivo que desenha a página. Se algo der errado na
  * montagem, a página antiga é mostrada normalmente.
  */
 add_filter( 'template_include', function ( $template ) {
-	if ( ! ezpl_deve_mostrar() ) {
+	$qual = ezpl_qual();
+	if ( ! $qual ) {
 		return $template;
 	}
 	if ( ezpl_previa() && ! defined( 'DONOTCACHEPAGE' ) ) {
@@ -74,7 +101,7 @@ add_filter( 'template_include', function ( $template ) {
 	$nivel = ob_get_level();
 	try {
 		ob_start();
-		require EZPL_DIR . 'pagina.php';
+		require EZPL_DIR . $qual . '.php';
 		$GLOBALS['ezpl_html'] = ob_get_clean();
 		if ( strlen( $GLOBALS['ezpl_html'] ) < 2000 ) {
 			return $template;
@@ -91,7 +118,7 @@ add_filter( 'template_include', function ( $template ) {
 
 /** Resultados de busca não vão para o Google; a página inicial continua indo. */
 add_action( 'wp', function () {
-	if ( ! ezpl_deve_mostrar() || ! ( ezpl_buscando() || ezpl_previa() ) ) {
+	if ( ! ezpl_qual() || ! ( ezpl_buscando() || ezpl_previa() ) ) {
 		return;
 	}
 	add_filter( 'wp_robots', function ( $r ) {
