@@ -1,0 +1,350 @@
+<div class="aula-topo" id="a-MR05">
+ <div class="rot">Matemática e Raciocínio Lógico · Aula MR05 · Quarta-feira, 10/02/2027</div>
+ <h2>Raciocínio lógico: sequências, relações arbitrárias e argumentação</h2>
+ <div class="meta"><b>Edital:</b> Matemática, item 14 (estruturas lógicas, lógica de argumentação, diagramas lógicos e sequências) &nbsp;·&nbsp; <b>Tempo:</b> 90 min &nbsp;·&nbsp; <b>Questões:</b> 2 resolvidas + 10 de fixação</div>
+</div>
+
+<div class="etapa"><span class="n">1</span>Introdução ao assunto</div>
+<p>O item 14 do edital cobra quatro coisas:</p>
+<ol>
+<li><b>Sequências</b> numéricas, de letras ou de figuras: descobrir a regra e achar o termo de uma posição;</li>
+<li><b>Relações arbitrárias</b>: problemas do tipo “três amigos, três profissões, descubra quem é quem”;</li>
+<li><b>Estruturas lógicas</b>: proposições, conectivos (“e”, “ou”, “se... então”) e negação;</li>
+<li><b>Argumentação e diagramas</b>: “todo”, “algum” e “nenhum”, e o que se pode concluir deles.</li>
+</ol>
+<p>Nada aqui exige fórmula difícil. Exige <b>organização</b>: tabela, desenho e teste das alternativas.</p>
+
+<div class="etapa"><span class="n">2</span>Explicação para iniciantes</div>
+
+<h3><span class="num">2.1</span>Sequências numéricas</h3>
+<p>Procure a regra nesta ordem:</p>
+<ol>
+<li><b>diferença</b> entre termos;</li>
+<li><b>razão</b> (divisão) entre termos;</li>
+<li><b>diferença das diferenças</b>;</li>
+<li><b>duas regras alternadas</b>;</li>
+<li>soma dos anteriores.</li>
+</ol>
+<table>
+<thead><tr><th style="width:30%">Tipo</th><th style="width:35%">Exemplo</th><th>Regra</th></tr></thead>
+<tbody>
+<tr><td>Diferença constante (PA)</td><td>4, 9, 14, 19, …</td><td>+5. Termo n = 1º + (n − 1) × razão</td></tr>
+<tr><td>Razão constante (PG)</td><td>3, 6, 12, 24, …</td><td>×2</td></tr>
+<tr><td>Diferenças crescentes</td><td>1, 2, 4, 7, 11, …</td><td>+1, +2, +3, +4…</td></tr>
+<tr><td>Quadrados</td><td>1, 4, 9, 16, …</td><td>n²</td></tr>
+<tr><td>Alternada</td><td>2, 5, 4, 7, 6, 9, …</td><td>+3, −1, +3, −1…</td></tr>
+<tr><td>Soma dos dois anteriores</td><td>1, 1, 2, 3, 5, 8, …</td><td>Fibonacci</td></tr>
+</tbody></table>
+<div class="box dica"><span class="t">Fórmula da PA</span>
+<p>Para achar o 30º termo de 4, 9, 14, … não escreva 30 números. Use <b>a<sub>n</sub> = a<sub>1</sub> + (n − 1) × r</b>: a<sub>30</sub> = 4 + 29 × 5 = <b>149</b>.</p></div>
+
+<h3><span class="num">2.2</span>Sequências de letras e figuras</h3>
+<ul>
+<li><b>Letras:</b> troque cada letra pela posição no alfabeto (A = 1, B = 2, … Z = 26; a VUNESP costuma usar o alfabeto de 26 letras, incluindo K, W e Y). Depois, trate como sequência numérica.</li>
+<li><b>Figuras que se repetem em ciclo:</b> descubra o tamanho do ciclo e use o <b>resto da divisão</b>. Num ciclo de 4 figuras, o 50º elemento é o mesmo da posição do resto de 50 ÷ 4 = 12, resto <b>2</b>, ou seja, a 2ª figura. Se o resto for 0, é a <b>última</b> figura do ciclo.</li>
+</ul>
+
+<h3><span class="num">2.3</span>Relações arbitrárias: monte a tabela</h3>
+<p>Exemplo: Ana, Bia e Caio são oficial, escrevente e juiz, não necessariamente nessa ordem. Pistas:</p>
+<ol>
+<li>Ana não é juíza.</li>
+<li>O escrevente é mais novo que Caio.</li>
+<li>Bia é a mais velha dos três.</li>
+<li>Caio não é oficial.</li>
+</ol>
+<p>Raciocínio:</p>
+<ul>
+<li>Pela pista 2, <b>Caio não é o escrevente</b> (ninguém é mais novo que si mesmo).</li>
+<li>Pelas pistas 2 e 3, <b>Bia não é a escrevente</b>, pois o escrevente é mais novo que Caio e Bia é a mais velha.</li>
+<li>Logo, <b>Ana é a escrevente</b>.</li>
+<li>Pela pista 4, Caio não é oficial; sobra <b>juiz</b>. Então <b>Bia é a oficial</b>.</li>
+</ul>
+<table>
+<thead><tr><th></th><th class="c">Oficial</th><th class="c">Escrevente</th><th class="c">Juiz</th></tr></thead>
+<tbody>
+<tr><td>Ana</td><td class="c">✘</td><td class="c">✔</td><td class="c">✘</td></tr>
+<tr><td>Bia</td><td class="c">✔</td><td class="c">✘</td><td class="c">✘</td></tr>
+<tr><td>Caio</td><td class="c">✘</td><td class="c">✘</td><td class="c">✔</td></tr>
+</tbody></table>
+<div class="box dica"><span class="t">Método</span>
+<p>Só marque ✔ quando a pista <b>obrigar</b>. Cada ✔ elimina o resto da linha e da coluna. No fim, confira a solução com <b>todas</b> as pistas.</p></div>
+
+<h3><span class="num">2.4</span>Proposições e conectivos</h3>
+<p><b>Proposição</b> é uma frase que pode ser <b>verdadeira ou falsa</b>. “O Oficial cumpriu o mandado” é proposição; “Cumpra o mandado!” não é.</p>
+<table>
+<thead><tr><th style="width:22%">Conectivo</th><th style="width:22%">Símbolo</th><th>Quando é verdadeira</th></tr></thead>
+<tbody>
+<tr><td><b>e</b> (conjunção)</td><td>p ∧ q</td><td>Só quando as <b>duas</b> são verdadeiras</td></tr>
+<tr><td><b>ou</b> (disjunção)</td><td>p ∨ q</td><td>Quando <b>pelo menos uma</b> é verdadeira</td></tr>
+<tr><td><b>ou… ou</b> (exclusiva)</td><td>p ⊻ q</td><td>Quando <b>exatamente uma</b> é verdadeira</td></tr>
+<tr><td><b>se… então</b> (condicional)</td><td>p → q</td><td>Só é <b>falsa</b> quando p é V e q é F (“Vera Fischer”)</td></tr>
+<tr><td><b>se e somente se</b></td><td>p ↔ q</td><td>Quando as duas têm o <b>mesmo</b> valor</td></tr>
+</tbody></table>
+
+<h3><span class="num">2.5</span>Negações e equivalências: as campeãs de prova</h3>
+<table>
+<thead><tr><th style="width:38%">Proposição</th><th>Negação</th></tr></thead>
+<tbody>
+<tr><td>p <b>e</b> q</td><td>não p <b>ou</b> não q</td></tr>
+<tr><td>p <b>ou</b> q</td><td>não p <b>e</b> não q</td></tr>
+<tr><td><b>Se</b> p, <b>então</b> q</td><td>p <b>e</b> não q (“mantém a primeira, nega a segunda”)</td></tr>
+<tr><td><b>Todo</b> A é B</td><td><b>Algum</b> A <b>não</b> é B (pelo menos um não é)</td></tr>
+<tr><td><b>Nenhum</b> A é B</td><td><b>Algum</b> A é B</td></tr>
+<tr><td><b>Algum</b> A é B</td><td><b>Nenhum</b> A é B</td></tr>
+</tbody></table>
+<p><b>Equivalências do “se… então”</b> (dizem a mesma coisa):</p>
+<ul>
+<li>Se p, então q ≡ <b>Se não q, então não p</b> (contrapositiva);</li>
+<li>Se p, então q ≡ <b>Não p ou q</b>.</li>
+</ul>
+<div class="box atencao"><span class="t">O erro mais comum</span>
+<p>“Se chove, a rua molha” <b>não</b> equivale a “Se a rua molha, choveu” (a rua pode molhar por outro motivo). Também <b>não</b> equivale a “Se não chove, a rua não molha”. Só a <b>contrapositiva</b> (inverte <b>e</b> nega) é equivalente.</p></div>
+
+<h3><span class="num">2.6</span>Argumentação e diagramas (todo, algum, nenhum)</h3>
+<p>Desenhe círculos (diagramas de Venn):</p>
+<ul>
+<li><b>Todo A é B:</b> o círculo A fica <b>dentro</b> de B.</li>
+<li><b>Nenhum A é B:</b> círculos <b>separados</b>.</li>
+<li><b>Algum A é B:</b> círculos que se <b>cruzam</b>, com pelo menos um elemento na interseção.</li>
+</ul>
+<p>Um argumento é <b>válido</b> quando a conclusão é <b>obrigatória</b> em <b>todos</b> os desenhos possíveis das premissas. Se existir um desenho que respeita as premissas e contraria a conclusão, o argumento é inválido.</p>
+<div class="box pratica"><span class="t">Exemplo</span>
+<p>Premissas: “Todo oficial é servidor” e “Algum servidor é advogado”.</p>
+<p>Conclusão “Algum oficial é advogado”: <b>não é obrigatória</b>. Os advogados podem estar na parte dos servidores que não são oficiais.</p>
+<p>Conclusão “Quem não é servidor não é oficial”: <b>obrigatória</b>.</p></div>
+
+<div class="etapa"><span class="n">3</span>Exemplos práticos</div>
+<div class="box oficial"><span class="t">Lógica no dia a dia do Oficial</span>
+<p>A regra “<b>se</b> a infração é inafiançável, <b>então</b> a falta do mandado não impede a prisão” (CPP, art. 287) <b>não</b> diz que, sendo afiançável, a prisão sem mandado é proibida, nem que é permitida. Ler bem um condicional ajuda a interpretar lei e a acertar questões de lógica ao mesmo tempo.</p></div>
+
+<div class="etapa"><span class="n">4</span>Fundamentação: o que o edital pede</div>
+<p>O item 14 do edital menciona expressamente:</p>
+<ul>
+<li>“entendimento da estrutura lógica das relações arbitrárias entre pessoas, lugares, coisas, eventos fictícios”;</li>
+<li>“dedução de novas informações das relações fornecidas”;</li>
+<li>“identificação das regularidades de uma sequência, numérica ou figural”;</li>
+<li>as áreas de “estruturas lógicas, lógicas de argumentação, diagramas lógicos, sequências”.</li>
+</ul>
+<p>Esta aula cobre todos esses pontos.</p>
+
+<div class="etapa"><span class="n">5</span>Como a VUNESP cobra o assunto</div>
+<div class="box vunesp"><span class="t">Estratégias</span><ul>
+<li><b>Sequências:</b> a VUNESP gosta de pedir um termo distante (o 50º ou o 100º). Use a fórmula da PA ou o resto da divisão.</li>
+<li><b>Relações:</b> sempre faça a tabela e comece pela pista mais restritiva.</li>
+<li><b>Negação:</b> “Todos… foram” vira “Pelo menos um… não foi”. Desconfie da alternativa “Nenhum… foi”.</li>
+<li><b>Condicional:</b> procure a contrapositiva (“se não q, então não p”) ou a forma “não p ou q”.</li>
+<li><b>Argumentos:</b> teste a conclusão contra um desenho que a contrarie.</li>
+<li><b>Teste das alternativas:</b> em relações arbitrárias, substituir cada alternativa nas pistas é muitas vezes mais rápido.</li>
+</ul></div>
+
+<div class="etapa"><span class="n">6</span>Exemplos resolvidos</div>
+<div class="questao"><div class="cab">Exemplo 1 <span class="nivel f">fácil</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Na sequência 1, 4, 9, 16, 25, …, o próximo termo é</p>
+<ol class="alt">
+<li><span class="l">(A)</span>30.</li>
+<li><span class="l">(B)</span>34.</li>
+<li><span class="l">(C)</span>36.</li>
+<li><span class="l">(D)</span>40.</li>
+<li><span class="l">(E)</span>49.</li>
+</ol>
+<div class="comentario"><span class="res">Resposta: C.</span> São os quadrados 1², 2², 3², 4², 5². O próximo é 6² = 36. Também dá para ver as diferenças +3, +5, +7, +9, +11.</div></div>
+
+<div class="questao"><div class="cab">Exemplo 2 <span class="nivel m">médio</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Uma afirmação equivalente a “Se o Oficial encontrou o réu, então o mandado foi cumprido” é:</p>
+<ol class="alt">
+<li><span class="l">(A)</span>Se o mandado foi cumprido, então o Oficial encontrou o réu.</li>
+<li><span class="l">(B)</span>Se o Oficial não encontrou o réu, então o mandado não foi cumprido.</li>
+<li><span class="l">(C)</span>O Oficial encontrou o réu e o mandado não foi cumprido.</li>
+<li><span class="l">(D)</span>Se o mandado não foi cumprido, então o Oficial não encontrou o réu.</li>
+<li><span class="l">(E)</span>O Oficial encontrou o réu ou o mandado foi cumprido.</li>
+</ol>
+<div class="comentario"><span class="res">Resposta: D.</span> É a contrapositiva (inverte e nega). A alternativa (C) é a <b>negação</b> da frase. As alternativas (A) e (B) são erros clássicos. A forma equivalente com “ou” seria “O Oficial não encontrou o réu ou o mandado foi cumprido”, o que torna (E) errada.</div></div>
+
+<div class="etapa"><span class="n">7</span>Exercícios de fixação</div>
+<p class="small">Questões autorais no estilo VUNESP. Tempo sugerido: 25 minutos.</p>
+
+<div class="questao"><div class="cab">Questão 1 <span class="nivel f">fácil</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Na sequência 3, 7, 11, 15, …, o 20º termo é</p>
+<ol class="alt">
+<li><span class="l">(A)</span>75.</li>
+<li><span class="l">(B)</span>76.</li>
+<li><span class="l">(C)</span>80.</li>
+<li><span class="l">(D)</span>79.</li>
+<li><span class="l">(E)</span>83.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 2 <span class="nivel f">fácil</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>O próximo termo da sequência 2, 6, 18, 54, … é</p>
+<ol class="alt">
+<li><span class="l">(A)</span>108.</li>
+<li><span class="l">(B)</span>162.</li>
+<li><span class="l">(C)</span>90.</li>
+<li><span class="l">(D)</span>216.</li>
+<li><span class="l">(E)</span>72.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 3 <span class="nivel f">fácil</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Considerando o alfabeto de 26 letras, a próxima letra da sequência A, C, F, J, O, … é</p>
+<ol class="alt">
+<li><span class="l">(A)</span>S.</li>
+<li><span class="l">(B)</span>T.</li>
+<li><span class="l">(C)</span>R.</li>
+<li><span class="l">(D)</span>V.</li>
+<li><span class="l">(E)</span>U.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 4 <span class="nivel m">médio</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Na sequência 1, 1, 2, 3, 5, 8, 13, …, o próximo termo é</p>
+<ol class="alt">
+<li><span class="l">(A)</span>21.</li>
+<li><span class="l">(B)</span>18.</li>
+<li><span class="l">(C)</span>20.</li>
+<li><span class="l">(D)</span>26.</li>
+<li><span class="l">(E)</span>19.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 5 <span class="nivel m">médio</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Uma sequência de figuras se repete sempre na mesma ordem: ★ ● ▲ ★ ● ▲ ★ … A 50ª figura é</p>
+<ol class="alt">
+<li><span class="l">(A)</span>★.</li>
+<li><span class="l">(B)</span>▲.</li>
+<li><span class="l">(C)</span>●.</li>
+<li><span class="l">(D)</span>★ ou ▲, conforme o início.</li>
+<li><span class="l">(E)</span>impossível de determinar.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 6 <span class="nivel m">médio</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Ana, Beto e Caio são médico, advogado e oficial de justiça, não necessariamente nessa ordem. Sabe-se que Ana não é médica nem advogada e que Caio não é advogado. É correto concluir que</p>
+<ol class="alt">
+<li><span class="l">(A)</span>Ana é advogada.</li>
+<li><span class="l">(B)</span>Beto é advogado.</li>
+<li><span class="l">(C)</span>Caio é oficial de justiça.</li>
+<li><span class="l">(D)</span>Beto é médico.</li>
+<li><span class="l">(E)</span>Ana é médica.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 7 <span class="nivel m">médio</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Considere verdadeiras as afirmações: “Todo oficial de justiça é servidor público” e “Alguns servidores públicos são bacharéis em Direito”. Pode-se concluir corretamente que</p>
+<ol class="alt">
+<li><span class="l">(A)</span>alguns oficiais de justiça são bacharéis em Direito.</li>
+<li><span class="l">(B)</span>todo servidor público é oficial de justiça.</li>
+<li><span class="l">(C)</span>nenhum oficial de justiça é bacharel em Direito.</li>
+<li><span class="l">(D)</span>todo bacharel em Direito é servidor público.</li>
+<li><span class="l">(E)</span>se Pedro não é servidor público, então Pedro não é oficial de justiça.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 8 <span class="nivel d">difícil</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>A negação da afirmação “Todos os mandados foram cumpridos” é:</p>
+<ol class="alt">
+<li><span class="l">(A)</span>Pelo menos um mandado não foi cumprido.</li>
+<li><span class="l">(B)</span>Nenhum mandado foi cumprido.</li>
+<li><span class="l">(C)</span>Todos os mandados não foram cumpridos.</li>
+<li><span class="l">(D)</span>Alguns mandados foram cumpridos.</li>
+<li><span class="l">(E)</span>Nenhum mandado deixou de ser cumprido.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 9 <span class="nivel d">difícil</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Quatro pessoas, A, B, C e D, estão sentadas lado a lado em quatro cadeiras numeradas de 1 a 4, da esquerda para a direita. Sabe-se que:</p>
+<ul>
+<li>D está na cadeira 1;</li>
+<li>C não está em nenhuma das pontas;</li>
+<li>B está imediatamente à direita de A.</li>
+</ul>
+<p>Quem está na cadeira 3 é</p>
+<ol class="alt">
+<li><span class="l">(A)</span>B.</li>
+<li><span class="l">(B)</span>C.</li>
+<li><span class="l">(C)</span>D.</li>
+<li><span class="l">(D)</span>A.</li>
+<li><span class="l">(E)</span>impossível de determinar.</li>
+</ol></div>
+
+<div class="questao"><div class="cab">Questão 10 <span class="nivel d">difícil</span><span class="orig">Questão autoral – estilo VUNESP</span></div>
+<p>Na sequência 5, 10, 8, 16, 14, 28, …, o 7º termo é</p>
+<ol class="alt">
+<li><span class="l">(A)</span>56.</li>
+<li><span class="l">(B)</span>30.</li>
+<li><span class="l">(C)</span>26.</li>
+<li><span class="l">(D)</span>24.</li>
+<li><span class="l">(E)</span>32.</li>
+</ol></div>
+
+<div class="etapa"><span class="n">8</span>Gabarito comentado</div>
+<table style="width:60%"><thead><tr><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th><th class="c">6</th><th class="c">7</th><th class="c">8</th><th class="c">9</th><th class="c">10</th></tr></thead>
+<tbody><tr><td class="c">D</td><td class="c">B</td><td class="c">E</td><td class="c">A</td><td class="c">C</td><td class="c">B</td><td class="c">E</td><td class="c">A</td><td class="c">D</td><td class="c">C</td></tr></tbody></table>
+
+<div class="gab-item"><div class="h">Questão 1 <span class="ok">D</span></div><ul>
+<li>PA de razão 4: a<sub>20</sub> = 3 + 19 × 4 = 3 + 76 = <b>79</b>.</li>
+<li>(B) 76 é só o 19 × 4, sem somar o 3.</li>
+<li>(E) 83 seria o 21º termo.</li>
+<li>(A) e (C) Erradas.</li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 2 <span class="ok">B</span></div><ul>
+<li>Razão 3: 54 × 3 = <b>162</b>.</li>
+<li>(A) 108 é 54 × 2.</li>
+<li>(C), (D) e (E) Erradas.</li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 3 <span class="ok">E</span></div><ul>
+<li>As posições são 1, 3, 6, 10, 15, com saltos +2, +3, +4, +5.</li>
+<li>O próximo salto é +6: 15 + 6 = 21, que é a letra <b>U</b>.</li>
+<li>(A) a (D) Erradas.</li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 4 <span class="ok">A</span></div><ul>
+<li>Cada termo é a soma dos dois anteriores: 8 + 13 = <b>21</b>.</li>
+<li>(B) a (E) Erradas.</li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 5 <span class="ok">C</span></div><ul>
+<li>O ciclo tem 3 figuras. 50 ÷ 3 = 16, resto 2.</li>
+<li>A 2ª figura do ciclo é <b>●</b>.</li>
+<li>(A), (B), (D) e (E) Erradas.</li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 6 <span class="ok">B</span></div><ul>
+<li>Ana não é médica nem advogada, então é <b>oficial</b>.</li>
+<li>Caio não é advogado e o cargo de oficial já é de Ana, então Caio é <b>médico</b>.</li>
+<li>Sobra para Beto: <b>advogado</b>.</li>
+<li>(A), (C), (D) e (E) Erradas.</li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 7 <span class="ok">E</span></div><ul>
+<li>(A) Errada: os bacharéis podem estar só entre os servidores que não são oficiais.</li>
+<li>(B), (C) e (D) Erradas: não decorrem das premissas.</li>
+<li><b>(E) Correta:</b> “todo oficial é servidor” equivale a “quem não é servidor não é oficial” (contrapositiva).</li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 8 <span class="ok">A</span></div><ul>
+<li>A negação de “todo” é “pelo menos um não”.</li>
+<li>(B) e (C) Erradas: são afirmações mais fortes que a negação.</li>
+<li>(D) Errada: não contradiz a original.</li>
+<li>(E) Errada: equivale à própria frase original.</li>
+<li><b>(A) Correta.</b></li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 9 <span class="ok">D</span></div><ul>
+<li>D ocupa a cadeira 1. C fica em 2 ou 3.</li>
+<li>Se C estiver em 3, A e B (juntos, nessa ordem) teriam de ocupar 2 e 4, que não são vizinhas. Impossível.</li>
+<li>Então C está em 2, A em 3 e B em 4. Na cadeira 3 está <b>A</b>.</li>
+<li>(A), (B), (C) e (E) Erradas.</li></ul></div>
+
+<div class="gab-item"><div class="h">Questão 10 <span class="ok">C</span></div><ul>
+<li>A regra alterna ×2 e −2: 5 → 10 → 8 → 16 → 14 → 28 → <b>26</b>.</li>
+<li>(A) 56 aplicaria ×2 de novo, sem alternar.</li>
+<li>(B), (D) e (E) Erradas.</li></ul></div>
+
+<div class="etapa"><span class="n">9</span>Revisão da aula</div>
+<div class="mapa">
+ <div class="raiz">Raciocínio lógico</div>
+ <div class="ramos">
+  <div class="ramo"><b>Sequências</b><ul><li>Diferença, razão, alternância</li><li>PA: a<sub>n</sub> = a<sub>1</sub> + (n − 1)r</li><li>Ciclos: resto da divisão</li><li>Letras: posição no alfabeto</li></ul></div>
+  <div class="ramo"><b>Relações</b><ul><li>Tabela com ✔ e ✘</li><li>Comece pela pista mais forte</li><li>Teste as alternativas</li></ul></div>
+  <div class="ramo"><b>Conectivos</b><ul><li>“e”: as duas V</li><li>“ou”: pelo menos uma V</li><li>“se… então”: F só em V → F</li></ul></div>
+  <div class="ramo"><b>Negação e equivalência</b><ul><li>Não (p e q) = não p ou não q</li><li>Não (se p, q) = p e não q</li><li>Contrapositiva: se não q, não p</li><li>Não todo = algum não</li></ul></div>
+ </div>
+</div>
+<div class="revisao"><span class="t">Pontos que você não pode esquecer</span><ol>
+<li>Sequência: teste <strong>diferença</strong>, depois <strong>razão</strong>, depois <strong>alternância</strong>.</li>
+<li>Termo distante de uma PA: <strong>a<sub>1</sub> + (n − 1) × r</strong>.</li>
+<li>Figuras em ciclo: use o <strong>resto</strong>; resto 0 é a última figura.</li>
+<li>Relações arbitrárias: <strong>tabela</strong>, e só marque ✔ quando a pista obrigar.</li>
+<li>“Se p, então q” só é falso com <strong>V → F</strong>.</li>
+<li>Negação do condicional: <strong>p e não q</strong>.</li>
+<li>Equivalentes: <strong>se não q, então não p</strong> e <strong>não p ou q</strong>.</li>
+<li>Negação de “todo” é <strong>“algum… não”</strong>; de “nenhum” é <strong>“algum”</strong>.</li>
+<li>Argumento válido: a conclusão vale em <strong>todo</strong> desenho possível das premissas.</li>
+</ol></div>
