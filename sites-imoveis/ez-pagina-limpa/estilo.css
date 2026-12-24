@@ -20,8 +20,8 @@ a{color:inherit;text-underline-offset:.2em}
 .site-ez .topo{border-bottom:1px solid var(--linha)}
 .topo .larg{display:flex;align-items:center;gap:28px;min-height:76px}
 .logo img{width:190px}
-.site-ez .logo{height:92px;display:flex;align-items:center;flex:none}
-.site-ez .logo img{width:128px;max-width:none;margin:0 -12px}
+.site-ez .logo{height:104px;display:flex;align-items:center;flex:none}
+.site-ez .logo img{width:112px;max-width:none;margin:0 -14px}
 .topo nav{display:flex;gap:4px;margin-left:auto}
 .topo nav a{padding:10px 12px;text-decoration:none;font-weight:500}
 .topo nav a:hover,.fone:hover{text-decoration:underline}
@@ -113,7 +113,7 @@ main>.contato{background:var(--claro)}
 @media(max-width:760px){
 .topo .larg{flex-wrap:wrap;gap:0 12px;padding-top:10px}
 .logo img{width:160px}
-.site-ez .logo{height:92px;display:flex;align-items:center;flex:none}
+.site-ez .logo{height:104px;display:flex;align-items:center;flex:none}
 .site-ez .logo img{width:108px}
 .fone{margin-left:auto;order:2}
 .fone span{display:none}
