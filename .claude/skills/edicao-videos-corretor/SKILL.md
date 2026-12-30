@@ -9,5 +9,5 @@ Leia `edicao-video/estilo-corretor/README.md` antes de editar. Ele tem os elemen
 
 - Este estilo é só para conteúdo de corretor. O canal de opinião usa a identidade azul e dourado de `edicao-video/README.md`.
 - Ferramentas: `edicao-video/estilo-corretor/lettering_editorial.py` (demo), `edicao-video/scripts/segment_person.py` (recorte da pessoa), `edicao-video/scripts/transcrever.py` (transcrição) e as fontes em `edicao-video/assets/fonts/` (DM Serif Display e Montserrat).
-- Contatos para tela final e legenda: WhatsApp (11) 94087-3190, eliezioimoveis.com.br, ezbrokers.com.br, @eliezio.corretordeimoveis, @ezbrokers.
+- Contatos para tela final e legenda: WhatsApp (11) 94087-3190, eliezioimoveis.com.br, ezbrokers.com.br, @eliezio.souza.invest, @ezbrokers.
 - Valem também: duas opções de capa com escolha antes de fechar, nunca cortar o rosto, título, legenda e hashtags no final da entrega.
