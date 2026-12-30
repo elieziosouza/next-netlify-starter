@@ -8,7 +8,7 @@ Referência: um reel de corretora americana enviado pelo Eliezio em 11/10/2026, 
 
 ## Contatos do corretor (para tela final e legenda)
 
-- WhatsApp: (11) 97111-8620
+- WhatsApp: (11) 94087-3190
 - Sites: eliezioimoveis.com.br e ezbrokers.com.br
 - Instagram: @eliezio.corretordeimoveis e @ezbrokers
 
