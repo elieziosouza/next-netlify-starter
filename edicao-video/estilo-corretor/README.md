@@ -8,8 +8,8 @@ Referência: um reel de corretora americana enviado pelo Eliezio em 11/10/2026, 
 
 ## Contatos do corretor (para tela final e legenda)
 
-- WhatsApp: (11) 97111-8620
-- **Número novo (29/12/2026): (11) 94087-3190.** O Eliezio confirmou que é dele. Vai na tela final do Reel "Dono de imóvel" (foto + vídeo + anúncio + contrato para casa de temporada). Perguntar antes de trocar o 97111-8620 nos outros vídeos.
+- WhatsApp: (11) 94087-3190 (número novo, padrão desde 31/12/2026)
+- Número antigo: (11) 97111-8620. Não usar mais em material novo.
 - Sites: eliezioimoveis.com.br e ezbrokers.com.br
 - Instagram: @eliezio.souza.invest e @ezbrokers
 
